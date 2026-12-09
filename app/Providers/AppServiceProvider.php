@@ -30,8 +30,11 @@ use App\Modules\Shipping\Infrastructure\Models\ZoneRate;
 use App\Modules\Stores\Contracts\Events\ArtistNoticeSent;
 use App\Modules\Stores\Contracts\Events\ArtistNoticeUpdated;
 use App\Modules\Stores\Infrastructure\Models\Artist;
+use App\Modules\Stores\Infrastructure\Models\ArtistMember;
 use App\Modules\Stores\Infrastructure\Models\ArtistNotice;
+use App\Modules\Stores\Infrastructure\Models\ArtistPost;
 use App\Modules\Stores\Infrastructure\Models\Store;
+use App\Modules\Stores\Infrastructure\Models\TourDate;
 use App\Platform\Ai\Drivers\NullTextGenerator;
 use App\Platform\Ai\Drivers\OpenAiCompatibleTextGenerator;
 use App\Platform\Ai\TextGenerator;
@@ -48,6 +51,7 @@ use App\Platform\Pdf\DompdfRenderer;
 use App\Platform\Pdf\PdfRenderer;
 use App\Platform\Security\SecurityEvent;
 use App\Platform\Security\SecurityListeners;
+use App\Policies\ArtistContentPolicy;
 use App\Policies\ArtistNoticePolicy;
 use App\Policies\CatalogPolicy;
 use App\Policies\SuperadminOnlyPolicy;
@@ -114,6 +118,11 @@ class AppServiceProvider extends ServiceProvider
 
         // Avisos de artistas (ADR 0023): cada artista los suyos; el superadmin, todos.
         Gate::policy(ArtistNotice::class, ArtistNoticePolicy::class);
+
+        // Espacio del artista (ADR 0032): gira, noticias y fotos de cada artista, que revisa el equipo.
+        Gate::policy(TourDate::class, ArtistContentPolicy::class);
+        Gate::policy(ArtistPost::class, ArtistContentPolicy::class);
+        Gate::policy(ArtistMember::class, SuperadminOnlyPolicy::class);
         Event::listen(ArtistNoticeSent::class, [SendNoticeEmails::class, 'sent']);
         Event::listen(ArtistNoticeUpdated::class, [SendNoticeEmails::class, 'updated']);
 

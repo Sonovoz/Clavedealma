@@ -17,6 +17,7 @@ use App\Http\Controllers\Storefront\MarketController;
 use App\Http\Controllers\Storefront\SitemapController;
 use App\Http\Controllers\Storefront\StorefrontController;
 use App\Http\Controllers\Storefront\StoreRedirectController;
+use App\Http\Controllers\Storefront\TicketRedirectController;
 use App\Modules\Stores\Domain\Subdomain;
 use App\Platform\Legal\LegalPage;
 use Illuminate\Support\Facades\Route;
@@ -120,6 +121,9 @@ Route::post('/webhooks/stripe', PaymentWebhookController::class)->defaults('prov
 // Textos legales de Clave de Alma; los de cada tienda en /<tienda>/legal/… (ADR 0020).
 $legalPages = array_map(fn (LegalPage $p): string => $p->value, LegalPage::cases());
 Route::get('/legal/{page}', [LegalController::class, 'market'])->whereIn('page', $legalPages)->name('legal');
+
+// «Comprar entradas» de una tienda (ADR 0032): cuenta el clic y lleva a la web de venta.
+Route::get('/entradas/{tourDate}', TicketRedirectController::class)->whereNumber('tourDate')->middleware('throttle:30,1')->name('tickets.go');
 
 // Matriz: portada del market.
 Route::get('/', MarketController::class)->name('market');

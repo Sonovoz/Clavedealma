@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Modules\Catalog\Infrastructure\Models\Collection;
 use App\Modules\Stores\Infrastructure\Models\Store;
+use App\Storefront\ArtistStage;
 use App\Storefront\Designs;
 use App\Storefront\Seo\SeoBuilder;
 use App\Storefront\StoreAccess;
@@ -24,11 +25,13 @@ class StorefrontController
         $shop = $this->store($request, $store);
 
         $cards = $this->catalog->cards($shop);
+        $stage = ArtistStage::for($shop);
 
         return view(Designs::view($shop->design, 'home'), $this->shared($request, $shop) + [
             'cards' => $cards,
             'activeCollection' => null,
-            'seo' => $this->seo->store($shop, $cards),
+            'stage' => $stage,
+            'seo' => $this->seo->store($shop, $cards, $stage['dates']),
         ]);
     }
 

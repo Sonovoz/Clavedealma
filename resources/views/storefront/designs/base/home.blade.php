@@ -10,4 +10,5 @@
         </div>
     </section>
     @include('storefront.partials.showcase')
+    @include('storefront.partials.stage')
 @endsection

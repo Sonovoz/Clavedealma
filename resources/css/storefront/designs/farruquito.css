@@ -16,6 +16,7 @@
 @import "@fontsource/anton/latin-400.css";
 @import "@fontsource/permanent-marker/latin-400.css";
 @import "../showcase.css";
+@import "../stage.css";
 
 /* Layout: un muro de piedra iluminado por un foco cálido; cada diseño se presenta como una pieza enmarcada en oro. */
 :root {

@@ -13,10 +13,10 @@ it('deja entrar al panel a superadmin y fabricante', function (Role $role) {
     $this->actingAs($user)->get('/admin')->assertOk();
 })->with([Role::Superadmin, Role::Manufacturer]);
 
-it('el artista entra a su escritorio «Mis ventas» (ADR 0023)', function () {
-    $this->actingAs(User::factory()->withRole(Role::Artist)->create())
-        ->get('/admin')->assertRedirect('/admin/mis-ventas');
-});
+it('el artista y su community manager van a su propio espacio /artista (ADR 0032)', function (Role $role) {
+    $this->actingAs(User::factory()->withRole($role)->create())
+        ->get('/admin')->assertRedirect('/artista');
+})->with([Role::Artist, Role::CommunityManager]);
 
 it('no deja entrar al panel a un cliente', function () {
     $user = User::factory()->withRole(Role::Customer)->create();
@@ -35,5 +35,5 @@ it('muestra la página Sistema solo al superadministrador', function (Role $role
 })->with([
     'superadmin' => [Role::Superadmin, 200],
     'fabricante' => [Role::Manufacturer, 403],
-    'artista' => [Role::Artist, 403],
+    'artista (a su espacio)' => [Role::Artist, 302],
 ]);

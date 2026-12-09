@@ -20,7 +20,8 @@ use Illuminate\Contracts\Support\Htmlable;
 /**
  * «Mis ventas»: el escritorio del artista (ADR 0023). Sus ventas por producto y por día,
  * con la comparación con el periodo anterior, para que de un vistazo sepa cómo va.
- * Sin datos de clientes. El superadministrador lo ve como cualquier artista.
+ * Sin datos de clientes. Aquí lo ve el superadministrador («Ventas por artista»); el artista,
+ * en su propio espacio (/artista/ventas, ADR 0032).
  */
 class ArtistSalesDashboard extends Dashboard
 {
@@ -38,7 +39,8 @@ class ArtistSalesDashboard extends Dashboard
     {
         $user = auth()->user();
 
-        return $user instanceof User && ($user->isArtist() || $user->isSuperadmin());
+        // Los artistas lo tienen ahora en su espacio (/artista/ventas, ADR 0032).
+        return $user instanceof User && $user->isSuperadmin();
     }
 
     public static function getNavigationLabel(): string

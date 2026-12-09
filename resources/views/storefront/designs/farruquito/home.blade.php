@@ -280,6 +280,8 @@
     </div>
   </section>
 
+  @include('storefront.partials.stage')
+
   <section class="cierre">
     <div class="wrap">
       <svg class="ornamento" viewBox="0 0 120 18" aria-hidden="true"><path d="M2 9h40M78 9h40M60 2l7 7-7 7-7-7zM46 9c4-5 8-5 10 0M74 9c-4-5-8-5-10 0"/></svg>

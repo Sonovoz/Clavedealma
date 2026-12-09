@@ -20,6 +20,7 @@ Clave de Alma (vendedor único)
 │   │   ├── Finalizar compra: datos, envío y pago ............. Shipping (ShippingQuoter) · Payments (Redsys / simulado)
 │   │   ├── Pedido recibido · seguimiento · devolución · facturas  Orders · Returns · Invoicing
 │   │   └── Mi cuenta (opcional): pedidos, facturas, direcciones . Identity (RegisterCustomer) · CustomerOrders
+│   ├── Escenario del artista: Próximas fechas · Noticias ... ArtistStage · /entradas/{id} (no vendemos entradas)
 │   └── SEO: metaetiquetas, JSON-LD, sitemap.xml, robots.txt  SeoBuilder · SitemapController
 │
 ├── Panel /admin (Filament, por roles)
@@ -29,15 +30,21 @@ Clave de Alma (vendedor único)
 │   ├── Productos ..... Todos los productos · Categorías · Prendas base (tienda activa)  superadmin + gestor
 │   ├── Análisis ...... Informes ...................................................... superadmin
 │   ├── Marketing ..... Cupones ....................................................... superadmin
-│   ├── Tiendas ....... Artistas · Tiendas · Ventas por artista · Avisos de artistas  superadmin
-│   ├── Mis ventas · Avisos (escritorio del artista, sin datos de clientes) ........ artista
+│   ├── Tiendas ....... Artistas · Tiendas · Ventas por artista · Avisos · Gira y Noticias de artistas (revisión)  superadmin
 │   ├── Minimedia ..... Comisión Minimedia (6 %, cierre y email del día 1) ........... superadmin
 │   ├── Ajustes ....... Datos de facturación · Pagos (Redsys) · Correo (SMTP) · Zonas de envío · Transportistas · Textos legales
 │   └── Herramientas .. Usuarios · Copias · Registro de seguridad · Estado del sistema · Desarrollo
 │
+├── Espacio del artista /artista (Filament, oscuro y con su marca; ADR 0032) ... artista + community manager
+│   ├── Mi portal ..... tienda en directo, QR, cifras, próximas fechas, en revisión
+│   ├── Mi tienda ..... Mis ventas (+ provincias, sin clientes; no el CM) · Enlaces y QR
+│   ├── Mi escenario .. Gira y conciertos · Noticias y fotos (pasan por revisión)
+│   ├── Mi comunidad .. Recursos para redes (textos, hashtags, UTM, fotos, ZIP)
+│   └── Mi cuenta ..... Mi equipo (community manager) · Avisos
+│
 ├── Negocio (app/Modules, solo se hablan por Contracts y eventos)
 │   ├── Identity ..... usuarios, roles y cuentas de cliente
-│   ├── Stores ....... artistas, tiendas y avisos ──────── StoreDirectory · ArtistNoticeSent
+│   ├── Stores ....... artistas, tiendas, avisos, gira y noticias ─ StoreDirectory · ArtistNoticeSent
 │   ├── Catalog ...... prendas, productos, variantes, precios ─ VariantLookup · VariantCreated
 │   ├── Inventory .... inventario por producto ─────────── StockAvailability · StockShortage
 │   ├── Shipping ..... zonas, baremo, transportistas ───── ShippingQuoter · CarrierDirectory
