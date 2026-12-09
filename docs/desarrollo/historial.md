@@ -8,6 +8,7 @@ Qué se ha ido construyendo, entrega a entrega, de la más reciente a la más an
 
 | Fecha | Entrega | PR | ADR |
 | --- | --- | --- | --- |
+| 09/12 | Espacio del artista: en «Dónde te compran» la cifra (unidades e importe) ya no se parte en dos líneas. | — | — |
 | 09/12 | **Espacio del artista** (`/artista`): panel propio y premium. Incluye «Mi portal», «Mis ventas» con provincias (sin datos de clientes), «Gira y conciertos» con «Comprar entradas» (las venden terceros), «Noticias y fotos», «Enlaces y QR», «Recursos para redes» y «Mi equipo» (community manager, sin ver dinero). Lo que publica el artista lo revisa el equipo en *Tiendas → Gira / Noticias de artistas* y sale en su tienda. | #45 | 0032 |
 
 ## Noviembre de 2026

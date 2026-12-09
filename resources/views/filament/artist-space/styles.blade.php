@@ -40,7 +40,7 @@
     .cas-muted { color: rgb(120 113 108); font-size: .85rem; }
     .cas-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.5rem; }
     .cas-regions { display: grid; gap: .55rem; }
-    .cas-region { display: grid; grid-template-columns: 11rem minmax(0, 1fr) 6rem 3rem; gap: .9rem; align-items: center; font-size: .9rem; font-variant-numeric: tabular-nums; }
+    .cas-region { display: grid; grid-template-columns: 10rem minmax(0, 1fr) 11rem 3rem; gap: .9rem; align-items: center; font-size: .9rem; font-variant-numeric: tabular-nums; }
     .cas-region .cda-bar { margin: 0; height: .5rem; }
     .cas-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 1rem; }
     .cas-card { border-radius: 1rem; overflow: hidden; border: 1px solid rgba(127, 127, 127, .2); background: rgba(127, 127, 127, .05); display: flex; flex-direction: column; }
