@@ -2,7 +2,6 @@
 
 namespace App\Filament\ArtistWidgets;
 
-use App\Filament\Pages\ArtistSalesDashboard;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Platform\Artists\ArtistSales;
 use App\Platform\Artists\ArtistScope;
@@ -18,7 +17,10 @@ trait ReadsArtistSales
 
     public static function canView(): bool
     {
-        return ArtistSalesDashboard::canAccess();
+        $user = auth()->user();
+
+        // El dinero lo ven el artista y el equipo de Clave de Alma; su community manager, no (ADR 0032).
+        return ArtistScope::seesMoney($user instanceof User ? $user : null);
     }
 
     protected function sales(): ArtistSales

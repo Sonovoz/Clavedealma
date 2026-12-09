@@ -25,7 +25,7 @@ Los textos, el diseño del sitio y su código pertenecen al titular. Los nombres
 
 ## 4. Responsabilidad
 
-El titular cuida que la información del sitio sea correcta y esté al día, y corrige los errores en cuanto los conoce. No responde del mal uso que terceros hagan del sitio ni del contenido de los sitios externos enlazados.
+El titular cuida que la información del sitio sea correcta y esté al día, y corrige los errores en cuanto los conoce. No responde del mal uso que terceros hagan del sitio ni del contenido de los sitios externos enlazados. Las noticias, fotos y fechas de gira de cada tienda las publica su artista y las revisa el titular antes de mostrarlas; las entradas de los conciertos las venden terceros en sus propias webs.
 
 ## 5. Legislación y jurisdicción
 

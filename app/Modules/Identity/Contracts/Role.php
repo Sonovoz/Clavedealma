@@ -14,6 +14,8 @@ enum Role: string implements HasLabel
     case CatalogManager = 'gestor_catalogo';
     case Manufacturer = 'fabricante';
     case Artist = 'artista';
+    /** Del equipo de un artista (ADR 0032): lleva su gira, noticias, fotos y redes; no ve dinero. */
+    case CommunityManager = 'community_manager';
     case Customer = 'cliente';
 
     public function label(): string
@@ -23,6 +25,7 @@ enum Role: string implements HasLabel
             self::CatalogManager => 'Gestor de catálogo',
             self::Manufacturer => 'Fabricante',
             self::Artist => 'Artista',
+            self::CommunityManager => 'Community manager',
             self::Customer => 'Cliente',
         };
     }
@@ -34,6 +37,12 @@ enum Role: string implements HasLabel
     public function canAccessAdminPanel(): bool
     {
         return $this !== self::Customer;
+    }
+
+    /** Entran en el Espacio del artista (/artista), no en el panel de gestión (ADR 0032). */
+    public function usesArtistSpace(): bool
+    {
+        return $this === self::Artist || $this === self::CommunityManager;
     }
 
     /**

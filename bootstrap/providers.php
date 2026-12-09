@@ -13,6 +13,7 @@ use App\Modules\Shipping\ShippingServiceProvider;
 use App\Modules\Stores\StoresServiceProvider;
 use App\Providers\AppServiceProvider;
 use App\Providers\Filament\AdminPanelProvider;
+use App\Providers\Filament\ArtistPanelProvider;
 
 return [
     AppServiceProvider::class,
@@ -28,4 +29,5 @@ return [
     PromotionsServiceProvider::class,
     InvoicingServiceProvider::class,
     AdminPanelProvider::class,
+    ArtistPanelProvider::class,
 ];

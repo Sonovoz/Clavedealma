@@ -14,6 +14,7 @@ use App\Filament\Resources\Products\Pages\EditProduct;
 use App\Filament\Resources\Products\Pages\ListProducts;
 use App\Filament\Support\InitialsAvatarProvider;
 use App\Http\Middleware\EnsureTwoFactorForStaff;
+use App\Http\Middleware\RedirectArtistsToTheirSpace;
 use Filament\Auth\MultiFactor\App\AppAuthentication;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -100,6 +101,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
+                // Artistas y su equipo, a su propio espacio (/artista, ADR 0032).
+                RedirectArtistsToTheirSpace::class,
             ]);
     }
 }

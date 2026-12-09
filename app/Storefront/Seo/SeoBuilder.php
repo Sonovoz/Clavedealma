@@ -9,6 +9,7 @@ use App\Modules\Stores\Infrastructure\Models\Store;
 use App\Storefront\Designs;
 use App\Storefront\StoreAccess;
 use App\Storefront\Urls;
+use App\Support\Money;
 
 /**
  * Metaetiquetas y datos estructurados de cada página pública, según las reglas de
@@ -74,8 +75,9 @@ class SeoBuilder
 
     /**
      * @param  list<array<string, mixed>>  $cards
+     * @param  list<array<string, mixed>>  $dates  Próximas fechas publicadas (ArtistStage)
      */
-    public function store(Store $store, array $cards): SeoMeta
+    public function store(Store $store, array $cards, array $dates = []): SeoMeta
     {
         $url = Urls::home($store);
         $title = $store->seo_title ?: SeoText::title([$store->name.' · Tienda oficial']);
@@ -93,6 +95,7 @@ class SeoBuilder
             jsonLd: [
                 $this->breadcrumbs([[SeoText::SITE, route('market')], [$store->name, $url]]),
                 $this->itemList(array_map(fn (array $c): string => (string) $c['url'], $cards)),
+                ...array_map(fn (array $d): array => $this->event($store, $d, $url), $dates),
             ],
         );
     }
@@ -244,6 +247,43 @@ class SeoBuilder
             '@type' => 'BreadcrumbList',
             'itemListElement' => array_map(fn (array $it, int $k): array => ['@type' => 'ListItem', 'position' => $k + 1, 'name' => $it[0], 'item' => $it[1]], $items, array_keys($items)),
         ];
+    }
+
+    /**
+     * Concierto de «Próximas fechas» (ADR 0032) para Google. La oferta apunta a quien vende
+     * las entradas: Clave de Alma no las vende.
+     *
+     * @param  array<string, mixed>  $date
+     * @return array<string, mixed>
+     */
+    private function event(Store $store, array $date, string $storeUrl): array
+    {
+        $event = [
+            '@context' => 'https://schema.org',
+            '@type' => 'MusicEvent',
+            'name' => $store->name.' en '.$date['city'],
+            'startDate' => $date['starts_at']->toIso8601String(),
+            'eventStatus' => $date['schema_status'],
+            'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+            'location' => [
+                '@type' => 'Place',
+                'name' => $date['venue'],
+                'address' => ['@type' => 'PostalAddress', 'addressLocality' => $date['city'], 'addressCountry' => $date['country']],
+            ],
+            'performer' => ['@type' => 'PerformingGroup', 'name' => $store->name],
+            'url' => $storeUrl,
+        ];
+        if ($date['ticket_url'] !== null) {
+            $event['offers'] = array_filter([
+                '@type' => 'Offer',
+                'url' => $date['ticket_url'],
+                'availability' => 'https://schema.org/InStock',
+                'price' => $date['price_from_cents'] === null ? null : str_replace(',', '.', Money::fromCents($date['price_from_cents'])->decimal()),
+                'priceCurrency' => $date['price_from_cents'] === null ? null : 'EUR',
+            ]);
+        }
+
+        return $event;
     }
 
     /**

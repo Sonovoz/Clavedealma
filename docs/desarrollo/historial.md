@@ -4,6 +4,12 @@ Qué se ha ido construyendo, entrega a entrega, de la más reciente a la más an
 
 **Regla**: cada entrega nueva añade aquí su línea, en el mismo pull request. Si cambia cómo está hecho algo, se actualiza también la guía (*Cómo está hecho*) y, si toca, el árbol del sistema (`App\Platform\Development\SystemMap`).
 
+## Diciembre de 2026
+
+| Fecha | Entrega | PR | ADR |
+| --- | --- | --- | --- |
+| 09/12 | **Espacio del artista** (`/artista`): panel propio y premium. Incluye «Mi portal», «Mis ventas» con provincias (sin datos de clientes), «Gira y conciertos» con «Comprar entradas» (las venden terceros), «Noticias y fotos», «Enlaces y QR», «Recursos para redes» y «Mi equipo» (community manager, sin ver dinero). Lo que publica el artista lo revisa el equipo en *Tiendas → Gira / Noticias de artistas* y sale en su tienda. | #45 | 0032 |
+
 ## Noviembre de 2026
 
 | Fecha | Entrega | PR | ADR |

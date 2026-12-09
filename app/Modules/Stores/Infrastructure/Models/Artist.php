@@ -48,6 +48,32 @@ class Artist extends Model
         return $this->hasMany(Store::class);
     }
 
+    /**
+     * Su equipo en el Espacio del artista (ADR 0032).
+     *
+     * @return HasMany<ArtistMember, $this>
+     */
+    public function members(): HasMany
+    {
+        return $this->hasMany(ArtistMember::class);
+    }
+
+    /**
+     * @return HasMany<TourDate, $this>
+     */
+    public function tourDates(): HasMany
+    {
+        return $this->hasMany(TourDate::class);
+    }
+
+    /**
+     * @return HasMany<ArtistPost, $this>
+     */
+    public function posts(): HasMany
+    {
+        return $this->hasMany(ArtistPost::class);
+    }
+
     public function hasSelfBillingAgreement(): bool
     {
         return $this->self_billing_agreement_signed_at !== null;

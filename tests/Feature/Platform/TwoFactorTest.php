@@ -1,6 +1,5 @@
 <?php
 
-use App\Filament\Pages\ArtistSalesDashboard;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Modules\Identity\Contracts\Role;
 use App\Modules\Identity\Infrastructure\Models\User;
@@ -38,7 +37,7 @@ it('el equipo tiene que configurarla para entrar al panel; los artistas no', fun
     $this->actingAs($admin->fresh())->get('/admin/pedidos')->assertOk();
 
     $artist = User::factory()->withRole(Role::Artist)->create();
-    $this->actingAs($artist)->get(ArtistSalesDashboard::getUrl())->assertOk();
+    $this->actingAs($artist)->get('/artista')->assertOk();
 
     // Sin TWO_FACTOR_REQUIRED (p. ej. en local) no se obliga a nadie.
     config()->set('clavedealma.security.two_factor_required', false);

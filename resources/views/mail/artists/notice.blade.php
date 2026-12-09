@@ -25,7 +25,7 @@ Abrir el aviso
 El equipo de Clave de Alma ya se está ocupando.
 @endif
 
-<x-mail::button :url="url('/admin/avisos/'.$notice->id)">
+<x-mail::button :url="url('/artista/avisos/'.$notice->id)">
 Ver el aviso
 </x-mail::button>
 @endif

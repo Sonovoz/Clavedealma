@@ -3,6 +3,7 @@
  * con la tipografía del sistema. Solo cabecera, portada sencilla, pasarela y pie.
  */
 @import "./showcase.css";
+@import "./stage.css";
 
 * { box-sizing: border-box; }
 html { background: var(--sf-bg); }

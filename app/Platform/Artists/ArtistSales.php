@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
  * anterior. Solo pedidos pagados y reales (sin compras de prueba ni cancelados) y
  * **nunca datos de clientes**: solo líneas de producto.
  *
- * @phpstan-type Line array{date: string, order_id: int, product_id: int, name: string, reference: ?string, image: ?string, units: int, base: int, commission: int}
+ * @phpstan-type Line array{date: string, order_id: int, product_id: int, name: string, reference: ?string, image: ?string, units: int, base: int, commission: int, region: string}
  * @phpstan-type Totals array{units: int, base: int, commission: int, orders: int}
  */
 final class ArtistSales
@@ -146,6 +146,16 @@ final class ArtistSales
         return $rows;
     }
 
+    /**
+     * Ventas por provincia (o país), sumadas y sin ningún dato de cliente (ADR 0032).
+     *
+     * @return list<array{region: string, units: int, base: int, share: int}>
+     */
+    public function byRegion(): array
+    {
+        return SalesRegions::summarize(array_map(fn (array $l): array => ['region' => $l['region'], 'units' => $l['units'], 'base' => $l['base']], $this->lines()));
+    }
+
     /** Variación frente al periodo anterior, en %; null si antes no había nada que comparar. */
     public static function change(int $now, int $before): ?int
     {
@@ -178,7 +188,8 @@ final class ArtistSales
             ->whereIn('store_id', $this->storeIds)
             ->whereHas('order', fn ($q) => $q->whereIn('status', OrderStatus::paid())->where('is_test', false)
                 ->whereBetween('paid_at', [$from->utc(), $to->utc()]))
-            ->with('order:id,paid_at')
+            // El código postal y el país solo sirven para sumar por provincia (SalesRegions): no salen de aquí.
+            ->with('order:id,paid_at,postal_code,country')
             ->get();
 
         $rows = [];
@@ -194,6 +205,7 @@ final class ArtistSales
                 'units' => $line->quantity,
                 'base' => $base,
                 'commission' => intdiv($base * $line->commission_bps + 5000, 10000),
+                'region' => SalesRegions::of($line->order->country, $line->order->postal_code),
             ];
         }
 

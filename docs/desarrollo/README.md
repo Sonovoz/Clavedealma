@@ -147,7 +147,7 @@ Fuera de los módulos está la **capa exterior**, que pinta y conecta pero no de
 - **Roles**:
   - el gestor de catálogo no ve clientes ni cobros;
   - el fabricante solo ve Fabricación e Inventario;
-  - el artista solo ve **Mis ventas** y **Avisos** (ADR 0023). Sus datos salen de `App\Platform\Artists\ArtistSales` (solo líneas de pedidos pagados y reales, nunca clientes) y `ArtistScope` decide qué artista ve cada uno.
+  - el artista y su community manager no usan `/admin`: tienen su **Espacio del artista** en `/artista` (ADR 0032, más abajo). Las ventas salen de `App\Platform\Artists\ArtistSales` (solo líneas de pedidos pagados y reales, nunca clientes), y `ArtistScope` decide qué artista ve cada uno y si ve dinero.
 - Las **acciones con reglas** (enviar, cancelar, devolver) llaman a los casos de uso del módulo (`OrderActions`, `ProcessReturn`). El panel nunca escribe en las tablas por su cuenta.
 - **Menú como WooCommerce**: los grupos se declaran en `AdminPanelProvider` (Comercio, Productos, Análisis, Marketing, Tiendas, Ajustes, Herramientas), y cada recurso o página fija su `$navigationGroup` y su `$navigationSort`. Una pantalla nueva va al grupo donde estaría en WooCommerce. Los nombres son también los de WooCommerce: *Todos los productos*, *Categorías* (son las colecciones), *Inventario*, *Zonas de envío*, *Estado del sistema*. El recuadro «Estado de la tienda» del Escritorio es `App\Filament\Widgets\StoreStatusWidget`.
 - **«Mi cuenta»** (ADR 0021) vive en `app/Http/Controllers/Account` y `resources/views/account`. Para saber qué pedidos son de un cliente se usa siempre `App\Storefront\Account\CustomerOrders`: los suyos y, con el email confirmado, los de invitado con ese email. En el panel, `CustomerResource` (*Comercio → Clientes*).
@@ -162,6 +162,31 @@ Fuera de los módulos está la **capa exterior**, que pinta y conecta pero no de
   - Las tareas programadas se lanzan con el cron del servidor (`schedule:run`) o con la dirección secreta `/cron/<CRON_TOKEN>` (`App\Http\Controllers\CronController`). La tarea `latido` apunta cada minuto la hora, y *Estado del sistema* avisa si se paran.
   - El paquete para el servidor lo hace `scripts/build-zip.sh` y lo publica la acción de GitHub «Paquete para el servidor» (`.github/workflows/paquete.yml`), en *Artifacts*.
 - **Los PDF** se generan en `App\Platform\Documents\*`, con las plantillas en `resources/views/pdf/*`.
+
+### Espacio del artista (`/artista`, ADR 0032)
+
+- **Panel**: `App\Providers\Filament\ArtistPanelProvider`, con su propio acceso y la marca del artista. Sus estilos están en `resources/views/filament/artist-space/*`.
+- **Código**:
+  - páginas, recursos y recuadros en `app/Filament/Artist/*`;
+  - «Mis ventas» reutiliza los recuadros de `app/Filament/ArtistWidgets`.
+- **Quién ve qué**:
+  - `ArtistScope::artist()`: el artista, su community manager (`artist_members`) o el superadmin con «Ver como…»;
+  - `seesMoney()`: el dinero no lo ve el community manager;
+  - `managesTeam()`: «Mi equipo», solo el artista.
+- **Revisión**:
+  - gira (`TourDate`) y noticias (`ArtistPost`) entran «Pendiente de revisión»;
+  - `App\Platform\Artists\ArtistContent` las aprueba, pide cambios u oculta, avisa por la campana y lo anota en el registro de seguridad;
+  - en `/admin`: `TourDateReviewResource` y `ArtistPostReviewResource`, con las acciones de `App\Filament\Support\ReviewActions`;
+  - el formulario es el mismo en los dos paneles (`ArtistContentForms`).
+- **Provincias**: `SalesRegions` (código postal → provincia, y las zonas con menos de 3 unidades se suman en «Otras zonas»).
+- **Recursos**:
+  - QR por `QrCodeController` (con firma, solo para enlaces de la web);
+  - ZIP de fotos por `ArtistKitController`;
+  - textos, hashtags y UTM por `ArtistSpace`.
+- **En la tienda**:
+  - `storefront/partials/stage` con `App\Storefront\ArtistStage`;
+  - «Comprar entradas» pasa por `/entradas/{id}` (`TicketRedirectController`), que cuenta el clic;
+  - el `MusicEvent` de Google lo pone `SeoBuilder::store`.
 
 ## 10. Servicios externos, siempre por contrato
 
@@ -222,6 +247,7 @@ Para añadir un proveedor se escribe otro driver del mismo contrato y se registr
 
 ## 14. Lo siguiente
 
+- **Espacio del artista, fases 2 y 3** (ADR 0032): QR por concierto, «link en bio», kit de prensa y cupones para fans; después, el asistente con IA (OpenAI por `TextGenerator`), que solo propone textos.
 - **Fase 6b, liquidaciones a artistas**: autofactura mensual con retención, enlazada desde «Mis ventas» (que ya existe, ADR 0023).
 - **Driver `aeat` de Veri*Factu**, en cuanto esté el certificado.
 - **Fase 7**: centro de control para superadministradores.

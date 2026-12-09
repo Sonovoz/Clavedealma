@@ -2,27 +2,10 @@
 
 namespace App\Filament\Pages;
 
-use App\Modules\Identity\Infrastructure\Models\User;
 use Filament\Pages\Dashboard as BaseDashboard;
 
 /**
- * Escritorio del panel. Los artistas no tienen nada que hacer aquí: van directos a
- * «Mis ventas», su propio escritorio (ADR 0023).
+ * Escritorio del panel de gestión. Los artistas y su equipo no llegan aquí: tienen su
+ * propio espacio en /artista (RedirectArtistsToTheirSpace, ADR 0032).
  */
-class Dashboard extends BaseDashboard
-{
-    public static function shouldRegisterNavigation(): bool
-    {
-        $user = auth()->user();
-
-        return ! ($user instanceof User && $user->isArtist() && ! $user->isSuperadmin());
-    }
-
-    public function mount(): void
-    {
-        $user = auth()->user();
-        if ($user instanceof User && $user->isArtist() && ! $user->isSuperadmin()) {
-            $this->redirect(ArtistSalesDashboard::getUrl());
-        }
-    }
-}
+class Dashboard extends BaseDashboard {}

@@ -61,7 +61,8 @@ it('solo el superadministrador gestiona tiendas, artistas y catálogo', function
     $this->actingAs(User::factory()->withRole($role)->create());
 
     foreach (['/admin/tiendas', '/admin/artistas', '/admin/productos', '/admin/colecciones', '/admin/prendas-base'] as $url) {
-        $this->get($url)->assertForbidden();
+        $response = $this->get($url);
+        $role === Role::Artist ? $response->assertRedirect('/artista') : $response->assertForbidden();
     }
 })->with([Role::Manufacturer, Role::Artist]);
 

@@ -54,6 +54,13 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
 
     public function canAccessPanel(Panel $panel): bool
     {
+        // Espacio del artista (ADR 0032): el artista, su equipo y el superadmin (para verlo como ellos).
+        if ($panel->getId() === 'artista') {
+            return $this->usesArtistSpace() || $this->isSuperadmin();
+        }
+
+        // Al panel de gestión entran también artistas y su equipo, pero RedirectArtistsToTheirSpace
+        // los lleva a /artista.
         return $this->hasAnyRole(array_map(fn (Role $role): string => $role->value, Role::panelRoles()));
     }
 
@@ -84,6 +91,18 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     public function isArtist(): bool
     {
         return $this->hasRole(Role::Artist->value);
+    }
+
+    /** Community manager de un artista (ADR 0032). */
+    public function isCommunityManager(): bool
+    {
+        return $this->hasRole(Role::CommunityManager->value);
+    }
+
+    /** Entra en el Espacio del artista (/artista): el artista o alguien de su equipo. */
+    public function usesArtistSpace(): bool
+    {
+        return $this->hasAnyRole([Role::Artist->value, Role::CommunityManager->value]);
     }
 
     public function isCustomer(): bool

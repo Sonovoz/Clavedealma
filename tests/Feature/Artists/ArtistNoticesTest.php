@@ -62,7 +62,7 @@ it('cada artista solo ve sus avisos', function () {
 
     $this->actingAs($this->artistUser);
     Livewire::test(ListArtistNotices::class)->assertCanSeeTableRecords([$mine])->assertCanNotSeeTableRecords([$theirs]);
-    $this->get('/admin/avisos/'.$theirs->id)->assertNotFound();
+    $this->get('/artista/avisos/'.$theirs->id)->assertNotFound();
 });
 
 it('el equipo lo marca «Hecho» con una respuesta y el artista recibe un email', function () {
@@ -83,7 +83,7 @@ it('el equipo lo marca «Hecho» con una respuesta y el artista recibe un email'
     Mail::assertSent(ArtistNoticeMail::class, fn (ArtistNoticeMail $m): bool => ! $m->forTeam && $m->hasTo('luna@example.com'));
 
     // El artista ve la respuesta.
-    $this->actingAs($this->artistUser)->get('/admin/avisos/'.$notice->id)->assertOk()->assertSee('Publicada el lunes en Artist Voice.');
+    $this->actingAs($this->artistUser)->get('/artista/avisos/'.$notice->id)->assertOk()->assertSee('Publicada el lunes en Artist Voice.');
 });
 
 it('el resto del equipo no ve los avisos y el artista no puede atenderlos', function () {

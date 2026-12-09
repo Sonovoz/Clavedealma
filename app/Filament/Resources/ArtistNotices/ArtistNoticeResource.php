@@ -13,6 +13,7 @@ use App\Modules\Stores\Infrastructure\Models\ArtistNotice;
 use App\Platform\Artists\ArtistScope;
 use BackedEnum;
 use Filament\Actions\ViewAction;
+use Filament\Facades\Filament;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
@@ -33,7 +34,8 @@ use UnitEnum;
 /**
  * «Avisos» (ADR 0023): el artista cuenta a Clave de Alma lo que necesita («Firmo camisetas
  * en El Corte Inglés el día 12», «Nueva camiseta con el logo de temporada») y el equipo
- * lo atiende. Para el superadmin es *Tiendas → Avisos de artistas*.
+ * lo atiende. Para el superadmin es *Tiendas → Avisos de artistas*; el artista y su
+ * community manager los tienen en su espacio (/artista, ADR 0032).
  */
 class ArtistNoticeResource extends Resource
 {
@@ -191,10 +193,11 @@ class ArtistNoticeResource extends Resource
         ];
     }
 
+    /** El equipo en /admin los ve todos; en /artista (también el superadmin con «Ver como…»), los del artista. */
     private static function isAdmin(): bool
     {
         $user = auth()->user();
 
-        return $user instanceof User && $user->isSuperadmin();
+        return $user instanceof User && $user->isSuperadmin() && Filament::getCurrentPanel()?->getId() !== 'artista';
     }
 }

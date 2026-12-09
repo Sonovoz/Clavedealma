@@ -24,7 +24,8 @@ it('deja al gestor de catálogo trabajar en el catálogo de todas las tiendas', 
 it('no deja al fabricante ni al artista tocar el catálogo', function (Role $role) {
     $this->actingAs(User::factory()->withRole($role)->create());
 
-    $this->get('/admin/productos')->assertForbidden();
+    $response = $this->get('/admin/productos');
+    $role === Role::Artist ? $response->assertRedirect('/artista') : $response->assertForbidden();
 })->with([Role::Manufacturer, Role::Artist]);
 
 it('el superadministrador crea cuentas internas con su rol', function () {
