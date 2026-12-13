@@ -1,6 +1,8 @@
 {{--
     Matriz de Clave de Alma: portada del market. Diseño portado de docs/diseno/matriz.
-    La sección «Tiendas oficiales» se rellena sola con las tiendas visibles (MarketController).
+    Las tiendas oficiales son el centro: van justo después del hero, cada tarjeta enseña
+    sus prendas con precio y debajo están las novedades de todas las tiendas (MarketController).
+    La plantilla no calcula precios ni rebajas: llegan hechos de StoreCatalog.
 --}}
 @php($a = fn (string $file): string => \App\Storefront\Urls::designAsset('matriz', $file))
 <!DOCTYPE html>
@@ -27,14 +29,13 @@
     <a class="cab__logo" href="#inicio" aria-label="Clave de Alma, inicio"><img src="{{ $a('logo.png') }}" alt="Clave de Alma" width="614" height="243"></a>
     <nav class="cab__nav" aria-label="Principal">
       <a href="#tiendas">Tiendas</a>
+      <a href="#novedades">Novedades</a>
       <a href="#lineas">Colecciones</a>
-      <a href="#lineas">Drops</a>
       <a href="#club">The Club</a>
       <a href="#manifiesto">Manifiesto</a>
     </nav>
     <div class="cab__acc">
       <button class="icono" type="button" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
-      <button class="icono" type="button" aria-label="Mi cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.4-4 4.2-6 7.5-6s6.1 2 7.5 6"/></svg></button>
       <a class="icono" href="{{ route('account.show') }}" aria-label="Mi cuenta" title="Mi cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
       <a class="icono" href="{{ route('cart.show') }}" id="abrir-carrito" aria-label="Carrito ({{ $cartCount ?? 0 }})"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span @class(['badge', 'on' => ($cartCount ?? 0) > 0]) id="badge" data-cart-count>{{ $cartCount ?? 0 }}</span></a>
       <button class="icono menu-btn" type="button" id="menu-btn" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
@@ -43,7 +44,7 @@
 </header>
 
 <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil" hidden>
-  <a href="#tiendas">Tiendas</a><a href="#lineas">Colecciones</a><a href="#lineas">Drops</a><a href="#club">The Club</a><a href="#manifiesto">Manifiesto</a>
+  <a href="#tiendas">Tiendas</a><a href="#novedades">Novedades</a><a href="#lineas">Colecciones</a><a href="#club">The Club</a><a href="#manifiesto">Manifiesto</a>
 </nav>
 
 <main id="inicio">
@@ -55,23 +56,134 @@
     <img class="proyeccion" src="{{ $a('logo.png') }}" alt="" aria-hidden="true">
     <canvas id="polvo" aria-hidden="true"></canvas>
     <div class="wrap hero__in">
-      <span class="eyebrow" style="color:var(--plata)">Premium Artists Platform</span>
+      <span class="eyebrow" style="color:var(--plata)">Tiendas oficiales de artistas</span>
       <h1 class="cartel hero__titulo" aria-label="El arte no se fabrica">
         <span class="ln" aria-hidden="true" data-split>El arte</span>
         <span class="ln" aria-hidden="true" data-split>no se fabrica</span>
       </h1>
-      <p class="voz hero__sub">Se escucha, se observa y se transforma en emociones y productos para cada comunidad.</p>
+      <p class="voz hero__sub">Ropa y piezas oficiales de tus artistas, hechas bajo pedido. Entra en su tienda y llévate su universo puesto.</p>
       <div class="hero__ctas">
-        <a class="btn btn--rojo magnet" href="#tiendas">Explorar tiendas <svg viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></a>
-        <a class="btn magnet" href="#club">Entrar al Club</a>
+        <a class="btn btn--rojo magnet" href="#tiendas">Entrar en las tiendas <svg viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></a>
+        @if ($latest !== [])<a class="btn magnet" href="#novedades">Ver novedades</a>@else<a class="btn magnet" href="#club">Entrar al Club</a>@endif
       </div>
+      @if ($stores !== [])
+        <nav class="hero__tiendas" aria-label="Tiendas abiertas">
+          <span class="ficha muted">Abiertas ahora</span>
+          @foreach (array_slice($stores, 0, 6) as $shop)
+            <a href="{{ $shop['url'] }}">@if ($shop['image'])<img src="{{ $shop['image'] }}" alt="">@endif{{ $shop['name'] }}</a>
+          @endforeach
+        </nav>
+      @endif
     </div>
     <div class="hero__pie">
       <div class="wrap">
         <span class="scroll-ind ficha muted"><i></i>Baja al escenario</span>
-        <span class="ficha muted">Madrid · Merchandising oficial · Club</span>
+        <span class="ficha muted">Merchandising oficial · Un solo carrito para todas las tiendas</span>
       </div>
     </div>
+  </section>
+
+  <!-- ESCENA 2 · Tiendas oficiales: el centro de la portada -->
+  <section class="escena escena--tiendas" id="tiendas">
+    <div class="wrap">
+      <div class="cabecera-seccion">
+        <div>
+          <span class="eyebrow rv">Artist Goods</span>
+          <h2 class="cartel palabras">Tiendas oficiales</h2>
+        </div>
+        <p class="rv">Cada artista tiene su propia tienda, con su universo visual y su dirección. Entra, elige y llévate su música puesta. Un solo carrito y un solo pago para todas.</p>
+      </div>
+      @if ($genres !== [])
+        <div class="generos rv" role="group" aria-label="Filtrar por estilo">
+          <button class="chip" type="button" aria-pressed="true" data-g="todos">Todos</button>
+          @foreach ($genres as $key => $label)
+            <button class="chip" type="button" aria-pressed="false" data-g="{{ $key }}">{{ $label }}</button>
+          @endforeach
+        </div>
+      @endif
+      <div class="tiendas">
+        @forelse ($stores as $k => $shop)
+          <article class="tienda {{ $k === 0 ? 'tienda--primera' : '' }} {{ $shop['image'] ? '' : 'tienda--sin-foto' }} tilt rv" data-g="{{ $shop['genres'] }}" style="--d:{{ $k % 4 }}">
+            @if ($shop['image'])<img class="tienda__foto" src="{{ $shop['image'] }}" alt="" style="object-position:50% 20%">@endif
+            <a class="tienda__enlace" href="{{ $shop['url'] }}" aria-label="Entrar en la tienda de {{ $shop['name'] }}"></a>
+            @if ($shop['hidden'])<span class="tienda__oculta">{{ $shop['status'] }} · solo equipo</span>@endif
+            <span class="ficha">{{ $shop['ficha'] }}</span>
+            <h3>{{ $shop['name'] }}</h3>
+            <span class="url">{{ \Illuminate\Support\Str::beforeLast($shop['address'], '/') }}/<b>{{ \Illuminate\Support\Str::afterLast($shop['address'], '/') }}</b></span>
+            @if ($shop['products'] !== [])
+              <ul class="tienda__prendas" aria-label="Prendas de {{ $shop['name'] }}">
+                @foreach ($shop['products'] as $item)
+                  <li><a href="{{ $item['url'] }}"><img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" loading="lazy"><span>@if ($item['discount'])<s>{{ $item['discount']['before'] }}</s> @endif{{ $item['price'] }}</span></a></li>
+                @endforeach
+              </ul>
+            @endif
+            <div class="tienda__pie">
+              @if ($shop['count'] > 0)<span class="tienda__desde">{{ $shop['count'] }} {{ $shop['count'] === 1 ? 'pieza' : 'piezas' }} · desde {{ $shop['from'] }}</span>@else<span class="tienda__desde">Muy pronto, sus primeras piezas</span>@endif
+              <span class="tienda__cta" aria-hidden="true">Entrar en la tienda <svg viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></span>
+            </div>
+          </article>
+        @empty
+          <p class="tiendas__vacio">Muy pronto, las primeras tiendas oficiales.</p>
+        @endforelse
+        <div class="tienda tienda--artista tilt rv" data-g="todos" style="--d:1">
+          <div>
+            <span class="ficha">Para artistas</span>
+            <h3>Tu línea oficial</h3>
+            <ul>
+              <li>Dirección creativa: concepto, narrativa y estética</li>
+              <li>Producción bajo pedido y control de calidad</li>
+              <li>Tienda, pagos, envíos y devoluciones</li>
+              <li>Liquidación mensual de tus ventas</li>
+            </ul>
+          </div>
+          <a class="btn magnet" href="#club" style="align-self:flex-start">Hablemos</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  @if ($latest !== [])
+    <!-- ESCENA 3 · Novedades de todas las tiendas -->
+    <section class="escena escena--novedades" id="novedades">
+      <div class="wrap">
+        <div class="cabecera-seccion">
+          <div>
+            <span class="eyebrow rv">Recién llegado</span>
+            <h2 class="cartel palabras">Novedades</h2>
+          </div>
+          <p class="rv">Lo último que han estrenado tus artistas en sus tiendas. Cada pieza se fabrica bajo pedido para ti.</p>
+        </div>
+        <div class="productos productos--tiendas">
+          @foreach ($latest as $k => $item)
+            <a class="producto rv" href="{{ $item['url'] }}" style="--d:{{ $k % 4 }}">
+              <div class="producto__vis">
+                @if ($item['image'])<img src="{{ $item['image'] }}" alt="" loading="lazy">@endif
+                @if ($item['hover'])<img class="producto__otra" src="{{ $item['hover'] }}" alt="" loading="lazy">@endif
+                @if ($item['sold_out'])<span class="producto__tag">Agotado</span>@elseif ($item['discount'])<span class="producto__tag producto__tag--rojo">−{{ $item['discount']['percent'] }} %</span>@endif
+              </div>
+              <span class="ficha producto__tienda">{{ $item['store'] }}@if ($item['garment']) <span class="muted">· {{ $item['garment'] }}</span>@endif</span>
+              <div class="producto__fila">
+                <h3>{{ $item['name'] }}</h3>
+                <span class="precio">@if ($item['discount'])<s>{{ $item['discount']['before'] }}</s> @endif{{ $item['price'] }}</span>
+              </div>
+            </a>
+          @endforeach
+        </div>
+        @if (count($stores) === 1)
+          <a class="btn btn--rojo magnet novedades__todo" href="{{ $stores[0]['url'] }}">Ver toda la tienda de {{ $stores[0]['name'] }} <svg viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></a>
+        @endif
+      </div>
+    </section>
+  @endif
+
+  <!-- Garantías de compra -->
+  <section class="garantias" aria-label="Comprar en Clave de Alma">
+    <ul class="wrap">
+      <li><b>Hecho para ti</b><span>Cada pieza se fabrica bajo pedido</span></li>
+      <li><b>Envío a España y Portugal</b><span>Te avisamos por email cuando sale</span></li>
+      <li><b>Pago seguro</b><span>Tarjeta · Bizum · Apple Pay · Google Pay</span></li>
+      <li><b>Un solo carrito</b><span>Compra en varias tiendas y paga una vez</span></li>
+    </ul>
   </section>
 
   <!-- Marquesina de pilares -->
@@ -82,7 +194,7 @@
     </div>
   </div>
 
-  <!-- ESCENA 2 · Manifiesto -->
+  <!-- ESCENA 4 · Manifiesto -->
   <section class="escena" id="manifiesto">
     <div class="wrap manif">
       <figure class="revelado rv" id="revelado" style="margin:0">
@@ -104,75 +216,7 @@
     </div>
   </section>
 
-  <!-- ESCENA 3 · Tiendas -->
-  <section class="escena" id="tiendas" style="padding-top:0">
-    <div class="wrap">
-      <div class="cabecera-seccion">
-        <div>
-          <span class="eyebrow rv">Artist Goods</span>
-          <h2 class="cartel palabras">Tiendas oficiales</h2>
-        </div>
-        <p class="rv">Cada artista tiene su propia tienda, con su universo visual y su dirección. Un solo carrito y un solo pago para todas.</p>
-      </div>
-      <div class="generos rv" role="group" aria-label="Filtrar por estilo">
-        <button class="chip" type="button" aria-pressed="true" data-g="todos">Todos</button>
-        <button class="chip" type="button" aria-pressed="false" data-g="flamenco">Flamenco</button>
-        <button class="chip" type="button" aria-pressed="false" data-g="latina">Música latina</button>
-        <button class="chip" type="button" aria-pressed="false" data-g="fusion">Fusión</button>
-        <button class="chip" type="button" aria-pressed="false" data-g="dj">DJ's</button>
-      </div>
-      <div class="tiendas">
-        @foreach ($stores as $k => $shop)
-          <a class="tienda {{ $k === 0 ? 'tienda--primera' : '' }} {{ $shop['image'] ? '' : 'tienda--sin-foto' }} tilt rv" href="{{ $shop['url'] }}" data-g="{{ $shop['genres'] }}" style="--d:{{ $k % 4 }}">
-            @if ($shop['image'])<img src="{{ $shop['image'] }}" alt="" style="object-position:50% 20%">@endif
-            @if ($shop['hidden'])<span class="tienda__oculta">{{ $shop['status'] }} · solo equipo</span>@endif
-            <span class="ficha">{{ $shop['ficha'] }}</span>
-            <h3>{{ $shop['name'] }}</h3>
-            <span class="url"><b>{{ $shop['subdomain'] }}</b>.{{ $domain }}</span>
-          </a>
-        @endforeach
-        <a class="tienda tilt rv" href="#lineas" data-g="fusion" style="--d:1">
-          <img src="{{ $a('tango.webp') }}" alt="">
-          <span class="ficha">Colección cápsula</span>
-          <h3>Fusión</h3>
-          <span class="url">Ediciones limitadas por cantidad o por fecha</span>
-        </a>
-        <a class="tienda tilt rv" href="#lineas" data-g="dj latina" style="--d:2">
-          <img src="{{ $a('concierto.webp') }}" alt="">
-          <span class="ficha">Tour Collection</span>
-          <h3>Gira y directo</h3>
-          <span class="url">Prendas de cada concierto y cada gira</span>
-        </a>
-        <div class="tienda tienda--artista tilt rv" data-g="todos" style="--d:1">
-          <div>
-            <span class="ficha">Para artistas</span>
-            <h3>Tu línea oficial</h3>
-            <ul>
-              <li>Dirección creativa: concepto, narrativa y estética</li>
-              <li>Producción bajo pedido y control de calidad</li>
-              <li>Tienda, pagos, envíos y devoluciones</li>
-              <li>Liquidación mensual de tus ventas</li>
-            </ul>
-          </div>
-          <a class="btn magnet" href="#club" style="align-self:flex-start">Hablemos</a>
-        </div>
-        <a class="tienda tilt rv" href="#lineas" data-g="flamenco" style="--d:2">
-          <img src="{{ $a('giro.webp') }}" alt="">
-          <span class="ficha">Editorial y coleccionable</span>
-          <h3>Láminas firmadas</h3>
-          <span class="url">Prints, vinilos y piezas numeradas</span>
-        </a>
-        <a class="tienda tilt rv" href="#lineas" data-g="latina dj" style="--d:3">
-          <img src="{{ $a('microfono.webp') }}" alt="">
-          <span class="ficha">Colaboraciones</span>
-          <h3>Artista × marca</h3>
-          <span class="url">Dos universos creativos, una pieza</span>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- ESCENA 4 · Merchan dinámico -->
+  <!-- ESCENA 5 · Merchan dinámico -->
   <section class="lineas" id="lineas">
     <div class="lineas__sticky">
       <div class="wrap lineas__top">
@@ -359,7 +403,7 @@
           <p class="form__msg" id="news-msg" role="status"></p>
         </form>
       </div>
-      <div><h4>Comprar</h4><ul><li><a href="#tiendas">Tiendas de artistas</a></li><li><a href="#lineas">Colecciones</a></li><li><a href="#lineas">Ediciones limitadas</a></li><li><a href="#lineas">Novedades</a></li></ul></div>
+      <div><h4>Comprar</h4><ul><li><a href="#tiendas">Tiendas de artistas</a></li><li><a href="#novedades">Novedades</a></li><li><a href="#lineas">Colecciones</a></li><li><a href="#lineas">Ediciones limitadas</a></li></ul></div>
       <div><h4>Ayuda</h4><ul><li><a href="#lineas">Envíos</a></li><li><a href="#lineas">Devoluciones</a></li><li><a href="#lineas">Fabricación bajo pedido</a></li><li><a href="#lineas">Guía de tallas</a></li></ul></div>
       <div><h4>Clave de Alma</h4><ul><li><a href="#manifiesto">Manifiesto</a></li><li><a href="#club">The Club</a></li><li><a href="#tiendas">Para artistas</a></li><li><a href="#inicio">Aviso legal y privacidad</a></li></ul></div>
     </div>

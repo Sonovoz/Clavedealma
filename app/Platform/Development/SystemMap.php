@@ -11,7 +11,7 @@ final class SystemMap
     public const TREE = <<<'TXT'
 Clave de Alma (vendedor único)
 ├── Público
-│   ├── Matriz · clavedealma.es ............................ MarketController · storefront/market
+│   ├── Matriz · tiendas oficiales y novedades ............. MarketController · storefront/market
 │   ├── Tiendas · clavedealma.es/<artista> ................. StorefrontController
 │   │   ├── Diseño propio ................................. storefront/designs/<clave>
 │   │   └── Pasarela común ................................ StoreCatalog · storefront/partials
