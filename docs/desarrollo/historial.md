@@ -8,8 +8,8 @@ Qué se ha ido construyendo, entrega a entrega, de la más reciente a la más an
 
 | Fecha | Entrega | PR | ADR |
 | --- | --- | --- | --- |
-| 13/12 | **Portada centrada en las tiendas oficiales**. Las tiendas van justo después de la entrada, que enseña las que están «Abiertas ahora». Cada tarjeta lleva prendas con precio, «desde…» y «Entrar en la tienda». Se añaden las secciones «Novedades» (lo último de todas las tiendas) y «Garantías de compra». En la rejilla ya solo hay tiendas de verdad, y la dirección se ve como `clavedealma.es/<clave>`. | — | — |
-| 09/12 | Espacio del artista: en «Dónde te compran» la cifra (unidades e importe) ya no se parte en dos líneas. | — | — |
+| 13/12 | **Portada centrada en las tiendas oficiales**. Las tiendas van justo después de la entrada, que enseña las que están «Abiertas ahora». Cada tarjeta lleva prendas con precio, «desde…» y «Entrar en la tienda». Se añaden las secciones «Novedades» (lo último de todas las tiendas) y «Garantías de compra». En la rejilla ya solo hay tiendas de verdad, y la dirección se ve como `clavedealma.es/<clave>`. | #46 | — |
+| 09/12 | Espacio del artista: en «Dónde te compran» la cifra (unidades e importe) ya no se parte en dos líneas. | #46 | — |
 | 09/12 | **Espacio del artista** (`/artista`): panel propio y premium. Incluye «Mi portal», «Mis ventas» con provincias (sin datos de clientes), «Gira y conciertos» con «Comprar entradas» (las venden terceros), «Noticias y fotos», «Enlaces y QR», «Recursos para redes» y «Mi equipo» (community manager, sin ver dinero). Lo que publica el artista lo revisa el equipo en *Tiendas → Gira / Noticias de artistas* y sale en su tienda. | #45 | 0032 |
 
 ## Noviembre de 2026
