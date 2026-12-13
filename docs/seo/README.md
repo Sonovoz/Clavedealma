@@ -90,7 +90,7 @@ Reglas:
 
 ## 5. Enlazado interno
 
-- Matriz → cada tienda publicada (tarjetas de «Tiendas oficiales»).
+- Matriz → cada tienda publicada (fila «Abiertas ahora» y tarjetas de «Tiendas oficiales») y sus artículos (prendas de cada tarjeta y «Novedades»).
 - Tienda → sus colecciones → sus artículos (pasarela y filtros).
 - Ficha → migas de pan hasta tienda y colección.
 - Secciones del diseño → artículos concretos por su modelo, como hacen los botones «Comprar» de Farruquito.

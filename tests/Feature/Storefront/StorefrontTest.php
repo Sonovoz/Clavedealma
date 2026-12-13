@@ -109,6 +109,32 @@ it('la tienda Farruquito usa su diseño y sus imágenes no salen mientras está 
     $this->get(Urls::collection($store, 'iconic'))->assertOk()->assertSee('Classic Embroidery');
 });
 
+it('la portada gira en torno a las tiendas: prendas con precio, novedades y nada que no sea una tienda', function () {
+    $store = tiendaPublicada(['theme' => ['genres' => ['flamenco']]]);
+    $url = Urls::product($store, Product::where('reference', 'PR-01')->value('slug'));
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSeeInOrder(['id="tiendas"', 'Tienda Prueba', 'id="novedades"', 'Camiseta gira', 'id="manifiesto"'], false)
+        ->assertSee('Abiertas ahora')
+        ->assertSee('1 pieza · desde 29,90 €')
+        ->assertSee('Entrar en la tienda')
+        ->assertSee($url, false)
+        ->assertSee('Ver toda la tienda de Tienda Prueba')
+        ->assertDontSee('Borrador secreto')
+        // Las tarjetas de ejemplo del prototipo que no eran tiendas ya no están en la rejilla.
+        ->assertDontSee('Láminas firmadas')
+        // Con un solo estilo no hay filtro.
+        ->assertDontSee('Filtrar por estilo');
+
+    Store::factory()->create(['subdomain' => 'otra', 'name' => 'Otra tienda', 'status' => StoreStatus::Published, 'theme' => ['genres' => ['dj']]]);
+    $this->get('/')
+        ->assertSee('Filtrar por estilo')
+        ->assertSee('data-g="dj"', false)
+        ->assertDontSee('data-g="latina">', false)
+        ->assertSee('Muy pronto, sus primeras piezas');
+});
+
 it('la matriz enseña las tiendas: el público solo las publicadas; el equipo también las ocultas', function () {
     $this->seed(FarruquitoSeeder::class);
     Store::where('subdomain', 'farruquito')->update(['status' => StoreStatus::Hidden]);
