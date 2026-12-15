@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
  * (el equipo puede previsualizar la ficha de un borrador). Devuelve datos listos
  * para pintar; ninguna plantilla calcula precios ni rebajas por su cuenta.
  *
- * @phpstan-type Card array{name: string, reference: ?string, url: string, image: ?string, hover: ?string, price: string, price_cents: int, published: int, sold: int, sold_out: bool, discount: ?array{before: string, percent: int}, colors: list<array{name: string, hex: ?string, swatch: ?string}>, collections: list<string>, garment: ?string, type: string}
+ * @phpstan-type Card array{name: string, reference: ?string, url: string, image: ?string, hover: ?string, price: string, price_cents: int, finished: bool, published: int, sold: int, sold_out: bool, discount: ?array{before: string, percent: int}, colors: list<array{name: string, hex: ?string, swatch: ?string}>, collections: list<string>, garment: ?string, type: string}
  */
 class StoreCatalog
 {
@@ -58,7 +58,9 @@ class StoreCatalog
             ])
             ->get();
 
+        // Productos acabados primero (venta directa, ADR 0033); después, el orden de colecciones.
         $order = fn (Product $p): array => [
+            $p->finished ? 0 : 1,
             (int) ($p->collections->min('position') ?? 999),
             (int) ($p->collections->first()?->getAttribute('pivot')?->getAttribute('position') ?? 999),
             $p->id,
@@ -75,8 +77,8 @@ class StoreCatalog
     }
 
     /**
-     * Productos relacionados (como en WooCommerce): de la misma tienda, primero los que
-     * comparten colección, y los más vendidos antes.
+     * «También te puede gustar»: de la misma tienda, primero los productos acabados
+     * (ADR 0033), luego los que comparten colección, y los más vendidos antes.
      *
      * @return list<Card>
      */
@@ -86,7 +88,7 @@ class StoreCatalog
 
         return collect($this->cards($store))
             ->reject(fn (array $c): bool => $c['url'] === Urls::product($store, $product->slug))
-            ->sortBy(fn (array $c): array => [array_intersect($c['collections'], $collections) === [] ? 1 : 0, -$c['sold'], -$c['published']])
+            ->sortBy(fn (array $c): array => [$c['finished'] ? 0 : 1, array_intersect($c['collections'], $collections) === [] ? 1 : 0, -$c['sold'], -$c['published']])
             ->take($limit)
             ->values()
             ->all();
@@ -131,6 +133,7 @@ class StoreCatalog
             'hover' => $this->url($photos->get(1)?->path),
             'price' => Money::fromCents($product->price_cents)->format(),
             'price_cents' => $product->price_cents,
+            'finished' => $product->finished,
             'published' => (int) ($product->published_at?->getTimestamp() ?? $product->created_at?->getTimestamp() ?? 0),
             'sold' => $sold,
             'sold_out' => $soldOut,
@@ -197,6 +200,8 @@ class StoreCatalog
             'description' => $product->description === null ? null : Str::sanitizeHtml($product->description),
             'model_info' => $product->model_info,
             'lead_time' => $product->leadTime()->label(),
+            'ready_in' => $product->leadTime()->readyLabel(),
+            'finished' => $product->finished,
             'personalized' => (bool) $product->getAttribute('personalized'),
             'price' => $first['price'] ?? Money::fromCents($product->price_cents)->format(),
             'before' => $first['before'] ?? null,

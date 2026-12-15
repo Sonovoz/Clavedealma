@@ -71,7 +71,8 @@ class MarketController
             })
             ->all();
 
-        usort($latest, fn (array $a, array $b): int => [$b['published'], $a['name']] <=> [$a['published'], $b['name']]);
+        // Acabados primero (venta directa, ADR 0033); dentro, lo más reciente.
+        usort($latest, fn (array $a, array $b): int => [$b['finished'], $b['published'], $a['name']] <=> [$a['finished'], $a['published'], $b['name']]);
         // Variedad: primero un artículo por diseño (mismo nombre en otra prenda va después).
         $seen = [];
         $first = $rest = [];

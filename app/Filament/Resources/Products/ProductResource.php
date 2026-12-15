@@ -53,9 +53,11 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -326,6 +328,10 @@ class ProductResource extends Resource
                 ->default(ProductStatus::Draft->value)
                 ->required()
                 ->helperText('Para publicar hacen falta precio, al menos una variante, una foto y una prenda base con composición. Si falta algo, se guarda como borrador y se avisa.'),
+            // ADR 0033: los productos acabados salen primero en la tienda y en la portada.
+            Toggle::make('finished')
+                ->label('Producto acabado · venta directa')
+                ->helperText('Márcalo cuando tenga sus fotos definitivas (lo ideal, 4: modelo y detalles), descripción, composición e información del modelo. Sale el primero en la tienda y en la portada; los demás siguen a la venta, detrás.'),
             Callout::make('Falta para publicar')
                 ->warning()
                 ->description(fn (?Product $record): string => implode(' ', $record === null ? [] : app(PublicationCheck::class)->problems($record)))
@@ -500,6 +506,7 @@ class ProductResource extends Resource
                     ->state(fn (Product $record): ?string => $record->images->first(fn ($i): bool => ! $i->is_swatch)?->path),
                 TextColumn::make('name')->label('Nombre')->searchable()->sortable()->weight('bold')
                     ->description(fn (Product $record): ?string => $record->baseGarment?->name),
+                IconColumn::make('finished')->label('Acabado')->boolean()->trueIcon('heroicon-o-check-badge')->falseIcon('heroicon-o-minus')->trueColor('success')->falseColor('gray')->alignCenter()->sortable(),
                 TextColumn::make('reference')->label('SKU')->searchable()->sortable()->placeholder('—'),
                 Fields::moneyColumn('price_cents')->label('Precio'),
                 TextColumn::make('variants_count')->label('Variaciones')->alignEnd()->toggleable(),
@@ -529,6 +536,7 @@ class ProductResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('status')->label('Estado')->options(Fields::options(ProductStatus::class)),
+                TernaryFilter::make('finished')->label('Producto acabado')->trueLabel('Acabados (venta directa)')->falseLabel('Sin acabar'),
                 // «Filtrar por categoría» y «Filtrar por estado de inventario», como en WooCommerce.
                 SelectFilter::make('collections')->label('Categoría')->relationship('collections', 'name')->preload(),
                 SelectFilter::make('stock')->label('Estado del inventario')

@@ -268,3 +268,17 @@ it('el panel ya no tiene la pantalla de importar', function () {
     $this->actingAs(User::factory()->withRole(Role::Superadmin)->create())
         ->get('/admin/importar-articulos')->assertNotFound();
 });
+
+it('la columna «acabado» marca la venta directa; vacía no cambia un artículo que ya existe (ADR 0033)', function () {
+    importar(hoja($this->dir, camiseta(['acabado' => 'si'])));
+    expect(Product::where('reference', 'PR-01')->value('finished'))->toBeTrue();
+
+    importar(hoja($this->dir, camiseta(), 'otra.csv'));
+    expect(Product::where('reference', 'PR-01')->value('finished'))->toBeTrue();
+
+    importar(hoja($this->dir, camiseta(['acabado' => 'no']), 'tercera.csv'));
+    expect(Product::where('reference', 'PR-01')->value('finished'))->toBeFalse();
+
+    $report = importar(hoja($this->dir, camiseta(['acabado' => 'quizá']), 'mala.csv'));
+    expect(collect($report->errors)->pluck('campo')->all())->toContain('acabado');
+});

@@ -157,3 +157,21 @@ it('la pestaña «Inventario» marca «Agotado» y el listado lo enseña como Wo
     Livewire::test(ListProducts::class)->callTableBulkAction('outOfStock', [$product]);
     expect(ProductStock::sole()->status)->toBe(StockStatus::OutOfStock);
 });
+
+it('el equipo marca un producto como acabado y lo filtra en el listado (ADR 0033)', function () {
+    $store = Store::factory()->create();
+    $product = Product::factory()->create(['store_id' => $store->id, 'name' => 'Camiseta acabada']);
+    $other = Product::factory()->create(['store_id' => $store->id, 'name' => 'Diseño sin fotos']);
+
+    Livewire::test(EditProduct::class, ['record' => $product->getRouteKey()])
+        ->fillForm(['finished' => true])
+        ->call('save')
+        ->assertHasNoFormErrors();
+    expect($product->fresh()->finished)->toBeTrue();
+
+    ActiveStore::set($store->id);
+    Livewire::test(ListProducts::class)
+        ->filterTable('finished', true)
+        ->assertCanSeeTableRecords([$product])
+        ->assertCanNotSeeTableRecords([$other]);
+});

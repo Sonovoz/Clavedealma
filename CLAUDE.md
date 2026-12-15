@@ -30,6 +30,7 @@ Documento de bases y arquitectura completa: ver `docs/README.md`. Cómo está he
 - Textos legales (ADR 0020): se generan con `App\Platform\Legal\LegalGenerator` a partir de datos reales del sistema (plantillas `resources/views/legal/*`), por versiones inmutables y con revisión de la asesoría. Si cambias una regla que aparece en ellos (devoluciones, envíos, cookies), actualiza la plantilla.
 - SEO: toda página pública pasa por `App\Storefront\Seo\SeoBuilder` (título, canónica, JSON-LD) y las reglas de `docs/seo/README.md`; un diseño nunca escribe sus propias metaetiquetas. Fuera de producción no se indexa nada.
 - IA: siempre por el contrato `App\Platform\Ai\TextGenerator` (driver en `config/ai.php`); solo propone textos que revisa una persona y nunca recibe datos de clientes.
+- Ficha de producto (ADR 0033): una sola para todas las tiendas (`storefront/partials/product`), con el formato «Fichas de producto»; el diseño solo pone colores. Los productos marcados «Producto acabado» (`products.finished`) van siempre primero y abren la tienda en «Destacados».
 - El precio tachado de las rebajas lo calcula el sistema con el historial de precios (30 días, ADR 0008): nunca se guarda un «precio anterior» escrito a mano.
 - Pedidos, apuntes contables, movimientos de stock y facturas son inmutables: se corrigen con un registro nuevo.
 - El mismo código corre en Hostinger (drivers `database`) y en Docker/OVH (Redis, Meilisearch, S3). No uses nada que solo exista en un entorno sin su alternativa.

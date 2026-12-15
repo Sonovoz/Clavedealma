@@ -7,6 +7,7 @@ use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Stores\Contracts\StoreStatus;
 use App\Modules\Stores\Domain\Subdomain;
 use App\Modules\Stores\Infrastructure\Models\Store;
+use App\Storefront\StoreCatalog;
 use App\Storefront\Urls;
 use Database\Seeders\FarruquitoSeeder;
 use Illuminate\Support\Facades\Storage;
@@ -61,14 +62,33 @@ it('las palabras reservadas nunca son una tienda', function () {
     $this->get('/sitemap.xml')->assertOk();
 });
 
-it('la ficha muestra tallas en orden, color en el título y precio propio de la talla grande', function () {
+it('la ficha sigue el formato común: colección, nombre, precio, color, tallas en orden y precio propio de la talla grande', function () {
     $store = tiendaPublicada();
     $slug = Product::where('reference', 'PR-01')->value('slug');
 
     $this->get(Urls::product($store, $slug))
         ->assertOk()
-        ->assertSeeInOrder(['Camiseta gira | NEGRO', 'Ref. PR-01', 'M', '3XL'])
+        ->assertSeeInOrder(['Inicio', 'Tienda Prueba', 'Camiseta gira', 'IVA incluido', 'Color:', 'Negro', 'Talla:', 'M', '3XL', 'Elige una talla'])
+        ->assertSee('<strong>Fabricado bajo pedido</strong> · listo en 5–7 días', false)
         ->assertSee('32,90'); // en los datos de la variante 3XL
+});
+
+it('los productos acabados salen primero: «Destacados» al entrar, la pasarela y la portada del market', function () {
+    $store = tiendaPublicada();
+    $acabado = Product::factory()->create(['store_id' => $store->id, 'name' => 'Sudadera acabada', 'status' => ProductStatus::Published, 'price_cents' => 6990, 'finished' => true]);
+    $acabado->variants()->create(['sku' => 'PR-02-M', 'size' => 'M']);
+
+    $this->get('/prueba')
+        ->assertOk()
+        ->assertSee('Venta directa')
+        ->assertSeeInOrder(['id="destacados"', 'Sudadera acabada', 'Ver todas las piezas (2)', 'Camiseta gira'], false);
+
+    expect(array_column(app(StoreCatalog::class)->cards($store), 'name'))->toBe(['Sudadera acabada', 'Camiseta gira']);
+    $this->get('/')->assertSeeInOrder(['id="novedades"', 'Sudadera acabada', 'Camiseta gira'], false);
+
+    // Sin ningún acabado, no hay sección «Destacados».
+    $acabado->update(['finished' => false]);
+    $this->get('/prueba')->assertDontSee('id="destacados"', false);
 });
 
 it('una tienda oculta solo la ve el equipo de catálogo', function () {

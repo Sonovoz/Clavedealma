@@ -84,9 +84,34 @@ Los artículos en borrador no aparecen en la pasarela. El equipo puede abrir su 
 La pasarela, la ficha y el carrito siguen los flujos y los nombres de WooCommerce, para que quien venga de WordPress los reconozca. Se copia el funcionamiento, no el aspecto: cada tienda conserva su diseño.
 
 - **Tienda**: «Mostrando 1–12 de N resultados», desplegable «Ordenar por» (predeterminado, popularidad, últimos, precio bajo a alto y alto a bajo) y paginación de 12 en 12. La popularidad son las unidades vendidas en pedidos pagados y no cancelados.
-- **Ficha**: cantidad + «Añadir al carrito», mensaje «N × «Producto» se han añadido a tu carrito. Ver carrito», SKU de la variación, categorías (colecciones) y tienda. Debajo, las pestañas Descripción · Información adicional · Envíos y devoluciones y «Productos relacionados».
+- **Ficha**: tiene su propio formato, común a todas las tiendas (ADR 0033; ver «Ficha de producto y productos acabados», más abajo).
 - **Carrito**: tabla con ×, Producto, Precio, Cantidad y Subtotal, botón «Actualizar carrito», y caja «Totales del carrito» con «Calcular envío» y «Finalizar compra».
 - Lo que no se copia es el «precio anterior» escrito a mano: el tachado lo calcula el sistema (ADR 0008).
+
+## Ficha de producto y productos acabados (ADR 0033)
+
+La ficha sigue el formato de «Farruquito · Fichas de producto», igual en todas las tiendas y con los colores de cada diseño:
+
+- fotos en cuadrícula de 2 × 2 (en el móvil se deslizan);
+- «Tienda · Colección», nombre, precio con «IVA incluido»;
+- «Color: …», «Talla: …» con «Guía de tallas», y el botón «Añadir a la cesta»;
+- nota de corte y modelo;
+- recuadro de garantías (fabricado bajo pedido, envío y devolución, pago);
+- desplegables Descripción · Composición y cuidados · Envíos y devoluciones;
+- «También te puede gustar».
+
+**Productos acabados.** En la ficha del panel, la casilla **«Producto acabado · venta directa»** (o la columna `acabado` del importador) marca los artículos que ya tienen sus fotos definitivas y la ficha completa:
+
+- salen los primeros en la pasarela, las colecciones, «También te puede gustar» y la portada del market;
+- cada tienda abre con la sección **«Destacados»**, solo con ellos.
+
+Los demás siguen a la venta, detrás.
+
+Para que una ficha luzca como en el formato, rellena en el panel:
+- 4 fotos (modelo y detalles);
+- una descripción con un párrafo y viñetas;
+- la información del modelo (`El modelo mide 1,80 m y lleva una M.`);
+- en la prenda base: corte, composición y cuidados.
 
 ## Diseños disponibles
 

@@ -35,6 +35,9 @@
     <span>Origen</span><span>Pasión</span><span>Movimiento</span><span>Compás</span><span>Memoria</span><span>Legado</span>
   </div></div>
 
+  {{-- Venta directa: los productos acabados, nada más entrar (ADR 0033). --}}
+  @include('storefront.partials.direct', ['all' => 'coleccion'])
+
   <!-- TRES COLECCIONES -->
   <section class="escena hub" id="colecciones">
     <div class="wrap">

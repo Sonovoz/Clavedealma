@@ -31,13 +31,13 @@ it('la tienda tiene recuento de resultados, «Ordenar por» y datos para ordenar
         ->assertSee('data-pagination', false);
 });
 
-it('la ficha tiene cantidad, SKU, categorías, pestañas y productos relacionados', function () {
+it('la ficha tiene migas, «Añadir a la cesta», desplegables y «También te puede gustar» (ADR 0033)', function () {
     $this->get(Urls::product($this->store, $this->a->slug))->assertOk()
-        ->assertSee('name="quantity"', false)
-        ->assertSee('SKU:')
-        ->assertSee('Categoría')
-        ->assertSeeInOrder(['Descripción', 'Información adicional', 'Envíos y devoluciones'])
-        ->assertSee('Productos relacionados')
+        ->assertSee('name="quantity" value="1"', false)
+        ->assertSee('Elige una talla')
+        ->assertSee('Ver la cesta')
+        ->assertSeeInOrder(['<summary>Descripción</summary>', '<summary>Composición y cuidados</summary>', '<summary>Envíos y devoluciones</summary>'], false)
+        ->assertSee('También te puede gustar')
         ->assertSee('Otra pieza');
 });
 

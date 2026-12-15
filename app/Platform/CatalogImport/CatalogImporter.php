@@ -367,6 +367,9 @@ class CatalogImporter
         if ($draft['estado'] !== null) {
             $product->status = $draft['estado'];
         }
+        if ($draft['acabado'] !== null) {
+            $product->finished = $draft['acabado'];
+        }
         $changed = $product->isDirty();
         if ($product->trashed()) {
             $product->deleted_at = null;

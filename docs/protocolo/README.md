@@ -42,6 +42,7 @@ Las filas del mismo artículo comparten el **modelo**. Los datos de producto se 
 | `unidades` | no | producto (en sus filas) | Con `limitada`: unidades del **producto entero**, entre todas sus tallas y colores. | `25` |
 | `aviso_stock` | no | producto (en sus filas) | Con `limitada`: umbral de pocas existencias. | `5` |
 | `personalizado` | no | producto | `si` cuando se fabrica con datos del cliente; no tiene derecho de desistimiento. | `no` |
+| `acabado` | no | producto | `si` cuando el artículo tiene sus fotos definitivas y la ficha completa: es de **venta directa** y sale el primero en la tienda (ADR 0033). Vacía: un artículo nuevo queda sin acabar y uno que ya existe no cambia. | `si` |
 | `estado` | no | producto | `borrador`, `publicado` o `archivado`. Vacío: un artículo nuevo queda en borrador y uno que ya existe no cambia. | `publicado` |
 | `sku` | no | variante | Código propio de la variante. Vacío, se genera como `TIENDA-MODELO-TALLA-COLOR`. | |
 
