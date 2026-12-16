@@ -14,7 +14,7 @@
 <div class="cda">
   <div class="wrap">
     <a href="{{ route('market') }}" aria-label="Volver a Clave de Alma"><img src="{{ $a('logo-cda.png') }}" alt="">Una tienda de Clave de Alma</a>
-    <span>Envío a península · Fabricado bajo pedido · Devolución en 14 días</span>
+    <span>Envío a España y Portugal · Fabricado bajo pedido · Devolución en 14 días</span>
   </div>
 </div>
 

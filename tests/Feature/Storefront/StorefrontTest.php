@@ -70,6 +70,7 @@ it('la ficha sigue el formato común: colección, nombre, precio, color, tallas 
         ->assertOk()
         ->assertSeeInOrder(['Inicio', 'Tienda Prueba', 'Camiseta gira', 'IVA incluido', 'Color:', 'Negro', 'Talla:', 'M', '3XL', 'Elige una talla'])
         ->assertSee('<strong>Fabricado bajo pedido</strong> · listo en 5–7 días', false)
+        ->assertSee('Envío a España y Portugal · Devolución en 14 días')
         ->assertSee('32,90'); // en los datos de la variante 3XL
 });
 

@@ -8,6 +8,7 @@ Qué se ha ido construyendo, entrega a entrega, de la más reciente a la más an
 
 | Fecha | Entrega | PR | ADR |
 | --- | --- | --- | --- |
+| 16/12 | **Envíos a España y Portugal**: la ficha de producto y la barra de la tienda de Farruquito dicen lo mismo que la portada y el SEO («Envío a España y Portugal»), en vez de «Envío a península». | #48 | — |
 | 15/12 | **Ficha de producto común y productos acabados** (formato «Farruquito · Fichas de producto»). La ficha tiene fotos en cuadrícula, «Añadir a la cesta», nota de corte y modelo, garantías, desplegables y «También te puede gustar», con los colores de cada tienda. **Regla: todas las tiendas muestran los productos con el mismo esquema** (tarjeta y ficha comunes; Farruquito deja su tarjeta propia), vigilada por una prueba de arquitectura. La casilla «Producto acabado · venta directa» (panel e importador) pone esos artículos los primeros, y cada tienda abre con «Destacados». | #47 | 0033 |
 | 13/12 | **Portada centrada en las tiendas oficiales**. Las tiendas van justo después de la entrada, que enseña las que están «Abiertas ahora». Cada tarjeta lleva prendas con precio, «desde…» y «Entrar en la tienda». Se añaden las secciones «Novedades» (lo último de todas las tiendas) y «Garantías de compra». En la rejilla ya solo hay tiendas de verdad, y la dirección se ve como `clavedealma.es/<clave>`. | #46 | — |
 | 09/12 | Espacio del artista: en «Dónde te compran» la cifra (unidades e importe) ya no se parte en dos líneas. | #46 | — |
