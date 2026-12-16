@@ -24,4 +24,10 @@ final readonly class LeadTime
 
         return "Fabricado en {$this->minDays}–{$this->maxDays} días";
     }
+
+    /** «listo en 5–7 días», para la ficha (ADR 0033). */
+    public function readyLabel(): string
+    {
+        return $this->minDays === $this->maxDays ? "listo en {$this->minDays} días" : "listo en {$this->minDays}–{$this->maxDays} días";
+    }
 }

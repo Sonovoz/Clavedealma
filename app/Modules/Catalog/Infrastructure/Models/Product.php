@@ -38,6 +38,7 @@ use Illuminate\Support\Str;
  * @property int $lead_time_min_days
  * @property int $lead_time_max_days
  * @property ProductStatus $status
+ * @property bool $finished
  * @property ?Carbon $published_at
  * @property ?Carbon $deleted_at
  */
@@ -55,6 +56,7 @@ class Product extends Model
         'lead_time_min_days' => 5,
         'lead_time_max_days' => 7,
         'personalized' => false,
+        'finished' => false,
         'status' => 'draft',
     ];
 
@@ -68,6 +70,7 @@ class Product extends Model
             'lead_time_min_days' => 'integer',
             'lead_time_max_days' => 'integer',
             'personalized' => 'boolean',
+            'finished' => 'boolean',
             'published_at' => 'datetime',
         ];
     }

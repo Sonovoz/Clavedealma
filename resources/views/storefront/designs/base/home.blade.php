@@ -9,6 +9,7 @@
             @endif
         </div>
     </section>
+    @include('storefront.partials.direct')
     @include('storefront.partials.showcase')
     @include('storefront.partials.stage')
 @endsection

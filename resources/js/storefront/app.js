@@ -83,22 +83,15 @@ if (ficha) {
   const variants = data.variants;
   const sel = { color: data.colors[0]?.name ?? null, size: null };
 
-  const main = $('[data-main-image]', ficha);
-  const thumbs = $$('[data-thumb]', ficha);
+  const shots = $$('[data-shot]', ficha);
   const colorName = $('[data-color-name]', ficha);
-  const title = $('[data-title]', ficha);
+  const sizeName = $('[data-size-name]', ficha);
   const price = $('[data-price]', ficha);
   const stock = $('[data-stock]', ficha);
   const sizes = $$('[data-size]', ficha);
 
   const lower = s => (s ?? '').toLowerCase();
   const match = (color, size) => variants.find(v => lower(v.color) === lower(color) && lower(v.size) === lower(size));
-
-  const showImage = btn => {
-    if (!btn || !main) return;
-    main.src = btn.dataset.src; main.alt = btn.dataset.alt;
-    thumbs.forEach(t => t.setAttribute('aria-current', String(t === btn)));
-  };
 
   const renderPrice = v => {
     if (!price || !v) return;
@@ -109,15 +102,12 @@ if (ficha) {
   };
 
   const render = () => {
-    // Galería: fotos generales + las del color elegido
-    thumbs.forEach(t => { t.hidden = !!(t.dataset.color && sel.color && lower(t.dataset.color) !== lower(sel.color)); });
-    const visible = thumbs.filter(t => !t.hidden);
-    const current = visible.find(t => t.getAttribute('aria-current') === 'true');
-    if (!current) showImage(visible.find(t => lower(t.dataset.color) === lower(sel.color)) || visible[0]);
+    // Galería: fotos generales + las del color elegido (si ese color tiene fotos propias).
+    const ofColor = shots.some(t => sel.color && lower(t.dataset.color) === lower(sel.color));
+    shots.forEach(t => { t.hidden = ofColor && !!t.dataset.color && lower(t.dataset.color) !== lower(sel.color); });
 
     $$('[data-color]', ficha).filter(b => b.matches('button.sf-swatch')).forEach(b => b.setAttribute('aria-pressed', String(lower(b.dataset.color) === lower(sel.color))));
     if (colorName) colorName.textContent = sel.color ?? '';
-    if (title) title.textContent = sel.color ? `${data.name} | ${sel.color.toUpperCase()}` : data.name;
 
     sizes.forEach(b => {
       const v = match(sel.color, b.dataset.size);
@@ -125,6 +115,7 @@ if (ficha) {
       b.setAttribute('aria-pressed', String(sel.size === b.dataset.size));
     });
     if (sel.size && !match(sel.color, sel.size)?.available) sel.size = null;
+    if (sizeName) sizeName.textContent = sel.size ?? 'Selecciona una talla';
 
     const v = sel.size ? match(sel.color, sel.size) : (variants.find(x => lower(x.color) === lower(sel.color)) || variants[0]);
     renderPrice(v);
@@ -135,7 +126,7 @@ if (ficha) {
     if (addInput) addInput.value = chosen?.id ?? '';
     if (addButton) {
       addButton.disabled = !chosen || !chosen.available;
-      addButton.textContent = !chosen ? 'Elige una talla' : (chosen.available ? 'Añadir al carrito' : 'Agotado');
+      addButton.textContent = !chosen ? 'Elige una talla' : (chosen.available ? 'Añadir a la cesta' : 'Agotado');
     }
     // Como WooCommerce: el SKU de la variación elegida.
     const sku = $('[data-sku]', ficha);
@@ -160,7 +151,7 @@ if (ficha) {
       addMessage.innerHTML = '';
       addMessage.append(document.createTextNode(`${data.message} `));
       if (data.ok) {
-        const link = Object.assign(document.createElement('a'), { href: data.cart_url, textContent: 'Ver carrito' });
+        const link = Object.assign(document.createElement('a'), { href: data.cart_url, textContent: 'Ver la cesta' });
         addMessage.append(link);
         document.querySelectorAll('[data-cart-count]').forEach(b => { b.textContent = data.count; b.classList.toggle('on', data.count > 0); b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 600); });
       }
@@ -173,7 +164,6 @@ if (ficha) {
 
   $$('button.sf-swatch', ficha).forEach(b => b.addEventListener('click', () => { sel.color = b.dataset.color; render(); }));
   sizes.forEach(b => b.addEventListener('click', () => { sel.size = b.dataset.size; render(); }));
-  thumbs.forEach(t => t.addEventListener('click', () => showImage(t)));
 
   // Talla única: no hay botones de talla
   if (!sizes.length) sel.size = null;
@@ -182,15 +172,4 @@ if (ficha) {
   const guide = $('#sf-size-guide');
   $$('[data-open-guide]').forEach(b => b.addEventListener('click', () => guide?.showModal()));
   $$('[data-close-guide]').forEach(b => b.addEventListener('click', () => guide?.close()));
-
-  // Pestañas Descripción · Información adicional · Envíos y devoluciones (como WooCommerce).
-  const tabs = $$('[data-tab]', ficha);
-  tabs.forEach(tab => tab.addEventListener('click', () => {
-    tabs.forEach(t => {
-      const on = t === tab;
-      t.setAttribute('aria-selected', String(on));
-      const panel = document.getElementById(t.getAttribute('aria-controls'));
-      if (panel) panel.hidden = !on;
-    });
-  }));
 }

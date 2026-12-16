@@ -53,6 +53,7 @@ El documento de bases del proyecto (modelo de negocio, decisiones, arquitectura 
 | [0030](adr/0030-instalador-web-y-servidor-php.md) | Instalador web y servidor PHP 8.3 + MariaDB (OVH) |
 | [0031](adr/0031-recuperar-acceso.md) | Recuperar el acceso al panel con una clave del `.env` |
 | [0032](adr/0032-espacio-del-artista.md) | Espacio del artista (/artista): ventas por provincia, gira, noticias, QR y recursos para su community manager |
+| [0033](adr/0033-ficha-de-producto-y-productos-acabados.md) | Ficha de producto común (formato «Fichas de producto») y productos acabados primero, con «Destacados» |
 
 ## Orden de construcción
 

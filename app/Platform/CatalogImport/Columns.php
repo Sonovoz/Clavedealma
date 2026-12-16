@@ -37,6 +37,7 @@ final class Columns
         'unidades' => [false, self::VARIANT, 'Con venta "limitada": unidades del producto entre todas sus tallas y colores.', ''],
         'aviso_stock' => [false, self::VARIANT, 'Con venta "limitada": umbral de pocas existencias del producto.', ''],
         'personalizado' => [false, self::PRODUCT, '"si" si se hace con datos del cliente (sin derecho de desistimiento).', 'no'],
+        'acabado' => [false, self::PRODUCT, '"si" si tiene fotos definitivas y ficha completa: venta directa, sale primero en la tienda. Vacío: nuevo = no; existente = no se cambia.', 'si'],
         'estado' => [false, self::PRODUCT, '"borrador", "publicado" o "archivado". Vacío: nuevo = borrador; existente = no se cambia.', 'borrador'],
         'sku' => [false, self::VARIANT, 'Código de la variante. Vacío = TIENDA-MODELO-TALLA-COLOR.', ''],
     ];

@@ -62,8 +62,9 @@ Los artículos en borrador no aparecen en la pasarela. El equipo puede abrir su 
 
    Es opcional, y si falta se usa la versión de la plantilla base:
    - `home.blade.php`: secciones propias + `@include('storefront.partials.showcase')`.
-   - `collection.blade.php`, `product.blade.php`: incluyen la pasarela o la ficha comunes.
-   - `card.blade.php`: tarjeta con el ambiente del artista. Usa los mismos datos y los atributos `data-card`, `data-collections`, `data-type`, `data-price`, `data-new`, `data-popular` y `data-position` (los usan los filtros, «Ordenar por» y la paginación).
+   - `collection.blade.php`: incluye la pasarela común.
+
+   **No se crean** `card.blade.php` ni `product.blade.php`: la tarjeta y la ficha son las mismas en todas las tiendas (ADR 0033). Si una sección de la portada enseña productos con su precio, usa `@include('storefront.partials.card')`.
 3. Crear la hoja de estilos del diseño:
    - Importa `../showcase.css`.
    - Define las variables `--sf-*`: fondo, tinta, acento, líneas, fuentes y color de rebaja.
@@ -84,9 +85,36 @@ Los artículos en borrador no aparecen en la pasarela. El equipo puede abrir su 
 La pasarela, la ficha y el carrito siguen los flujos y los nombres de WooCommerce, para que quien venga de WordPress los reconozca. Se copia el funcionamiento, no el aspecto: cada tienda conserva su diseño.
 
 - **Tienda**: «Mostrando 1–12 de N resultados», desplegable «Ordenar por» (predeterminado, popularidad, últimos, precio bajo a alto y alto a bajo) y paginación de 12 en 12. La popularidad son las unidades vendidas en pedidos pagados y no cancelados.
-- **Ficha**: cantidad + «Añadir al carrito», mensaje «N × «Producto» se han añadido a tu carrito. Ver carrito», SKU de la variación, categorías (colecciones) y tienda. Debajo, las pestañas Descripción · Información adicional · Envíos y devoluciones y «Productos relacionados».
+- **Ficha**: tiene su propio formato, común a todas las tiendas (ADR 0033; ver «Ficha de producto y productos acabados», más abajo).
 - **Carrito**: tabla con ×, Producto, Precio, Cantidad y Subtotal, botón «Actualizar carrito», y caja «Totales del carrito» con «Calcular envío» y «Finalizar compra».
 - Lo que no se copia es el «precio anterior» escrito a mano: el tachado lo calcula el sistema (ADR 0008).
+
+## Ficha de producto y productos acabados (ADR 0033)
+
+**Regla: todas las tiendas muestran los productos con el mismo esquema**, sea cual sea el ambiente del artista: la misma tarjeta (`storefront/partials/card`), la misma ficha (`storefront/partials/product`) y el mismo orden (acabados primero). El diseño solo pone colores, letras y el marco de la tarjeta (`--sf-card-frame`, `--sf-card-frame-hover`). Lo vigila la prueba `tests/Architecture/StoreDesignsTest`.
+
+La ficha sigue el formato de «Farruquito · Fichas de producto», igual en todas las tiendas y con los colores de cada diseño:
+
+- fotos en cuadrícula de 2 × 2 (en el móvil se deslizan);
+- «Tienda · Colección», nombre, precio con «IVA incluido»;
+- «Color: …», «Talla: …» con «Guía de tallas», y el botón «Añadir a la cesta»;
+- nota de corte y modelo;
+- recuadro de garantías (fabricado bajo pedido, envío y devolución, pago);
+- desplegables Descripción · Composición y cuidados · Envíos y devoluciones;
+- «También te puede gustar».
+
+**Productos acabados.** En la ficha del panel, la casilla **«Producto acabado · venta directa»** (o la columna `acabado` del importador) marca los artículos que ya tienen sus fotos definitivas y la ficha completa:
+
+- salen los primeros en la pasarela, las colecciones, «También te puede gustar» y la portada del market;
+- cada tienda abre con la sección **«Destacados»**, solo con ellos.
+
+Los demás siguen a la venta, detrás.
+
+Para que una ficha luzca como en el formato, rellena en el panel:
+- 4 fotos (modelo y detalles);
+- una descripción con un párrafo y viñetas;
+- la información del modelo (`El modelo mide 1,80 m y lleva una M.`);
+- en la prenda base: corte, composición y cuidados.
 
 ## Diseños disponibles
 

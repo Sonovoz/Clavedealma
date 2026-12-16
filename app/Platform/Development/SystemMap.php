@@ -13,8 +13,9 @@ Clave de Alma (vendedor único)
 ├── Público
 │   ├── Matriz · tiendas oficiales y novedades ............. MarketController · storefront/market
 │   ├── Tiendas · clavedealma.es/<artista> ................. StorefrontController
-│   │   ├── Diseño propio ................................. storefront/designs/<clave>
-│   │   └── Pasarela común ................................ StoreCatalog · storefront/partials
+│   │   ├── Diseño propio (ambiente y colores) ............ storefront/designs/<clave>
+│   │   ├── Destacados: productos acabados ................ storefront/partials/direct
+│   │   └── Pasarela, tarjeta y ficha comunes ............. StoreCatalog · storefront/partials
 │   ├── Compra como WooCommerce (un carrito, un pago) ...... checkout/* · CartController · CheckoutController
 │   │   ├── Carrito ........................................... Cart (CartStore, PriceCart)
 │   │   ├── Finalizar compra: datos, envío y pago ............. Shipping (ShippingQuoter) · Payments (Redsys / simulado)
