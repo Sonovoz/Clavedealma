@@ -5,7 +5,7 @@
     Opcionales: $heading, $intro, $label, $id (ancla, por defecto "tienda").
 --}}
 @php
-    $cardView = \App\Storefront\Designs::view($design, 'card');
+    $cardView = 'storefront.partials.card';
     $types = collect($cards)->pluck('type')->unique()->values();
     $typeLabels = ['camiseta' => 'Camisetas', 'sudadera' => 'Sudaderas', 'gorra' => 'Gorras', 'tote' => 'Tote bags', 'otros' => 'Otros'];
 @endphp

@@ -236,7 +236,7 @@
 
   @include('storefront.partials.showcase', ['id' => 'coleccion', 'heading' => 'Todas las piezas', 'intro' => 'Filtra por colección o por tipo de prenda. Un solo carrito para todo Clave de Alma.'])
 
-  <!-- TOTES: las piezas reales de la pasarela -->
+  <!-- TOTES: las piezas reales, con la tarjeta común de producto (ADR 0033) -->
   @php($totes = collect($cards)->filter(fn ($c) => str_starts_with((string) $c['reference'], 'FQ-OS-TOTE'))->values())
   @if ($totes->isNotEmpty())
   <section class="escena" style="padding-top:0">
@@ -246,13 +246,9 @@
         <h2 class="grabado">Tote bags</h2>
         <p>Cuatro miradas, un mismo origen. La bolsa de cada día convertida en objeto de escena.</p>
       </div>
-      <div class="totes">
-        @foreach ($totes as $k => $tote)
-          <div class="tote rv" style="--d:{{ $k }}">
-            <a class="marco" href="{{ $tote['url'] }}" style="background:#0d0a07" aria-label="Ver tote bag {{ $tote['name'] }}"><img src="{{ $tote['image'] }}" alt="Tote bag {{ $tote['name'] }}"></a>
-            <h3>{{ $tote['name'] }}</h3>
-            @include('storefront.partials.price', ['price' => $tote['price'], 'discount' => $tote['discount']])
-          </div>
+      <div class="sf-grid">
+        @foreach ($totes as $k => $card)
+          @include('storefront.partials.card', ['card' => $card, 'k' => $k])
         @endforeach
       </div>
     </div>

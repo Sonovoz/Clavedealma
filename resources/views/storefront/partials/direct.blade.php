@@ -17,7 +17,7 @@
             </div>
             <div class="sf-grid">
                 @foreach ($shown as $k => $card)
-                    @include(\App\Storefront\Designs::view($design, 'card'), ['card' => $card, 'k' => $k])
+                    @include('storefront.partials.card', ['card' => $card, 'k' => $k])
                 @endforeach
             </div>
             @if (count($cards) > count($shown))

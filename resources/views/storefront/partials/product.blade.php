@@ -149,7 +149,7 @@
                 <h2 class="sf-display" id="sf-related-title">También te puede gustar</h2>
                 <div class="sf-grid">
                     @foreach ($related as $k => $card)
-                        @include(\App\Storefront\Designs::view($design, 'card'), ['card' => $card, 'k' => $k])
+                        @include('storefront.partials.card', ['card' => $card, 'k' => $k])
                     @endforeach
                 </div>
             </section>

@@ -135,6 +135,7 @@ Fuera de los módulos está la **capa exterior**, que pinta y conecta pero no de
   - la pasarela de productos (`storefront/partials`, `StoreCatalog`) es la misma para todas;
   - un diseño **nunca** calcula precios ni disponibilidad.
 - **Ficha de producto y productos acabados** (ADR 0033):
+  - regla: **un mismo esquema de producto en todas las tiendas**. La tarjeta (`storefront/partials/card`) y la ficha son comunes; los diseños no tienen `card` ni `product` propios ni pintan precios (`tests/Architecture/StoreDesignsTest`). Solo cambian colores y letras (`--sf-*`, `--sf-card-frame`);
   - la ficha (`storefront/partials/product`) es una sola, con el formato «Fichas de producto»: fotos 2 × 2, «Añadir a la cesta», nota de corte y modelo, garantías, desplegables y «También te puede gustar»;
   - `products.finished` («Producto acabado · venta directa», del panel o de la columna `acabado` del importador) pone esos artículos primero en `StoreCatalog::cards` y `related` y en la portada del market;
   - `storefront/partials/direct` abre cada tienda con «Destacados».

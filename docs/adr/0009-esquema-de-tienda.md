@@ -15,7 +15,7 @@ Los artículos los gestiona el equipo interno y los artistas no editan nada.
   - El diseño es Blade, CSS y JS propios en `storefront/designs/<clave>` y lo hace el equipo de desarrollo.
   - La pasarela es la rejilla, los filtros y la ficha de artículo (`storefront/partials`, `App\Storefront\StoreCatalog`).
   - Si un diseño no tiene una página, se usa la de la plantilla base.
-- Los diseños personalizan la pasarela solo mediante variables CSS `--sf-*` y, si quieren, su propia tarjeta. Nunca calculan precios, rebajas ni disponibilidad.
+- Los diseños personalizan la pasarela solo mediante variables CSS `--sf-*`. Nunca calculan precios, rebajas ni disponibilidad. (Hasta el ADR 0033 podían tener su propia tarjeta; desde entonces la tarjeta y la ficha son comunes a todas las tiendas.)
 - **Mismas páginas por subdominio y por ruta** (`/tienda/<subdominio>`). `STORE_URL_MODE` decide los enlaces: subdominio en producción, ruta en las pruebas de Hostinger. *Sustituido por el ADR 0013: dirección única `clavedealma.es/<clave>`.*
 - **Vista previa:**
   - Una tienda oculta o en preparación solo la ve el equipo de catálogo con sesión iniciada, con un aviso y `noindex`.

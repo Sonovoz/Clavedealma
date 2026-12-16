@@ -62,8 +62,9 @@ Los artículos en borrador no aparecen en la pasarela. El equipo puede abrir su 
 
    Es opcional, y si falta se usa la versión de la plantilla base:
    - `home.blade.php`: secciones propias + `@include('storefront.partials.showcase')`.
-   - `collection.blade.php`, `product.blade.php`: incluyen la pasarela o la ficha comunes.
-   - `card.blade.php`: tarjeta con el ambiente del artista. Usa los mismos datos y los atributos `data-card`, `data-collections`, `data-type`, `data-price`, `data-new`, `data-popular` y `data-position` (los usan los filtros, «Ordenar por» y la paginación).
+   - `collection.blade.php`: incluye la pasarela común.
+
+   **No se crean** `card.blade.php` ni `product.blade.php`: la tarjeta y la ficha son las mismas en todas las tiendas (ADR 0033). Si una sección de la portada enseña productos con su precio, usa `@include('storefront.partials.card')`.
 3. Crear la hoja de estilos del diseño:
    - Importa `../showcase.css`.
    - Define las variables `--sf-*`: fondo, tinta, acento, líneas, fuentes y color de rebaja.
@@ -89,6 +90,8 @@ La pasarela, la ficha y el carrito siguen los flujos y los nombres de WooCommerc
 - Lo que no se copia es el «precio anterior» escrito a mano: el tachado lo calcula el sistema (ADR 0008).
 
 ## Ficha de producto y productos acabados (ADR 0033)
+
+**Regla: todas las tiendas muestran los productos con el mismo esquema**, sea cual sea el ambiente del artista: la misma tarjeta (`storefront/partials/card`), la misma ficha (`storefront/partials/product`) y el mismo orden (acabados primero). El diseño solo pone colores, letras y el marco de la tarjeta (`--sf-card-frame`, `--sf-card-frame-hover`). Lo vigila la prueba `tests/Architecture/StoreDesignsTest`.
 
 La ficha sigue el formato de «Farruquito · Fichas de producto», igual en todas las tiendas y con los colores de cada diseño:
 

@@ -11,6 +11,14 @@ Hasta ahora la ficha copiaba la de WooCommerce: una foto grande con miniaturas, 
 
 ## Decisión
 
+**Regla para todas las tiendas: un mismo esquema de producto.** Todas las tiendas que se construyan muestran los productos igual, sea cual sea el ambiente y los colores del artista:
+
+- la **tarjeta** de los listados (`storefront/partials/card`): foto con segunda foto al pasar el ratón, nombre, prenda, precio con rebaja legal y colores. Es la misma en la pasarela, «Destacados», las colecciones, «También te puede gustar» y cualquier sección de la portada que enseñe productos;
+- la **ficha** (`storefront/partials/product`), descrita más abajo;
+- el **orden**: primero los acabados (punto 2).
+
+El diseño del artista pone el ambiente: sus secciones, fotos y textos de portada, colores y letras (variables `--sf-*`, también el marco de la tarjeta, `--sf-card-frame`). No tiene tarjeta ni ficha propias y no pinta precios ni disponibilidad. Lo comprueba `tests/Architecture/StoreDesignsTest`. Las secciones de ambiente pueden enlazar a una ficha («Ver la sudadera»), pero cuando enseñan productos con su precio, usan la tarjeta común.
+
 **1. Una sola ficha para todas las tiendas** (`storefront/partials/product`), con el orden del PDF:
 
 1. Migas: Inicio / tienda / colección / artículo.
@@ -34,7 +42,8 @@ Hasta ahora la ficha copiaba la de WooCommerce: una foto grande con miniaturas, 
 
 ## Consecuencias
 
-- Una tienda nueva tiene la ficha del formato sin hacer nada; su diseño solo pone colores y letras.
+- Una tienda nueva tiene la tarjeta y la ficha del formato sin hacer nada; su diseño solo pone colores y letras.
+- La tienda de Farruquito deja su tarjeta propia (marco dorado, referencia, «Ver la pieza») y su bloque de tote bags con precio propio: ahora usa la tarjeta común con su negro y oro. Esto sustituye lo que permitía el ADR 0009 («y, si quieren, su propia tarjeta»).
 - Para que un artículo luzca como en el PDF hacen falta en el panel:
   - 4 fotos;
   - una descripción con viñetas;

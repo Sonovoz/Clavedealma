@@ -44,14 +44,16 @@
 .sf-empty { text-align: center; color: var(--sf-muted); padding: 40px 0; }
 .sf-note { text-align: center; margin-top: 34px; color: var(--sf-muted); font-size: 13px; }
 
-/* Tarjeta común (un diseño puede usar la suya: designs/<clave>/card.blade.php) */
+/* Tarjeta de producto única para todas las tiendas (ADR 0033); el diseño solo pone colores (--sf-*) */
 .sf-card { display: grid; gap: 10px; align-content: start; text-decoration: none; color: inherit; }
-.sf-card__img { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--sf-surface); }
+.sf-card__img { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--sf-surface); border: 1px solid var(--sf-card-frame, transparent); transition: border-color .4s; }
+.sf-card:hover .sf-card__img { border-color: var(--sf-card-frame-hover, var(--sf-card-frame, transparent)); }
 .sf-card__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .6s, transform 1s; }
 .sf-card__img .sf-card__hover { opacity: 0; }
 .sf-card:hover .sf-card__hover { opacity: 1; }
 .sf-card:hover .sf-card__img img:first-child { transform: scale(1.04); }
 .sf-card__name { margin: 0; font: 400 18px/1.25 var(--sf-font-display); text-transform: var(--sf-display-case); letter-spacing: calc(var(--sf-display-spacing) / 2); }
+.sf-card__type { margin: -4px 0 0; font: 400 14px/1.3 var(--sf-font-voice, var(--sf-font-text)); color: var(--sf-muted); }
 .sf-card__row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 
 /* Precio con rebaja legal (el tachado lo calcula el sistema) */
