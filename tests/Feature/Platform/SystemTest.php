@@ -19,6 +19,9 @@ it('aplica la actualización y registra cada paso', function () {
 });
 
 it('mantiene el panel accesible durante el mantenimiento', function () {
+    // El modo mantenimiento se guarda en la caché de esta prueba (array), no en el archivo
+    // storage/framework/down: con las pruebas en paralelo, el archivo dejaba en 503 a las demás.
+    config(['app.maintenance.driver' => 'cache', 'app.maintenance.store' => 'array']);
     $this->artisan('down')->assertSuccessful();
 
     try {

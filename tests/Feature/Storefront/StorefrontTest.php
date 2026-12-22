@@ -4,6 +4,8 @@ use App\Modules\Catalog\Contracts\ProductStatus;
 use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Identity\Contracts\Role;
 use App\Modules\Identity\Infrastructure\Models\User;
+use App\Modules\Inventory\Application\ConfigureStock;
+use App\Modules\Inventory\Contracts\StockStatus;
 use App\Modules\Stores\Contracts\StoreStatus;
 use App\Modules\Stores\Domain\Subdomain;
 use App\Modules\Stores\Infrastructure\Models\Store;
@@ -11,6 +13,7 @@ use App\Storefront\StoreCatalog;
 use App\Storefront\Urls;
 use Database\Seeders\FarruquitoSeeder;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 beforeEach(function () {
     Storage::fake('public');
@@ -154,6 +157,30 @@ it('la portada gira en torno a las tiendas: prendas con precio, novedades y nada
         ->assertSee('data-g="dj"', false)
         ->assertDontSee('data-g="latina">', false)
         ->assertSee('Muy pronto, sus primeras piezas');
+});
+
+it('la portada abre con un escaparate de fotos reales del catálogo: acabados primero, sin agotados ni piezas sin foto', function () {
+    $store = tiendaPublicada();
+    $camiseta = Product::where('reference', 'PR-01')->sole();
+    $camiseta->images()->create(['path' => 'products/prueba/camiseta.webp', 'alt' => 'Camiseta']);
+    $acabado = Product::factory()->create(['store_id' => $store->id, 'name' => 'Sudadera acabada', 'status' => ProductStatus::Published, 'price_cents' => 6990, 'finished' => true]);
+    $acabado->images()->create(['path' => 'products/prueba/sudadera.webp', 'alt' => 'Sudadera']);
+    $agotada = Product::factory()->create(['store_id' => $store->id, 'name' => 'Gorra agotada', 'status' => ProductStatus::Published]);
+    $agotada->images()->create(['path' => 'products/prueba/gorra.webp', 'alt' => 'Gorra']);
+    app(ConfigureStock::class)($agotada->id, StockStatus::OutOfStock, false);
+    Product::factory()->create(['store_id' => $store->id, 'name' => 'Tote sin foto', 'status' => ProductStatus::Published]);
+
+    $html = $this->get('/')->assertOk()->getContent();
+    $escaparate = Str::betweenFirst($html, '<ul class="escaparate"', '</ul>');
+
+    expect($html)->toContain('hero--escaparate')
+        ->and($html)->not->toContain('Abiertas ahora') // las fotos sustituyen a la fila de tiendas
+        ->and($escaparate)->toContain(Urls::product($store, $acabado->slug))
+        ->and($escaparate)->toContain('69,90')
+        ->and(strpos($escaparate, 'Sudadera acabada'))->toBeLessThan(strpos($escaparate, 'Camiseta gira'))
+        ->and($escaparate)->not->toContain('Gorra agotada')
+        ->and($escaparate)->not->toContain('Tote sin foto')
+        ->and($escaparate)->not->toContain('Borrador secreto');
 });
 
 it('la matriz enseña las tiendas: el público solo las publicadas; el equipo también las ocultas', function () {

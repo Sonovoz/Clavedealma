@@ -15,9 +15,10 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 /**
- * Matriz de Clave de Alma (portada del market). Las tiendas oficiales son el centro:
- * cada tarjeta enseña sus prendas con precio y debajo van las novedades de todas
- * las tiendas. Se rellena con las tiendas publicadas; el equipo ve también las
+ * Matriz de Clave de Alma (portada del market). Nada más entrar, un escaparate con
+ * fotos reales de los productos (del catálogo, acabados primero). Las tiendas
+ * oficiales son el centro: cada tarjeta enseña sus prendas con precio y debajo van
+ * las novedades de todas las tiendas. Se rellena con las tiendas publicadas; el equipo ve también las
  * ocultas, marcadas. Precios y rebajas salen de StoreCatalog (la plantilla no calcula).
  */
 class MarketController
@@ -27,6 +28,9 @@ class MarketController
 
     /** Artículos de la sección «Novedades». */
     public const LATEST = 8;
+
+    /** Fotos de producto del escaparate de la portada (primera pantalla). */
+    public const SHOWCASE = 6;
 
     public function __invoke(Request $request, StoreCatalog $catalog): View
     {
@@ -83,6 +87,13 @@ class MarketController
         }
         $latest = array_merge($first, $rest);
 
+        // Escaparate de la portada: fotos reales del catálogo, nunca imágenes sueltas.
+        // Solo piezas con foto y a la venta; acabados primero y un diseño de cada.
+        $showcase = array_slice(array_values(array_filter(
+            $latest,
+            fn (array $c): bool => $c['image'] !== null && ! $c['sold_out'],
+        )), 0, self::SHOWCASE);
+
         // Filtro por estilo: solo los estilos que tiene alguna tienda, y solo si hay más de uno.
         $present = array_unique(array_merge(...array_map(fn (array $s): array => explode(' ', $s['genres']), $stores ?: [['genres' => '']])));
         $genres = array_intersect_key(Genres::ALL, array_flip($present));
@@ -91,6 +102,7 @@ class MarketController
             'seo' => app(SeoBuilder::class)->market(array_values(array_filter($stores, fn (array $s): bool => ! $s['hidden']))),
             'stores' => $stores,
             'latest' => array_slice($latest, 0, self::LATEST),
+            'showcase' => $showcase,
             'genres' => count($genres) > 1 ? $genres : [],
             'staff' => $staff,
         ]);
