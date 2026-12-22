@@ -77,22 +77,53 @@ it('la ficha sigue el formato común: colección, nombre, precio, color, tallas 
         ->assertSee('32,90'); // en los datos de la variante 3XL
 });
 
-it('los productos acabados salen primero: «Destacados» al entrar, la pasarela y la portada del market', function () {
+it('los productos acabados salen primero: en la pasarela de la apertura y en la portada del market', function () {
     $store = tiendaPublicada();
     $acabado = Product::factory()->create(['store_id' => $store->id, 'name' => 'Sudadera acabada', 'status' => ProductStatus::Published, 'price_cents' => 6990, 'finished' => true]);
     $acabado->variants()->create(['sku' => 'PR-02-M', 'size' => 'M']);
 
     $this->get('/prueba')
         ->assertOk()
-        ->assertSee('Venta directa')
-        ->assertSeeInOrder(['id="destacados"', 'Sudadera acabada', 'Ver todas las piezas (2)', 'Camiseta gira'], false);
+        ->assertSeeInOrder(['class="sf-band"', 'data-showcase', 'Sudadera acabada', 'Camiseta gira'], false);
 
     expect(array_column(app(StoreCatalog::class)->cards($store), 'name'))->toBe(['Sudadera acabada', 'Camiseta gira']);
     $this->get('/')->assertSeeInOrder(['id="novedades"', 'Sudadera acabada', 'Camiseta gira'], false);
+});
 
-    // Sin ningún acabado, no hay sección «Destacados».
-    $acabado->update(['finished' => false]);
-    $this->get('/prueba')->assertDontSee('id="destacados"', false);
+/** La franja de apertura (lo que hay dentro de <header class="sf-band">). */
+function franja(string $html): string
+{
+    return Str::betweenFirst(Str::after($html, '<main'), 'class="sf-band"', '</header>');
+}
+
+/** Lo que va justo después de la franja: debe ser la pasarela de productos. */
+function trasLaFranja(string $html): string
+{
+    return ltrim(Str::after(Str::after(Str::after($html, '<main'), 'class="sf-band"'), '</header>'));
+}
+
+it('todas las tiendas abren con la franja del artista y, de inmediato, los productos (ADR 0034)', function () {
+    tiendaPublicada();
+    $html = $this->get('/prueba')->assertOk()->getContent();
+
+    // Plantilla base: lo primero de la página es la franja con el nombre (h1) y justo después, la pasarela.
+    expect(Str::before(Str::after($html, '<main'), 'class="sf-band"'))->not->toContain('<section')
+        ->and(franja($html))->toContain('<h1')
+        ->and(trasLaFranja($html))->toStartWith('<section class="sf-showcase sf-showcase--compact"')
+        ->and(substr_count($html, '<h1'))->toBe(1)
+        ->and(substr_count($html, 'data-showcase'))->toBe(1);
+
+    // Farruquito: su portada, en corto, y las 40 piezas debajo; sus secciones van después.
+    $this->seed(FarruquitoSeeder::class);
+    $farruquito = Store::where('subdomain', 'farruquito')->sole();
+    $farruquito->update(['status' => StoreStatus::Published]);
+    $html = $this->get(Urls::home($farruquito))->assertOk()->getContent();
+
+    expect(Str::before(Str::after($html, '<main'), 'class="sf-band"'))->not->toContain('<section')
+        ->and(franja($html))->toContain('portada--franja')
+        ->and(trasLaFranja($html))->toStartWith('<section class="sf-showcase sf-showcase--compact" id="coleccion"')
+        ->and(substr_count($html, '<h1'))->toBe(1)
+        ->and(strpos($html, 'id="coleccion"'))->toBeLessThan(strpos($html, 'Tres colecciones, un mismo origen'));
 });
 
 it('una tienda oculta solo la ve el equipo de catálogo', function () {

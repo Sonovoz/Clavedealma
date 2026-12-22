@@ -130,7 +130,6 @@
 /* Inventario por producto (ADR 0022): «Agotado» en la tarjeta y en la ficha */
 .sf-soldout { position: absolute; left: 10px; bottom: 10px; z-index: 2; padding: 5px 10px; background: rgba(0, 0, 0, .78); color: #fff; font: 600 11px/1 var(--sf-font-ui, sans-serif); letter-spacing: .14em; text-transform: uppercase; }
 .sf-soldout-note { margin: 0 0 14px; padding: 10px 12px; border-left: 3px solid var(--sf-sale, #d4141c); background: rgba(255, 255, 255, .04); font-size: 14px; }
-.sf-direct__all { margin: 34px 0 0; text-align: center; }
 
 /* ---------- Ficha de artículo (ADR 0033): formato «Fichas de producto» ---------- */
 .sf-crumbs [aria-current] { color: var(--sf-ink); }
@@ -167,4 +166,20 @@
   .sf-gallery::-webkit-scrollbar { display: none; }
   .sf-shot { flex: 0 0 86%; scroll-snap-align: center; }
   .sf-gallery--single .sf-shot { flex-basis: 100%; }
+}
+
+/* Apertura de tienda (ADR 0034): franja corta del artista y, de inmediato, los productos */
+.sf-band { position: relative; overflow: hidden; }
+.sf-band__in { padding-block: clamp(26px, 4.5vw, 52px); text-align: center; border-bottom: 1px solid var(--sf-line); }
+.sf-band__in h1 { margin: 0; font-size: clamp(34px, 5.4vw, 66px); }
+.sf-band__in p { margin: 10px auto 0; max-width: 56ch; color: var(--sf-muted); }
+.sf-showcase--compact { padding-top: clamp(20px, 3vw, 34px); }
+.sf-showcase--compact .sf-filters--type { margin-bottom: 18px; }
+@media (max-width: 560px) {
+  /* En el móvil, filtros en una sola línea que se desliza: los productos, arriba. */
+  .sf-showcase--compact .sf-filters { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; margin-bottom: 10px; }
+  .sf-showcase--compact .sf-filters::-webkit-scrollbar { display: none; }
+  .sf-showcase--compact .sf-filters .sf-chip { flex: none; }
+  .sf-showcase--compact .sf-toolbar { flex-wrap: nowrap; margin-bottom: 16px; }
+  .sf-showcase--compact .sf-toolbar select { max-width: 46vw; }
 }

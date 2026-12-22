@@ -1,4 +1,4 @@
-{{-- Portada de Farruquito: secciones del diseño + la pasarela común de productos (#coleccion). --}}
+{{-- Portada de Farruquito: apertura común (franja + todas las piezas, #coleccion) y después las secciones del diseño. --}}
 @extends('storefront.designs.farruquito.layout')
 
 @php
@@ -9,34 +9,13 @@
 @endphp
 
 @section('content')
-  <!-- PORTADA -->
-  <section class="portada" id="portada" aria-label="Colección On Stage">
-    <p class="tallado" id="tallado" aria-hidden="true"><span>On</span><span>Stage</span><small>Collection</small></p>
-    <div class="retrato" id="retrato"><img src="{{ $a('retrato.webp') }}" alt="Farruquito con la camiseta Serás Farruquito, mirando al suelo, manos sobre el pecho"></div>
-    <div class="portada__luz" aria-hidden="true"></div>
-    <div class="portada__luz2" aria-hidden="true"></div>
-    <canvas id="oro" aria-hidden="true"></canvas>
-    <div class="wrap">
-      <div class="portada__in">
-        <span class="etq">Tienda oficial · Tres colecciones</span>
-        <img class="portada__logo" src="{{ $a('logo-farruquito.png') }}" alt="Serás Farruquito · El Musical" width="897" height="364">
-        <p>Dos lenguajes. Una misma verdad. El arte hecho legado.</p>
-        <div class="portada__ctas">
-          <a class="btn btn--oro magnet" href="#colecciones">Ver las colecciones</a>
-          <a class="btn magnet" href="#principal">El diseño principal</a>
-        </div>
-        <div class="portada__datos"><span>Algodón 280 g/m²</span><span>Corte oversize unisex</span><span>Fabricado en 5–7 días</span></div>
-      </div>
-    </div>
-  </section>
+  {{-- Apertura común (ADR 0034): la franja con su portada y, de inmediato, todas las piezas. --}}
+  @include('storefront.partials.opening', ['band' => 'storefront.designs.farruquito.band', 'id' => 'coleccion'])
 
   <div class="marq" aria-hidden="true"><div class="marq__pista">
     <span>Origen</span><span>Pasión</span><span>Movimiento</span><span>Compás</span><span>Memoria</span><span>Legado</span>
     <span>Origen</span><span>Pasión</span><span>Movimiento</span><span>Compás</span><span>Memoria</span><span>Legado</span>
   </div></div>
-
-  {{-- Venta directa: los productos acabados, nada más entrar (ADR 0033). --}}
-  @include('storefront.partials.direct', ['all' => 'coleccion'])
 
   <!-- TRES COLECCIONES -->
   <section class="escena hub" id="colecciones">
@@ -234,7 +213,6 @@
   </section>
 
 
-  @include('storefront.partials.showcase', ['id' => 'coleccion', 'heading' => 'Todas las piezas', 'intro' => 'Filtra por colección o por tipo de prenda. Un solo carrito para todo Clave de Alma.'])
 
   <!-- TOTES: las piezas reales, con la tarjeta común de producto (ADR 0033) -->
   @php($totes = collect($cards)->filter(fn ($c) => str_starts_with((string) $c['reference'], 'FQ-OS-TOTE'))->values())

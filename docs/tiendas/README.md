@@ -61,7 +61,8 @@ Los artículos en borrador no aparecen en la pasarela. El equipo puede abrir su 
    - `layout.blade.php` (cabecera, `@yield('content')` y pie), que extiende `storefront.layouts.shop`.
 
    Es opcional, y si falta se usa la versión de la plantilla base:
-   - `home.blade.php`: secciones propias + `@include('storefront.partials.showcase')`.
+   - `home.blade.php`: **empieza siempre por** `@include('storefront.partials.opening')` (franja + todas las piezas, ADR 0034) y después van las secciones propias. No incluye otra pasarela.
+   - `band.blade.php`: la franja de apertura con el ambiente del artista (logo, foto, frase). Es corta y nunca enseña productos. Se pasa así: `@include('storefront.partials.opening', ['band' => 'storefront.designs.<clave>.band'])`.
    - `collection.blade.php`: incluye la pasarela común.
 
    **No se crean** `card.blade.php` ni `product.blade.php`: la tarjeta y la ficha son las mismas en todas las tiendas (ADR 0033). Si una sección de la portada enseña productos con su precio, usa `@include('storefront.partials.card')`.
@@ -75,6 +76,8 @@ Los artículos en borrador no aparecen en la pasarela. El equipo puede abrir su 
 7. Cargar los artículos (ficha o hoja). Cuando el artista lo apruebe, pasar la tienda a *Publicada*.
 
 **Reglas del diseño:**
+
+- **Al entrar, los productos de inmediato** (ADR 0034): primero la franja corta del artista y justo debajo la pasarela con todas las piezas. Las secciones de ambiente van después. Lo vigila `tests/Architecture/StoreDesignsTest`.
 
 - Puede enlazar a artículos concretos por su modelo (en la portada, `$p('FQ-OS-01')` lleva a la ficha).
 - No calcula precios, rebajas ni disponibilidad: los recibe de la pasarela.
@@ -106,7 +109,7 @@ La ficha sigue el formato de «Farruquito · Fichas de producto», igual en toda
 **Productos acabados.** En la ficha del panel, la casilla **«Producto acabado · venta directa»** (o la columna `acabado` del importador) marca los artículos que ya tienen sus fotos definitivas y la ficha completa:
 
 - salen los primeros en la pasarela, las colecciones, «También te puede gustar» y la portada del market;
-- cada tienda abre con la sección **«Destacados»**, solo con ellos.
+- la tienda abre con ellos: son las primeras piezas de la rejilla que se ve nada más entrar (ADR 0034).
 
 Los demás siguen a la venta, detrás.
 
