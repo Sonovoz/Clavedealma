@@ -30,7 +30,7 @@ final class Columns
         'precio' => [true, self::VARIANT, 'Precio de venta con IVA, en euros.', '39,90'],
         'iva' => [false, self::PRODUCT, 'Tipo de IVA en %. Por defecto 21.', '21'],
         'comision' => [false, self::PRODUCT, 'Comisión del artista en % solo para este artículo. Vacía = la de la tienda.', ''],
-        'descripcion' => [false, self::PRODUCT, 'Texto de la ficha. Un párrafo por línea en blanco.', 'Una imagen que trasciende lo visible.'],
+        'descripcion' => [false, self::PRODUCT, 'Texto de la ficha. Un párrafo por línea en blanco; líneas que empiezan por "- " = viñetas.', 'Una imagen que trasciende lo visible.'],
         'info_modelo' => [false, self::PRODUCT, 'Información del modelo de las fotos.', 'El modelo mide 1,80 m y lleva una M.'],
         'plazo' => [false, self::PRODUCT, 'Días de fabricación, "mín-máx". Por defecto 5-7.', '5-7'],
         'venta' => [false, self::VARIANT, 'Del producto entero: "bajo pedido" (por defecto), "agotado" (no se vende por ahora) o "limitada" (con cantidad).', 'bajo pedido'],
