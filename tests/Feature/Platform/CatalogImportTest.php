@@ -282,3 +282,15 @@ it('la columna «acabado» marca la venta directa; vacía no cambia un artículo
     $report = importar(hoja($this->dir, camiseta(['acabado' => 'quizá']), 'mala.csv'));
     expect(collect($report->errors)->pluck('campo')->all())->toContain('acabado');
 });
+
+it('la descripción admite párrafos y viñetas («- » al principio de cada línea)', function () {
+    $rows = camiseta();
+    $rows[0]['descripcion'] = "Camiseta oversize unisex en negro.\nCon el cartel del musical.\n\n- Corte oversize unisex\n- Cuello redondo <acanalado>\n\nLavar del revés.";
+    importar(hoja($this->dir, $rows));
+
+    expect(Product::where('reference', 'PR-01')->value('description'))->toBe(
+        "<p>Camiseta oversize unisex en negro.<br>\nCon el cartel del musical.</p>"
+        .'<ul><li>Corte oversize unisex</li><li>Cuello redondo &lt;acanalado&gt;</li></ul>'
+        .'<p>Lavar del revés.</p>'
+    );
+});
