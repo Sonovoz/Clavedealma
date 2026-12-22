@@ -100,7 +100,7 @@
 
                 <ul class="sf-assure">
                     <li><strong>Fabricado bajo pedido</strong> · {{ $item['ready_in'] }}</li>
-                    <li>Envío a península · {{ $item['personalized'] ? 'Pieza personalizada: sin devolución, salvo defecto' : 'Devolución en 14 días' }}</li>
+                    <li>Envío a España y Portugal · {{ $item['personalized'] ? 'Pieza personalizada: sin devolución, salvo defecto' : 'Devolución en 14 días' }}</li>
                     <li>Pago con tarjeta, Bizum, Apple Pay o Google Pay</li>
                 </ul>
 
