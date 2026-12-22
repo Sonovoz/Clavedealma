@@ -319,13 +319,25 @@ class RowParser
     }
 
     /** Texto plano a párrafos HTML (siempre escapado). */
+    /**
+     * Texto de la hoja → HTML de la ficha. Un párrafo por línea en blanco; un bloque
+     * cuyas líneas empiezan todas por «- » o «• » es una lista de viñetas.
+     */
     private function html(string $texto): string
     {
-        $parrafos = preg_split('/\R\s*\R/u', trim($texto)) ?: [];
+        $bloques = preg_split('/\R\s*\R/u', trim($texto)) ?: [];
 
-        return implode('', array_map(
-            fn (string $p): string => '<p>'.nl2br(e(trim($p)), false).'</p>',
-            $parrafos,
-        ));
+        return implode('', array_map(function (string $bloque): string {
+            $lineas = preg_split('/\R/u', trim($bloque)) ?: [];
+            $vinetas = array_filter($lineas, fn (string $l): bool => preg_match('/^\s*[-•]\s+/u', $l) === 1);
+            if ($lineas !== [] && count($vinetas) === count($lineas)) {
+                return '<ul>'.implode('', array_map(
+                    fn (string $l): string => '<li>'.e(trim((string) preg_replace('/^\s*[-•]\s+/u', '', $l))).'</li>',
+                    $lineas,
+                )).'</ul>';
+            }
+
+            return '<p>'.nl2br(e(trim($bloque)), false).'</p>';
+        }, $bloques));
     }
 }

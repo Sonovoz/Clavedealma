@@ -14,7 +14,7 @@ Para cargas grandes (una colección entera) existe además **la hoja**, que impo
    - **Tallas**: la guía de tallas (opcional).
 2. **Un ZIP con las fotos**, nombradas según la regla de abajo.
 
-**Ejemplo completo:** la tienda Farruquito está en [`database/seeders/data/farruquito/`](../../database/seeders/data/farruquito). Tiene 35 artículos, 186 filas, 8 prendas y 60 fotos. La composición y los cuidados son **de ejemplo**, y la guía de tallas está vacía hasta tener las medidas reales. Es material confidencial del artista, igual que `docs/diseno/farruquito`.
+**Ejemplo completo:** la tienda Farruquito está en [`database/seeders/data/farruquito/`](../../database/seeders/data/farruquito). Tiene 35 artículos, 185 filas, 8 prendas y 71 fotos. Los 5 del PDF «Farruquito · Fichas de producto» (FQ-OS-01, FQ-OS-09, FQ-OS-TOTE4, FQ-IC-01 y FQ-IC-10) están marcados como acabados, con sus fotos definitivas. La composición y los cuidados son **de ejemplo**, y la guía de tallas está vacía hasta tener las medidas reales. Es material confidencial del artista, igual que `docs/diseno/farruquito`.
 
 ## 1. La hoja: una fila por variante
 
@@ -35,7 +35,7 @@ Las filas del mismo artículo comparten el **modelo**. Los datos de producto se 
 | `precio` | sí | variante | Precio de venta **con IVA**, en euros. | `39,90` |
 | `iva` | no | producto | Tipo de IVA en %. Por defecto, 21. | `21` |
 | `comision` | no | producto | Comisión del artista en %, solo para este artículo. Vacía, se aplica la de la tienda. | |
-| `descripcion` | no | producto | Texto de la ficha. Cada línea en blanco separa un párrafo. | |
+| `descripcion` | no | producto | Texto de la ficha. Cada línea en blanco separa un párrafo. Un bloque cuyas líneas empiezan todas por `- ` sale como lista de viñetas. | `Camiseta oversize unisex.` + línea en blanco + `- Cuello redondo acanalado` |
 | `info_modelo` | no | producto | Información del modelo de las fotos. | `El modelo mide 1,80 m y lleva una M.` |
 | `plazo` | no | producto | Días de fabricación, en formato `mín-máx`. Por defecto, `5-7`. | `5-7` |
 | `venta` | no | producto (en sus filas) | `bajo pedido` (por defecto), `agotado` (no se vende por ahora) o `limitada` (con cantidad). ADR 0022. | `limitada` |
