@@ -36,7 +36,7 @@ El diseño del artista pone el ambiente: sus secciones, fotos y textos de portad
 **2. «Producto acabado · venta directa»**: una casilla del producto (`products.finished`) que **marca el equipo** en la ficha del panel o con la columna `acabado` del importador.
 
 - Los acabados van primero en la pasarela, en las colecciones, en «También te puede gustar», en las tarjetas de la portada del market y en sus «Novedades» (`StoreCatalog::cards`, `related`; `MarketController`).
-- Cada tienda abre con la sección **«Destacados» (venta directa)** justo después de su portada (`storefront/partials/direct`). Solo aparece si hay algún acabado.
+- ~~Cada tienda abre con la sección «Destacados» (`storefront/partials/direct`).~~ Sustituido por el ADR 0034: la tienda abre con la pasarela completa, con los acabados los primeros.
 - Los no acabados **siguen a la venta**, detrás.
 - En el listado del panel hay una columna «Acabado» y un filtro.
 

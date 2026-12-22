@@ -2,16 +2,16 @@
     PASARELA DE PRODUCTOS (común a todas las tiendas).
     Muestra los artículos publicados que el equipo de catálogo asigna a la tienda.
     Variables: $cards, $collections, $activeCollection, $store, $design.
-    Opcionales: $heading, $intro, $label, $id (ancla, por defecto "tienda").
+    Opcionales: $heading, $intro, $label, $id (ancla, por defecto "tienda"),
+    $compact (en la apertura de la tienda: sin cabecera visible, los productos arriba).
 --}}
 @php
-    $cardView = 'storefront.partials.card';
     $types = collect($cards)->pluck('type')->unique()->values();
     $typeLabels = ['camiseta' => 'Camisetas', 'sudadera' => 'Sudaderas', 'gorra' => 'Gorras', 'tote' => 'Tote bags', 'otros' => 'Otros'];
 @endphp
-<section class="sf-showcase" id="{{ $id ?? 'tienda' }}" data-showcase>
+<section @class(['sf-showcase', 'sf-showcase--compact' => $compact ?? false]) id="{{ $id ?? 'tienda' }}" data-showcase>
     <div class="sf-wrap">
-        <div class="sf-showcase__head">
+        <div @class(['sf-showcase__head', 'sf-sr' => $compact ?? false])>
             <span class="sf-label">{{ $label ?? 'Tienda oficial' }}</span>
             <h2 class="sf-display">{{ $heading ?? ($activeCollection?->name ?? 'Todas las piezas') }}</h2>
             @if (($intro ?? $activeCollection?->description) !== null)
@@ -66,7 +66,7 @@
         @else
             <div class="sf-grid {{ $gridClass ?? '' }}">
                 @foreach ($cards as $k => $card)
-                    @include($cardView, ['card' => $card, 'k' => $k])
+                    @include('storefront.partials.card', ['card' => $card, 'k' => $k])
                 @endforeach
             </div>
             <nav class="sf-pagination" data-pagination aria-label="Páginas de productos" hidden></nav>
