@@ -1,6 +1,7 @@
 {{--
     Matriz de Clave de Alma: portada del market. Diseño portado de docs/diseno/matriz.
-    Las tiendas oficiales son el centro: van justo después del hero, cada tarjeta enseña
+    Nada más entrar, un escaparate con fotos reales de productos (del catálogo, nunca
+    imágenes sueltas). Las tiendas oficiales son el centro: van justo después del hero, cada tarjeta enseña
     sus prendas con precio y debajo están las novedades de todas las tiendas (MarketController).
     La plantilla no calcula precios ni rebajas: llegan hechos de StoreCatalog.
 --}}
@@ -49,7 +50,7 @@
 
 <main id="inicio">
   <!-- ESCENA 1 · El foco -->
-  <section class="hero" id="hero" aria-label="Portada">
+  <section @class(['hero', 'hero--escaparate' => $showcase !== []]) id="hero" aria-label="Portada">
     <div class="haz" id="haz" aria-hidden="true"></div>
     <div class="foco-punto" aria-hidden="true"></div>
     <div class="suelo" aria-hidden="true"></div>
@@ -66,7 +67,25 @@
         <a class="btn btn--rojo magnet" href="#tiendas">Entrar en las tiendas <svg viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></a>
         @if ($latest !== [])<a class="btn magnet" href="#novedades">Ver novedades</a>@else<a class="btn magnet" href="#club">Entrar al Club</a>@endif
       </div>
-      @if ($stores !== [])
+      @if ($showcase !== [])
+        {{-- Escaparate: fotos reales del catálogo, cada una lleva a su ficha (MarketController::SHOWCASE). --}}
+        <ul class="escaparate" aria-label="Piezas a la venta">
+          @foreach ($showcase as $k => $item)
+            <li style="--i:{{ $k }}">
+              <a href="{{ $item['url'] }}">
+                <span class="escaparate__foto">
+                  <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" @if ($k > 2) loading="lazy" @endif>
+                  @if ($item['hover'])<img class="escaparate__otra" src="{{ $item['hover'] }}" alt="" aria-hidden="true" loading="lazy">@endif
+                  @if ($item['discount'])<span class="escaparate__tag">−{{ $item['discount']['percent'] }} %</span>@endif
+                </span>
+                <span class="escaparate__tienda">{{ $item['store'] }}</span>
+                <span class="escaparate__nombre">{{ $item['name'] }}</span>
+                <span class="escaparate__precio">@if ($item['discount'])<s>{{ $item['discount']['before'] }}</s> @endif{{ $item['price'] }}</span>
+              </a>
+            </li>
+          @endforeach
+        </ul>
+      @elseif ($stores !== [])
         <nav class="hero__tiendas" aria-label="Tiendas abiertas">
           <span class="ficha muted">Abiertas ahora</span>
           @foreach (array_slice($stores, 0, 6) as $shop)

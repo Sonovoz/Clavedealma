@@ -30,7 +30,7 @@ Páginas de cada tienda:
 
 La portada del market (`/`) es la **matriz de Clave de Alma**, con el diseño de [`docs/diseno/matriz`](../diseno/matriz/index.html). **Las tiendas oficiales son el centro de la portada**: todo está pensado para que quien entre visite una tienda y compre. Se rellena sola (`MarketController`), en este orden:
 
-1. **Entrada (hero):** «Entrar en las tiendas», «Ver novedades» y la fila «Abiertas ahora», con un acceso directo a cada tienda.
+1. **Entrada (hero) con escaparate:** «Entrar en las tiendas», «Ver novedades» y, en la misma primera pantalla, **fotos reales de los productos** (hasta 6, `MarketController::SHOWCASE`). Salen siempre del catálogo, nunca de imágenes sueltas: solo piezas publicadas, con foto y a la venta, primero los productos acabados y un diseño de cada. Cada foto lleva su tienda, nombre y precio (con la rebaja, si la hay) y abre su ficha. Si todavía no hay ninguna pieza con foto, en su lugar va la fila «Abiertas ahora», con un acceso directo a cada tienda.
 2. **Tiendas oficiales:** una tarjeta por tienda, la primera en grande. Cada tarjeta lleva su dirección (`clavedealma.es/<clave>`), tres prendas con foto y precio que enlazan a su ficha, cuántas piezas tiene y desde qué precio, y «Entrar en la tienda». Al final va la tarjeta «Tu línea oficial», que es para artistas.
 3. **Novedades:** los 8 últimos artículos publicados de todas las tiendas, primero un artículo por diseño. Cada uno lleva su tienda, su prenda, su precio y, si la hay, la rebaja. Si solo hay una tienda, debajo va «Ver toda la tienda de…».
 4. **Garantías de compra:** fabricación bajo pedido, envío a España y Portugal, formas de pago y un solo carrito.
