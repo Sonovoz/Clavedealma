@@ -6,8 +6,10 @@
     $compact (en la apertura de la tienda: sin cabecera visible, los productos arriba).
 --}}
 @php
-    $types = collect($cards)->pluck('type')->unique()->values();
-    $typeLabels = ['camiseta' => 'Camisetas', 'sudadera' => 'Sudaderas', 'gorra' => 'Gorras', 'tote' => 'Tote bags', 'otros' => 'Otros'];
+    // Camisetas y polos, los primeros también en el filtro (ADR 0035).
+    $types = collect($cards)->pluck('type')->unique()
+        ->sortBy(fn (string $t): int => in_array($t, \App\Storefront\StoreCatalog::LEAD_TYPES, true) ? 0 : 1)->values();
+    $typeLabels = ['camiseta' => 'Camisetas', 'polo' => 'Polos', 'sudadera' => 'Sudaderas', 'gorra' => 'Gorras', 'tote' => 'Tote bags', 'otros' => 'Otros'];
 @endphp
 <section @class(['sf-showcase', 'sf-showcase--compact' => $compact ?? false]) id="{{ $id ?? 'tienda' }}" data-showcase>
     <div class="sf-wrap">
@@ -19,30 +21,31 @@
             @endif
         </div>
 
-        @if ($activeCollection === null && $collections->count() > 1)
-            <div class="sf-filters" role="group" aria-label="Filtrar por colección">
-                <button class="sf-chip" type="button" data-filter="collection" data-value="todas" aria-pressed="true">Todas</button>
-                @foreach ($collections as $collection)
-                    <button class="sf-chip" type="button" data-filter="collection" data-value="{{ $collection->slug }}" aria-pressed="false">{{ $collection->name }}</button>
-                @endforeach
-            </div>
-        @elseif ($activeCollection !== null)
-            <nav class="sf-filters" aria-label="Colecciones">
-                <a class="sf-chip" href="{{ \App\Storefront\Urls::home($store) }}#{{ $id ?? 'tienda' }}">Todas</a>
-                @foreach ($collections as $collection)
-                    <a class="sf-chip" href="{{ \App\Storefront\Urls::collection($store, $collection->slug) }}" @if ($collection->is($activeCollection)) aria-current="page" @endif>{{ $collection->name }}</a>
-                @endforeach
-            </nav>
-        @endif
-
-        @if ($types->count() > 1)
-            <div class="sf-filters sf-filters--type" role="group" aria-label="Filtrar por tipo de prenda">
-                <button class="sf-chip" type="button" data-filter="type" data-value="todo" aria-pressed="true">Todo</button>
-                @foreach ($types as $type)
-                    <button class="sf-chip" type="button" data-filter="type" data-value="{{ $type }}" aria-pressed="false">{{ $typeLabels[$type] ?? \Illuminate\Support\Str::ucfirst($type) }}</button>
-                @endforeach
-            </div>
-        @endif
+        <div class="sf-bar">
+            @if ($types->count() > 1)
+                <div class="sf-filters sf-filters--type" role="group" aria-label="Filtrar por tipo de prenda">
+                    <button class="sf-chip" type="button" data-filter="type" data-value="todo" aria-pressed="true">Todo</button>
+                    @foreach ($types as $type)
+                        <button class="sf-chip" type="button" data-filter="type" data-value="{{ $type }}" aria-pressed="false">{{ $typeLabels[$type] ?? \Illuminate\Support\Str::ucfirst($type) }}</button>
+                    @endforeach
+                </div>
+            @endif
+            @if ($activeCollection === null && $collections->count() > 1)
+                <div class="sf-filters" role="group" aria-label="Filtrar por colección">
+                    <button class="sf-chip" type="button" data-filter="collection" data-value="todas" aria-pressed="true">Todas</button>
+                    @foreach ($collections as $collection)
+                        <button class="sf-chip" type="button" data-filter="collection" data-value="{{ $collection->slug }}" aria-pressed="false">{{ $collection->name }}</button>
+                    @endforeach
+                </div>
+            @elseif ($activeCollection !== null)
+                <nav class="sf-filters" aria-label="Colecciones">
+                    <a class="sf-chip" href="{{ \App\Storefront\Urls::home($store) }}#{{ $id ?? 'tienda' }}">Todas</a>
+                    @foreach ($collections as $collection)
+                        <a class="sf-chip" href="{{ \App\Storefront\Urls::collection($store, $collection->slug) }}" @if ($collection->is($activeCollection)) aria-current="page" @endif>{{ $collection->name }}</a>
+                    @endforeach
+                </nav>
+            @endif
+        </div>
 
         {{-- Como en WooCommerce: recuento de resultados y «Ordenar por». --}}
         <div class="sf-toolbar">

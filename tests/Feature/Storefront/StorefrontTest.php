@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Catalog\Contracts\ProductStatus;
+use App\Modules\Catalog\Infrastructure\Models\BaseGarment;
 use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Identity\Contracts\Role;
 use App\Modules\Identity\Infrastructure\Models\User;
@@ -212,6 +213,52 @@ it('la portada abre con un escaparate de fotos reales del catálogo: acabados pr
         ->and($escaparate)->not->toContain('Gorra agotada')
         ->and($escaparate)->not->toContain('Tote sin foto')
         ->and($escaparate)->not->toContain('Borrador secreto');
+});
+
+/** Artículo publicado con foto y prenda base. */
+function prenda(Store $store, string $name, string $garment, array $attrs = []): Product
+{
+    $base = BaseGarment::query()->firstOrCreate(['store_id' => $store->id, 'name' => $garment], ['code' => Str::upper(Str::slug($garment))]);
+    $product = Product::factory()->create(['store_id' => $store->id, 'name' => $name, 'base_garment_id' => $base->id, 'status' => ProductStatus::Published, ...$attrs]);
+    $product->images()->create(['path' => 'products/prueba/'.Str::slug($name).'.webp', 'alt' => $name]);
+
+    return $product;
+}
+
+it('camisetas y polos, lo primero que se ve: en la portada y en la tienda (ADR 0035)', function () {
+    $store = Store::factory()->create(['subdomain' => 'prueba', 'name' => 'Tienda Prueba', 'status' => StoreStatus::Published]);
+    foreach (['Uno', 'Dos', 'Tres'] as $n) {
+        prenda($store, "Sudadera {$n}", 'Sudadera hoodie', ['finished' => $n === 'Uno']);
+        prenda($store, "Camiseta {$n}", 'Camiseta boxy');
+    }
+
+    $html = $this->get('/')->assertOk()->getContent();
+    $escaparate = Str::betweenFirst($html, '<ul class="escaparate"', '</ul>');
+    // Las tres camisetas delante, aunque la sudadera esté acabada; el hueco lo completa otra prenda.
+    expect(substr_count($escaparate, '<li>'))->toBe(4)
+        ->and(strpos($escaparate, 'Camiseta Tres'))->toBeLessThan(strpos($escaparate, 'Sudadera Uno'))
+        ->and($html)->toContain('Camisetas oficiales de tus artistas</h1>')
+        ->and($html)->toContain('/prueba?prenda=camiseta"')
+        ->and($html)->not->toContain('class="telon"')
+        ->and(substr_count($html, '<h1'))->toBe(1);
+
+    // En la tienda: los acabados siguen primero (ADR 0033) y, detrás, las camisetas antes que lo demás.
+    $types = array_column(app(StoreCatalog::class)->cards($store), 'type');
+    expect($types)->toBe(['sudadera', 'camiseta', 'camiseta', 'camiseta', 'sudadera', 'sudadera']);
+    $this->get('/prueba')->assertSeeInOrder(['data-value="todo"', 'data-value="camiseta"', 'data-value="sudadera"'], false);
+
+    // «Polos» solo se anuncia cuando hay uno a la venta.
+    prenda($store, 'Polo clásico', 'Polo piqué');
+    $this->get('/')->assertSee('Camisetas y polos oficiales de tus artistas</h1>', false);
+});
+
+it('sin prendas con foto a la venta, la portada conserva su entrada con el telón', function () {
+    tiendaPublicada();
+
+    $this->get('/')->assertOk()
+        ->assertSee('class="telon"', false)
+        ->assertSee('Abiertas ahora')
+        ->assertDontSee('class="escaparate"', false);
 });
 
 it('la matriz enseña las tiendas: el público solo las publicadas; el equipo también las ocultas', function () {

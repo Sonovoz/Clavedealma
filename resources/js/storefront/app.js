@@ -73,6 +73,9 @@ if (pasarela) {
     const chip = $(`[data-filter="collection"][data-value="${a.dataset.showCollection}"]`, pasarela);
     if (chip) chip.click();
   }));
+  // Enlaces que abren la tienda en una prenda: /<tienda>?prenda=camiseta
+  const prenda = new URLSearchParams(location.search).get('prenda');
+  $$('[data-filter="type"]', pasarela).find(c => c.dataset.value === prenda)?.click();
   apply();
 }
 

@@ -27,6 +27,9 @@ use Illuminate\Support\Str;
  */
 class StoreCatalog
 {
+    /** Lo que se vende primero (ADR 0035): tipos de prenda que abren la portada y las tiendas. */
+    public const LEAD_TYPES = ['camiseta', 'polo'];
+
     /**
      * Colecciones con al menos un artículo publicado, en su orden.
      *
@@ -58,9 +61,11 @@ class StoreCatalog
             ])
             ->get();
 
-        // Productos acabados primero (venta directa, ADR 0033); después, el orden de colecciones.
+        // Productos acabados primero (venta directa, ADR 0033); dentro, camisetas y polos
+        // por delante (ADR 0035); después, el orden de colecciones.
         $order = fn (Product $p): array => [
             $p->finished ? 0 : 1,
+            in_array($this->type($p), self::LEAD_TYPES, true) ? 0 : 1,
             (int) ($p->collections->min('position') ?? 999),
             (int) ($p->collections->first()?->getAttribute('pivot')?->getAttribute('position') ?? 999),
             $p->id,
@@ -141,9 +146,14 @@ class StoreCatalog
             'colors' => $this->colors($product),
             'collections' => $product->collections->pluck('slug')->all(),
             'garment' => $product->baseGarment?->name,
-            // Tipo de prenda para el filtro: primera palabra de la prenda base (camiseta, sudadera, gorra…).
-            'type' => $product->baseGarment === null ? 'otros' : Str::slug(Str::before($product->baseGarment->name.' ', ' ')),
+            'type' => $this->type($product),
         ];
+    }
+
+    /** Tipo de prenda: primera palabra de la prenda base (camiseta, polo, sudadera, gorra…). */
+    private function type(Product $product): string
+    {
+        return $product->baseGarment === null ? 'otros' : Str::slug(Str::before($product->baseGarment->name.' ', ' '));
     }
 
     /**
