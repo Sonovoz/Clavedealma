@@ -12,12 +12,13 @@ Lo que se vende son, sobre todo, camisetas y polos de los artistas, y la direcci
 
 ## Decisión
 
-1. **La portada abre con cuatro prendas en grande**, a todo el ancho y con nombre y precio (en el móvil, de dos en dos). Sin telón, foco ni retardos: esa entrada queda solo para cuando no hay ninguna pieza con foto a la venta.
+1. **La portada abre con cuatro prendas en grande**, a todo el ancho y con nombre y precio (en el móvil, de dos en dos). Sin telón ni retardos: esa entrada queda solo para cuando no hay ninguna pieza con foto a la venta.
+   - **El foco y el nombre de Clave de Alma se mantienen** (petición de dirección): el foco se enciende sobre el logo, en la misma pantalla y a la vez que las prendas. Es solo luz: no las tapa, no las retrasa y apenas toca las fotos, para no cambiar el color de las prendas.
 2. **Camisetas y polos primero** (`StoreCatalog::LEAD_TYPES`):
    - en la primera pantalla de la portada, delante de cualquier otra prenda;
    - en cada tienda, por delante dentro de los acabados y dentro del resto. La regla «los acabados van siempre primero» (ADR 0033) se mantiene;
    - en el filtro de prendas, los primeros.
-3. **El titular solo anuncia lo que existe**: «Camisetas oficiales…», «Camisetas y polos oficiales…» o «Polos oficiales…» según el catálogo a la venta.
+3. **El lema es el titular**: «Somos el marketplace de los artistas actuales», bajo el nombre y dentro de la luz. **La línea de apoyo solo anuncia lo que existe**: «Camisetas oficiales…», «Camisetas y polos oficiales…» o «Polos oficiales…» según el catálogo a la venta.
 4. **La apertura de tienda (ADR 0034) se acorta**: franja más baja y los dos filtros en una sola línea. `/<clave>?prenda=<tipo>` abre la tienda filtrada; lo usa el botón de la portada.
 
 El tipo de prenda es la primera palabra de la prenda base, como en el filtro. Un polo se reconoce si su prenda base empieza por «Polo».
