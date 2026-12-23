@@ -22,7 +22,7 @@ El diseño del artista pone el ambiente: sus secciones, fotos y textos de portad
 **1. Una sola ficha para todas las tiendas** (`storefront/partials/product`), con el orden del PDF:
 
 1. Migas: Inicio / tienda / colección / artículo.
-2. Todas las fotos a la vista en cuadrícula de 2 × 2. En el móvil se deslizan una a una. Si el color elegido tiene fotos propias, solo se ven esas y las generales.
+2. Todas las fotos a la vista: la primera en grande y las demás debajo (ADR 0036; antes, 2 × 2). En el móvil se deslizan una a una. Si el color elegido tiene fotos propias, solo se ven esas y las generales.
 3. «Tienda · Colección X», nombre, precio con «IVA incluido».
 4. «Color: …» con muestras y «Talla: …» con «Guía de tallas». Talla única si no hay tallas.
 5. Botón a todo el ancho «Añadir a la cesta»; sin selector de cantidad (se cambia en la cesta).

@@ -1,8 +1,9 @@
 {{--
     FICHA DE ARTÍCULO (común a todas las tiendas, ADR 0033). Es el formato de venta de
-    «Farruquito · Fichas de producto»: fotos en cuadrícula, colección, nombre, precio,
+    «Farruquito · Fichas de producto»: la primera foto en grande y las demás en cuadrícula, colección, nombre, precio,
     color, talla, «Añadir a la cesta», corte y modelo, garantías y desplegables
-    (Descripción · Composición y cuidados · Envíos y devoluciones), y «También te puede gustar».
+    (Descripción · Composición y cuidados · Envíos y devoluciones), «Comprar el look»
+    (ADR 0036) y «También te puede gustar». En el móvil, el botón de compra va fijo abajo.
     Los colores y letras son los de cada diseño (variables --sf-*). Variables: $item, $store.
     Precio, rebaja, tallas disponibles y colores vienen calculados de StoreCatalog.
 --}}
@@ -144,6 +145,8 @@
             </div>
         </div>
 
+        @include('storefront.partials.look')
+
         @if (($related ?? []) !== [])
             <section class="sf-related" aria-labelledby="sf-related-title">
                 <h2 class="sf-display" id="sf-related-title">También te puede gustar</h2>
@@ -155,6 +158,14 @@
             </section>
         @endif
     </div>
+
+    {{-- Móvil: precio y botón siempre a mano mientras el principal no está en pantalla. --}}
+    @unless ($item['sold_out'] ?? false)
+        <div class="sf-buybar" data-buybar hidden>
+            <span class="sf-buybar__price" data-buybar-price></span>
+            <button class="sf-add" type="button" data-buybar-button>{{ $item['sizes'] !== [] ? 'Elige una talla' : 'Añadir a la cesta' }}</button>
+        </div>
+    @endunless
 
     @if ($hasGuide)
         <dialog class="sf-dialog" id="sf-size-guide" aria-labelledby="sf-size-guide-title">

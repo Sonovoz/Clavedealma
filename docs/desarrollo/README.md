@@ -136,7 +136,7 @@ Fuera de los módulos está la **capa exterior**, que pinta y conecta pero no de
   - un diseño **nunca** calcula precios ni disponibilidad.
 - **Ficha de producto y productos acabados** (ADR 0033):
   - regla: **un mismo esquema de producto en todas las tiendas**. La tarjeta (`storefront/partials/card`) y la ficha son comunes; los diseños no tienen `card` ni `product` propios ni pintan precios (`tests/Architecture/StoreDesignsTest`). Solo cambian colores y letras (`--sf-*`, `--sf-card-frame`);
-  - la ficha (`storefront/partials/product`) es una sola, con el formato «Fichas de producto»: fotos 2 × 2, «Añadir a la cesta», nota de corte y modelo, garantías, desplegables y «También te puede gustar»;
+  - la ficha (`storefront/partials/product`) es una sola, con el formato «Fichas de producto»: primera foto en grande, «Añadir a la cesta» (fijo abajo en el móvil), nota de corte y modelo, garantías, desplegables, «Comprar el look» (`StoreCatalog::look`, ADR 0036) y «También te puede gustar»;
   - `products.finished` («Producto acabado · venta directa», del panel o de la columna `acabado` del importador) pone esos artículos primero en `StoreCatalog::cards` y `related` y en la portada del market (escaparate de la entrada y «Novedades»);
   - **las tiendas abren con los productos** (ADR 0034): `storefront/partials/opening` pinta la franja del artista (`storefront/partials/band` o `designs/<clave>/band`) y, justo debajo, la pasarela compacta con todas las piezas. Toda portada de diseño empieza por ella (`StoreDesignsTest`);
   - **camisetas y polos, lo primero** (ADR 0035): `StoreCatalog::LEAD_TYPES` los pone por delante en las tiendas (detrás de los acabados) y en la primera pantalla de la portada (`MarketController::SHOWCASE`).

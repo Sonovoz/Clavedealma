@@ -131,6 +131,13 @@ if (ficha) {
       addButton.disabled = !chosen || !chosen.available;
       addButton.textContent = !chosen ? 'Elige una talla' : (chosen.available ? 'Añadir a la cesta' : 'Agotado');
     }
+    // Móvil: la barra fija dice lo mismo que el botón principal.
+    if (barButton) {
+      barButton.textContent = addButton.textContent;
+      if (barPrice && v) barPrice.textContent = v.price;
+    }
+    // «Comprar el look»: la talla elegida arriba pasa a la primera prenda.
+    if (lookCurrent && chosen && [...lookCurrent.options].some(o => o.value === String(chosen.id))) lookCurrent.value = String(chosen.id);
     // Como WooCommerce: el SKU de la variación elegida.
     const sku = $('[data-sku]', ficha);
     if (sku && chosen?.sku) sku.textContent = chosen.sku;
@@ -139,6 +146,11 @@ if (ficha) {
     if (qty) qty.max = String(Math.min(10, chosen?.limited ?? 10));
   };
 
+  const bar = $('[data-buybar]', ficha);
+  const barButton = $('[data-buybar-button]', ficha);
+  const barPrice = $('[data-buybar-price]', ficha);
+  const lookForm = $('[data-look-form]', ficha);
+  const lookCurrent = $('[data-look-current]', ficha);
   const addForm = $('[data-add-form]', ficha);
   const addInput = $('[data-variant-input]', ficha);
   const addButton = $('[data-add]', ficha);
@@ -146,24 +158,45 @@ if (ficha) {
   addForm?.addEventListener('submit', async e => {
     e.preventDefault();
     if (!addInput.value) return;
-    addButton.disabled = true;
+    await send(addForm, addButton, addMessage);
+  });
+  lookForm?.addEventListener('submit', e => {
+    e.preventDefault();
+    send(lookForm, $('button[type="submit"]', lookForm), $('[data-look-message]', lookForm));
+  });
+
+  // Barra fija del móvil: sale cuando el botón principal (o el del look) no está a la vista.
+  if (bar && addButton && 'IntersectionObserver' in window) {
+    const seen = new Set();
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+      bar.hidden = seen.size > 0;
+    });
+    [addButton, lookForm && $('button[type="submit"]', lookForm)].filter(Boolean).forEach(b => io.observe(b));
+    barButton.addEventListener('click', () => {
+      if (addInput.value) addForm.requestSubmit();
+      ($('.sf-sizes', ficha) ?? addButton).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    });
+  }
+
+  // Añadir a la cesta sin salir de la ficha; si falla la red, se envía el formulario normal.
+  async function send(form, button, message) {
+    button.disabled = true;
     try {
-      const res = await fetch(addForm.action, { method: 'POST', body: new FormData(addForm), headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
       const data = await res.json();
-      addMessage.hidden = false;
-      addMessage.innerHTML = '';
-      addMessage.append(document.createTextNode(`${data.message} `));
+      message.hidden = false;
+      message.replaceChildren(document.createTextNode(`${data.message} `));
       if (data.ok) {
-        const link = Object.assign(document.createElement('a'), { href: data.cart_url, textContent: 'Ver la cesta' });
-        addMessage.append(link);
+        message.append(Object.assign(document.createElement('a'), { href: data.cart_url, textContent: 'Ver la cesta' }));
         document.querySelectorAll('[data-cart-count]').forEach(b => { b.textContent = data.count; b.classList.toggle('on', data.count > 0); b.classList.add('pop'); setTimeout(() => b.classList.remove('pop'), 600); });
       }
     } catch {
-      addForm.submit();
+      form.submit();
     } finally {
-      addButton.disabled = false;
+      button.disabled = false;
     }
-  });
+  }
 
   $$('button.sf-swatch', ficha).forEach(b => b.addEventListener('click', () => { sel.color = b.dataset.color; render(); }));
   sizes.forEach(b => b.addEventListener('click', () => { sel.size = b.dataset.size; render(); }));
