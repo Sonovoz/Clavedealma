@@ -15,7 +15,7 @@
     @include('storefront.partials.seo')
     @vite(['resources/css/storefront/matriz.css', 'resources/js/storefront/matriz.js'])
 </head>
-<body>
+<body @class(['con-foco' => $showcase !== []])>
 @if ($staff && collect($stores)->contains('hidden', true))
     <div class="sf-preview" role="status">Vista previa para el equipo: las tiendas marcadas «solo equipo» no las ve el público. <a href="{{ url('/admin') }}">Volver al panel</a></div>
 @endif
@@ -54,7 +54,12 @@
   @if ($showcase !== [])
   <!-- ESCENA 1 · Las prendas: camisetas y polos en grande nada más entrar (ADR 0035) -->
   <section class="hero hero--escaparate" id="hero" aria-label="Portada">
+    {{-- El foco se enciende sobre el nombre y las prendas a la vez: es solo luz, no tapa ni retrasa nada. --}}
+    <div class="haz" id="haz" aria-hidden="true"></div>
+    <div class="foco-punto" aria-hidden="true"></div>
+    <canvas id="polvo" aria-hidden="true"></canvas>
     <div class="wrap hero__cab">
+      <img class="hero__marca" src="{{ $a('logo.png') }}" alt="Clave de Alma" width="614" height="243">
       <h1 class="cartel hero__lema">{{ $lead['label'] }} oficiales de tus artistas</h1>
       <div class="hero__ctas">
         @if (count($stores) === 1)

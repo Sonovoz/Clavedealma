@@ -463,14 +463,26 @@ section { position: relative; }
 
 /* ---------- Portada: camisetas y polos en grande en la primera pantalla (ADR 0035) ---------- */
 .hero--escaparate { display: block; min-height: 0; }
-.hero__cab { display: flex; justify-content: space-between; align-items: center; gap: 14px 32px; padding-block: clamp(14px, 2.2vh, 26px); }
-.hero__lema { margin: 0; font-size: clamp(42px, 3.5vw, 52px); line-height: .95; text-wrap: balance; }
-.hero--escaparate .hero__ctas { flex: none; animation: none; }
+/* El nombre, en el centro y bajo el foco; el titular a un lado y los botones al otro. */
+.hero__cab { position: relative; z-index: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px 40px; padding-block: 4px 22px; }
+.hero__marca { grid-column: 2; grid-row: 1; width: clamp(230px, 23vw, 330px); height: auto; filter: drop-shadow(0 0 26px rgba(255,248,236,.45)); animation: marca-luz 1.1s ease .1s both; }
+@keyframes marca-luz { 0% { opacity: .25; } 18% { opacity: 1; } 26% { opacity: .4; } 40%, 100% { opacity: 1; } }
+.hero__lema { grid-column: 1; grid-row: 1; margin: 0; font-size: clamp(38px, 3.5vw, 52px); line-height: .95; text-wrap: balance; }
+.hero--escaparate .hero__ctas { grid-column: 3; grid-row: 1; flex-direction: column; align-items: flex-end; gap: 10px; }
+/* La luz cae sobre el nombre y roza las fotos, sin lavar los colores de las prendas. */
+.hero--escaparate .haz { z-index: 2; top: -16%; height: 116%; width: max(1500px, 118vw); mix-blend-mode: screen; -webkit-mask-image: linear-gradient(#000 0 30%, rgba(0,0,0,.2) 46%, transparent 92%); mask-image: linear-gradient(#000 0 30%, rgba(0,0,0,.2) 46%, transparent 92%); animation: haz-flicker .9s ease .1s both; }
+.hero--escaparate .foco-punto { z-index: 2; }
+.hero--escaparate canvas { z-index: 2; pointer-events: none; -webkit-mask-image: linear-gradient(#000 24%, transparent 46%); mask-image: linear-gradient(#000 24%, transparent 46%); }
+/* Arriba, el nombre pequeño sale al bajar: en la primera pantalla ya está el grande. */
+.con-foco .cab:not(.is-solid) .cab__nav a { color: var(--plata); text-shadow: 0 0 6px rgba(0,0,0,.85), 0 1px 2px rgba(0,0,0,.8); }
+.con-foco .cab__logo { transition: opacity .3s; }
+.con-foco .cab:not(.is-solid) .cab__logo:not(:focus-visible) { opacity: 0; }
+.hero--escaparate .hero__ctas { animation: none; }
 .escaparate { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
 .escaparate a { display: block; text-decoration: none; color: var(--plata); }
 .escaparate a:focus-visible { outline: 2px solid var(--plata); outline-offset: -2px; }
 /* La foto se ajusta al alto de la pantalla para que nombre y precio se vean sin bajar. */
-.escaparate__foto { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; max-height: max(380px, calc(100svh - 250px)); overflow: hidden; background: #151413; }
+.escaparate__foto { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; max-height: max(380px, calc(100svh - 300px)); overflow: hidden; background: #151413; }
 .escaparate__foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; transition: opacity .5s var(--ease), transform .9s var(--ease); }
 .escaparate__otra { opacity: 0; }
 @media (hover: hover) {
@@ -485,13 +497,17 @@ section { position: relative; }
 .escaparate__tienda { grid-column: 1 / -1; font: 400 13px/1.2 var(--f-texto); color: var(--ceniza); }
 @media (max-width: 900px) {
   .cab__acc { margin-left: auto; }
-  .hero__cab { flex-direction: column; align-items: flex-start; }
+  .hero__cab { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
+  .hero__marca, .hero__lema, .hero--escaparate .hero__ctas { grid-column: 1; grid-row: auto; }
+  .hero--escaparate .hero__ctas { flex-direction: row; }
 }
 @media (max-width: 700px) {
   /* En el móvil, cuatro prendas de dos en dos; los botones, debajo de las fotos. */
   .hero--escaparate { display: flex; flex-direction: column; }
   .hero__cab { display: contents; }
-  .hero__lema { order: 0; padding: 2px 16px 12px; font-size: clamp(36px, 10.4vw, 60px); }
+  .hero--escaparate .haz { -webkit-mask-image: linear-gradient(#000 0 20%, rgba(0,0,0,.14) 33%, transparent 60%); mask-image: linear-gradient(#000 0 20%, rgba(0,0,0,.14) 33%, transparent 60%); }
+  .hero__marca { order: 0; align-self: center; width: min(210px, 54vw); position: relative; z-index: 3; }
+  .hero__lema { order: 0; padding: 10px 16px 14px; font-size: clamp(27px, 7.5vw, 52px); text-align: center; position: relative; z-index: 3; }
   .escaparate { order: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero--escaparate .hero__ctas { order: 2; padding: 6px 16px 34px; justify-content: stretch; }
   .hero--escaparate .hero__ctas .btn { flex: 1 1 100%; justify-content: center; }

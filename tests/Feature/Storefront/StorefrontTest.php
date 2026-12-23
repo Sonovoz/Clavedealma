@@ -240,6 +240,8 @@ it('camisetas y polos, lo primero que se ve: en la portada y en la tienda (ADR 0
         ->and($html)->toContain('Camisetas oficiales de tus artistas</h1>')
         ->and($html)->toContain('/prueba?prenda=camiseta"')
         ->and($html)->not->toContain('class="telon"')
+        ->and($html)->toContain('class="hero__marca"') // el nombre, bajo el foco, en la misma pantalla que las prendas
+        ->and(Str::before($html, '<ul class="escaparate"'))->toContain('id="haz"')
         ->and(substr_count($html, '<h1'))->toBe(1);
 
     // En la tienda: los acabados siguen primero (ADR 0033) y, detrás, las camisetas antes que lo demás.
