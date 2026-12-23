@@ -1,8 +1,10 @@
 <?php
 
 use App\Filament\Pages\System;
+use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Identity\Contracts\Role;
 use App\Modules\Identity\Infrastructure\Models\User;
+use App\Modules\Stores\Contracts\StoreStatus;
 use App\Modules\Stores\Infrastructure\Models\Store;
 use App\Platform\Install\DatabaseProbe;
 use App\Platform\Install\EnvFile;
@@ -205,5 +207,19 @@ it('«Estado del sistema» crea la tienda de ejemplo con un botón y lo anota', 
 
     expect(Store::query()->where('subdomain', 'farruquito')->sole()->status->value)->toBe('published')
         ->and(SecurityEvent::query()->where('type', SecurityEventType::SampleStoreCreated)->count())->toBe(1);
-    Livewire::test(System::class)->assertActionHidden('sampleStore');
+
+    // Con la tienda ya creada, el mismo botón la pone al día con lo que trae la versión instalada.
+    $product = Product::query()->where('reference', 'FQ-AV-01')->sole();
+    $product->update(['name' => 'Nombre antiguo']);
+    Livewire::test(System::class)
+        ->assertActionHasLabel('sampleStore', 'Actualizar la tienda de ejemplo Farruquito')
+        ->callAction('sampleStore')->assertNotified('Tienda Farruquito actualizada');
+    expect($product->refresh()->name)->toBe('Alma flamenca')
+        ->and(Product::query()->count())->toBe(35);
+
+    // Si el equipo la ha ocultado, se ofrece «Crear», que la completa y la vuelve a abrir.
+    Store::query()->where('subdomain', SampleStore::KEY)->update(['status' => StoreStatus::Hidden]);
+    Livewire::test(System::class)->assertActionHasLabel('sampleStore', 'Crear la tienda de ejemplo Farruquito')
+        ->callAction('sampleStore')->assertNotified('Tienda Farruquito creada');
+    expect(SampleStore::exists())->toBeTrue();
 });

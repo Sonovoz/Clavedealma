@@ -99,20 +99,23 @@ class System extends Page
                 }),
 
             Action::make('sampleStore')
-                ->label('Crear la tienda de ejemplo Farruquito')
+                ->label(fn (): string => SampleStore::exists() ? 'Actualizar la tienda de ejemplo Farruquito' : 'Crear la tienda de ejemplo Farruquito')
                 ->icon(Heroicon::OutlinedBuildingStorefront)
                 ->color('gray')
-                ->visible(fn (): bool => SampleStore::available() && ! SampleStore::exists())
+                ->visible(fn (): bool => SampleStore::available())
                 ->requiresConfirmation()
-                ->modalDescription('Crea la tienda Farruquito, PUBLICADA, con sus colecciones y artículos de ejemplo (precios de ejemplo). Solo mientras la web está en pruebas. Para ocultarla después: Tiendas → Farruquito → Estado.')
+                ->modalDescription(fn (): string => SampleStore::exists()
+                    ? 'Vuelve a cargar los artículos, precios y fotos de ejemplo que trae esta versión. Lo que se haya cambiado a mano en esos artículos se sustituye. No duplica nada. Puede tardar un minuto.'
+                    : 'Crea la tienda Farruquito, PUBLICADA, con sus colecciones y artículos de ejemplo (precios de ejemplo). Solo mientras la web está en pruebas. Para ocultarla después: Tiendas → Farruquito → Estado.')
                 ->action(function (SampleStore $sampleStore): void {
+                    $update = SampleStore::exists();
                     try {
                         $sampleStore->create();
-                        SecurityLog::record(SecurityEventType::SampleStoreCreated, 'Tienda de ejemplo Farruquito creada y publicada.');
-                        Notification::make()->title('Tienda Farruquito creada')->body('Ya se ve en '.url('/'.SampleStore::KEY).'.')->success()->send();
+                        SecurityLog::record(SecurityEventType::SampleStoreCreated, $update ? 'Tienda de ejemplo Farruquito actualizada.' : 'Tienda de ejemplo Farruquito creada y publicada.');
+                        Notification::make()->title($update ? 'Tienda Farruquito actualizada' : 'Tienda Farruquito creada')->body('Ya se ve en '.url('/'.SampleStore::KEY).'.')->success()->send();
                     } catch (Throwable $e) {
                         report($e);
-                        Notification::make()->title('No se ha podido crear la tienda')->body(Str::limit($e->getMessage(), 300))->danger()->persistent()->send();
+                        Notification::make()->title($update ? 'No se ha podido actualizar la tienda' : 'No se ha podido crear la tienda')->body(Str::limit($e->getMessage(), 300))->danger()->persistent()->send();
                     }
                 }),
 

@@ -43,7 +43,7 @@ Lo hace `InstallController`, en cuatro pasos:
    - genera `CRON_TOKEN`.
 4. **Listo**: la línea del cron y la dirección secreta. Se ven una sola vez.
 
-Mientras la web está en pruebas (`SEO_INDEXING=false`), el paso 3 ofrece crear la **tienda de ejemplo Farruquito**, publicada (`App\Platform\Install\SampleStore`, que usa `FarruquitoSeeder`). Si falla, la instalación sigue y se crea luego con el botón de *Estado del sistema*, que queda anotado en el registro de seguridad.
+Mientras la web está en pruebas (`SEO_INDEXING=false`), el paso 3 ofrece crear la **tienda de ejemplo Farruquito**, publicada (`App\Platform\Install\SampleStore`, que usa `FarruquitoSeeder`). Si falla, la instalación sigue y se crea luego con el botón de *Estado del sistema*, que queda anotado en el registro de seguridad. Con la tienda ya creada, ese botón la **actualiza** con los artículos y fotos que trae la versión instalada, sin duplicar nada (sustituye los cambios hechos a mano en esos artículos).
 
 Seguridad del asistente:
 - Instalado (marca `storage/app/instalado` o tablas ya creadas), **todo `/instalar` da 404**. Nadie puede volver a configurar la base de datos desde la web aunque falle.
