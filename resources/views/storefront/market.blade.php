@@ -60,7 +60,8 @@
     <canvas id="polvo" aria-hidden="true"></canvas>
     <div class="wrap hero__cab">
       <img class="hero__marca" src="{{ $a('logo.png') }}" alt="Clave de Alma" width="614" height="243">
-      <h1 class="cartel hero__lema">{{ $lead['label'] }} oficiales de tus artistas</h1>
+      <h1 class="cartel hero__lema">Somos el marketplace de los artistas actuales</h1>
+      <p class="cartel hero__que">{{ $lead['label'] }} oficiales de tus artistas</p>
       <div class="hero__ctas">
         @if (count($stores) === 1)
           <a class="btn btn--rojo" href="{{ $stores[0]['url'] }}{{ $lead['type'] ? '?prenda='.$lead['type'] : '' }}">{{ $lead['type'] ? 'Ver todas las '.\Illuminate\Support\Str::lower($lead['label']) : 'Ver todas las prendas' }}</a>

@@ -237,7 +237,8 @@ it('camisetas y polos, lo primero que se ve: en la portada y en la tienda (ADR 0
     // Las tres camisetas delante, aunque la sudadera esté acabada; el hueco lo completa otra prenda.
     expect(substr_count($escaparate, '<li>'))->toBe(4)
         ->and(strpos($escaparate, 'Camiseta Tres'))->toBeLessThan(strpos($escaparate, 'Sudadera Uno'))
-        ->and($html)->toContain('Camisetas oficiales de tus artistas</h1>')
+        ->and($html)->toContain('Somos el marketplace de los artistas actuales</h1>')
+        ->and($html)->toContain('Camisetas oficiales de tus artistas</p>')
         ->and($html)->toContain('/prueba?prenda=camiseta"')
         ->and($html)->not->toContain('class="telon"')
         ->and($html)->toContain('class="hero__marca"') // el nombre, bajo el foco, en la misma pantalla que las prendas
@@ -251,7 +252,7 @@ it('camisetas y polos, lo primero que se ve: en la portada y en la tienda (ADR 0
 
     // «Polos» solo se anuncia cuando hay uno a la venta.
     prenda($store, 'Polo clásico', 'Polo piqué');
-    $this->get('/')->assertSee('Camisetas y polos oficiales de tus artistas</h1>', false);
+    $this->get('/')->assertSee('Camisetas y polos oficiales de tus artistas</p>', false);
 });
 
 it('sin prendas con foto a la venta, la portada conserva su entrada con el telón', function () {
