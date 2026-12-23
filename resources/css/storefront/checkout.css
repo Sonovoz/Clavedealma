@@ -183,8 +183,19 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .co-calc summary::-webkit-details-marker { display: none; }
 .co-calc__form { display: grid; gap: 10px; margin-top: 12px; }
 @media (max-width: 640px) {
-  .co-cart__price, .co-cart__thumb { display: none; }
-  .co-cart__table th, .co-cart__table td { padding-inline: 6px; }
+  /* Cada prenda, con su foto: imagen | nombre y × | cantidad y subtotal */
+  .co-cart__table, .co-cart__table tbody { display: block; }
+  .co-cart__table thead, .co-cart__price { display: none; }
+  .co-cart__table tr { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; grid-template-areas: "foto info quitar" "foto uds total"; gap: 8px 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .co-cart__table td { padding: 0; border: 0; width: auto; }
+  .co-cart__thumb { grid-area: foto; }
+  .co-cart__thumb img { width: 84px; }
+  .co-cart__info { grid-area: info; }
+  .co-cart__remove { grid-area: quitar; }
+  .co-x { width: 40px; height: 40px; }
+  .co-cart__qty { grid-area: uds; text-align: left; align-self: end; }
+  .co-qty { min-height: 44px; }
+  .co-cart__total { grid-area: total; align-self: end; padding-bottom: 10px; }
 }
 
 /* «Finalizar compra» como WooCommerce: «Tu pedido», pago y «Realizar el pedido» */
@@ -295,3 +306,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .co-help h2 { scroll-margin-top: 20px; font-size: 26px; margin-top: 40px; }
 .co-head__links { display: flex; gap: 18px; }
 .co-head__links a { color: var(--muted); font: 400 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; padding-block: 16px; }
+
+/* Resumen del pedido con foto y, en el móvil, arriba del formulario */
+.co-review__item { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; align-items: center; }
+.co-totals dt small { font-size: 12px; }
+.co-peek { display: none; margin-bottom: 18px; }
+.co-peek summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 28px; cursor: pointer; list-style: none; }
+.co-peek summary::-webkit-details-marker { display: none; }
+.co-peek summary span::after { content: "▾"; margin-left: 8px; color: var(--muted); }
+.co-peek[open] summary span::after { content: "▴"; }
+.co-peek summary strong { font-size: 18px; font-variant-numeric: tabular-nums; }
+.co-peek .co-mini { margin: 18px 0; }
+@media (max-width: 900px) { .co-peek { display: block; } }

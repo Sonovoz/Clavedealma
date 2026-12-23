@@ -14,16 +14,19 @@ if (totals) {
     const country = $('[data-calc-country]', totals).value;
     const postal = $('[data-calc-postal]', totals).value.trim();
     const result = $('[data-shipping-result]', totals);
+    const place = $('[data-shipping-zone]', totals);
     const total = $('[data-total-result]', totals);
     if (postal.length < 4) { result.textContent = 'Escribe tu código postal'; return; }
     try {
       const res = await fetch(`${totals.dataset.quoteUrl}?country=${encodeURIComponent(country)}&postal_code=${encodeURIComponent(postal)}`, { headers: { Accept: 'application/json' } });
       const data = await res.json();
       if (data.ok) {
-        result.textContent = `${data.shipping} · ${data.zone}`;
+        result.textContent = data.shipping;
+        place.textContent = `· ${data.zone}`;
         total.textContent = data.total;
       } else {
         result.textContent = data.message;
+        place.textContent = '';
         total.textContent = total.dataset.subtotal;
       }
     } catch { result.textContent = 'No se ha podido calcular ahora.'; }
@@ -32,11 +35,22 @@ if (totals) {
   $('[data-calc-postal]', totals)?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); run(); } });
 }
 
-// Carrito: avisar de que hay cambios sin guardar en las cantidades (como «Actualizar carrito» de Woo).
-document.querySelectorAll('[data-cart-qty]').forEach(input => input.addEventListener('input', () => {
-  const button = document.querySelector('[data-update-cart]');
-  if (button) button.classList.add('is-dirty');
-}));
+// Carrito: las cantidades se guardan solas al cambiarlas; «Actualizar carrito» sigue ahí, como en Woo.
+const updateCart = $('[data-update-cart]');
+if (updateCart) {
+  let saving;
+  const save = () => { sessionStorage.setItem('cart-y', String(scrollY)); updateCart.form.requestSubmit(updateCart); };
+  document.querySelectorAll('[data-cart-qty]').forEach(input => {
+    input.addEventListener('input', () => updateCart.classList.add('is-dirty'));
+    input.addEventListener('change', () => { clearTimeout(saving); saving = setTimeout(save, 700); });
+  });
+  // Nunca se pasa a pagar con una cantidad sin guardar.
+  $('[data-to-checkout]')?.addEventListener('click', e => {
+    if (updateCart.classList.contains('is-dirty')) { e.preventDefault(); clearTimeout(saving); save(); }
+  });
+  const y = sessionStorage.getItem('cart-y');
+  if (y !== null) { sessionStorage.removeItem('cart-y'); scrollTo(0, Number(y)); }
+}
 
 // «Finalizar compra»: precio del envío según la dirección y, con Stripe, el pago en la misma
 // página (como WooCommerce). Sin JavaScript, o si Stripe no carga, el formulario se envía
@@ -44,29 +58,33 @@ document.querySelectorAll('[data-cart-qty]').forEach(input => input.addEventList
 const form = $('[data-checkout]');
 if (form) {
   const shipping = $('[data-quote-shipping]', form);
-  const total = $('[data-quote-total]', form);
+  // El total sale dos veces: en «Tu pedido» y, en el móvil, en el resumen de arriba.
+  const setTotal = text => document.querySelectorAll('[data-quote-total]').forEach(el => { el.textContent = text; });
   const zone = $('[data-quote-zone]', form);
   const delivery = $('[data-quote-delivery]', form);
   let elements = null;
   let timer;
   const update = async () => {
     const country = form.country.value;
-    const postal = form.postal_code.value.trim();
-    if (postal.length < 4) return;
+    // Sin código postal, el servidor da el envío estimado a la península.
+    const typed = form.postal_code.value.trim();
+    const postal = typed.length < 4 ? '' : typed;
     const url = `${form.dataset.quoteUrl}?country=${encodeURIComponent(country)}&postal_code=${encodeURIComponent(postal)}`;
     try {
       const res = await fetch(url, { headers: { Accept: 'application/json' } });
       const data = await res.json();
       if (data.ok) {
         shipping.textContent = data.shipping;
-        total.textContent = data.total;
+        setTotal(data.total);
         zone.textContent = `· ${data.zone}`;
         delivery.textContent = `IVA incluido. ${data.delivery}, después de fabricar tu pedido.`;
         // El importe que enseñan Apple Pay o Google Pay; el que se cobra lo fija el servidor.
         elements?.update({ amount: data.total_cents });
       } else {
         shipping.textContent = data.message;
+        setTotal(data.total);
         zone.textContent = '';
+        delivery.textContent = 'IVA incluido.';
       }
     } catch { /* el servidor lo vuelve a calcular al enviar */ }
   };

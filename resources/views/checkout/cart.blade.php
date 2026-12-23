@@ -21,6 +21,8 @@
         <div class="co-grid">
             <form class="co-card co-cart" method="post" action="{{ route('cart.update') }}" aria-label="Productos del carrito">
                 @csrf
+                {{-- El primer botón es el que se pulsa con «Intro» en una cantidad: actualizar, nunca quitar. --}}
+                <button class="co-sr" type="submit" name="update" value="1" tabindex="-1" aria-hidden="true">Actualizar carrito</button>
                 <table class="co-cart__table">
                     <thead>
                         <tr>
@@ -39,7 +41,7 @@
                                     <button class="co-x" type="submit" name="remove" value="{{ $line['variant_id'] }}" aria-label="Quitar {{ $line['name'] }} del carrito">×</button>
                                 </td>
                                 <td class="co-cart__thumb"><a href="{{ $line['url'] }}">@if ($line['image'])<img src="{{ $line['image'] }}" alt="" loading="lazy">@endif</a></td>
-                                <td>
+                                <td class="co-cart__info">
                                     <a class="co-line__name" href="{{ $line['url'] }}">{{ $line['name'] }}</a>
                                     <span class="co-line__meta">{{ $line['option'] }}</span>
                                     <span class="co-line__store">{{ $line['store'] }}</span>
@@ -47,12 +49,12 @@
                                     @if ($line['problem'])<span class="co-line__problem">{{ $line['problem'] }}</span>@endif
                                 </td>
                                 <td class="co-num co-cart__price">{{ $line['unit'] }}</td>
-                                <td class="co-num">
+                                <td class="co-num co-cart__qty">
                                     <label class="co-sr" for="qty-{{ $line['variant_id'] }}">Cantidad de {{ $line['name'] }}</label>
                                     <input class="co-qty" id="qty-{{ $line['variant_id'] }}" type="number" name="quantities[{{ $line['variant_id'] }}]"
                                         value="{{ max(1, $line['quantity']) }}" min="0" max="{{ max(1, $line['max']) }}" inputmode="numeric" data-cart-qty>
                                 </td>
-                                <td class="co-num"><strong>{{ $line['total'] }}</strong></td>
+                                <td class="co-num co-cart__total"><strong>{{ $line['total'] }}</strong></td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -82,37 +84,37 @@
                         </div>
                     @endif
                     <div>
-                        <dt>Envío</dt>
-                        <dd data-shipping-result>Se calcula con tu dirección</dd>
+                        <dt>Envío <small data-shipping-zone>{{ $shipping['zone'] ? '· '.$shipping['zone'] : '' }}</small></dt>
+                        <dd data-shipping-result>{{ $shipping['shipping'] ?? $shipping['message'] }}</dd>
                     </div>
                 </dl>
                 <details class="co-calc">
-                    <summary class="co-link">Calcular envío</summary>
+                    <summary class="co-link">{{ $destination['postal_code'] === '' ? 'Calcular envío con mi código postal' : 'Cambiar destino' }}</summary>
                     <div class="co-calc__form">
                         <div class="co-field">
                             <label for="calc-country">País</label>
                             <select id="calc-country" data-calc-country>
                                 @foreach ($countries as $code => $label)
-                                    <option value="{{ $code }}" @selected($code === 'ES')>{{ $label }}</option>
+                                    <option value="{{ $code }}" @selected($code === $destination['country'])>{{ $label }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div class="co-field">
                             <label for="calc-postal">Código postal</label>
-                            <input id="calc-postal" type="text" inputmode="numeric" autocomplete="postal-code" data-calc-postal>
+                            <input id="calc-postal" type="text" inputmode="numeric" autocomplete="postal-code" value="{{ $destination['postal_code'] }}" data-calc-postal>
                         </div>
                         <button class="co-btn co-btn--ghost co-btn--full" type="button" data-calc-shipping>Actualizar</button>
                     </div>
                 </details>
                 <dl class="co-totals">
-                    <div class="co-totals__total"><dt>Total</dt><dd data-total-result data-subtotal="{{ $totalWithoutShipping }}">{{ $totalWithoutShipping }}</dd></div>
+                    <div class="co-totals__total"><dt>Total</dt><dd data-total-result data-subtotal="{{ $totalWithoutShipping }}">{{ $shipping['total'] }}</dd></div>
                 </dl>
                 <p class="co-fine">IVA incluido. Cada pieza se fabrica para ti bajo pedido.</p>
                 @if ($hasProblems)
                     <p class="co-alert">Hay artículos que no se pueden comprar tal cual. Quítalos o cambia las cantidades y pulsa «Actualizar carrito».</p>
                 @endif
                 @if ($canCheckout)
-                    <a class="co-btn co-btn--full" href="{{ route('checkout.show') }}">Finalizar compra</a>
+                    <a class="co-btn co-btn--full" href="{{ route('checkout.show') }}" data-to-checkout>Finalizar compra</a>
                 @else
                     <span class="co-btn co-btn--full" aria-disabled="true">Finalizar compra</span>
                 @endif

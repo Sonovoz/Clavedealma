@@ -3,11 +3,7 @@
     <h2 class="co-h2">Pedido {{ $order->reference }}</h2>
     <ul class="co-mini">
         @foreach ($items as $item)
-            <li>
-                <span class="co-mini__img">@if ($item['image'])<img src="{{ $item['image'] }}" alt="" loading="lazy">@endif<b>{{ $item['quantity'] }}</b></span>
-                <span class="co-mini__txt"><strong>{{ $item['name'] }}</strong><small>{{ $item['option'] }} · {{ $item['store'] }}</small></span>
-                <span class="co-mini__price">{{ $item['total'] }}</span>
-            </li>
+            @include('checkout.partials.mini-line', ['line' => $item])
         @endforeach
     </ul>
     <dl class="co-totals">

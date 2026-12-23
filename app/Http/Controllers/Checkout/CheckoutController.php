@@ -23,11 +23,11 @@ use App\Modules\Payments\Contracts\InvalidWebhook;
 use App\Modules\Payments\Contracts\PaymentGateway;
 use App\Modules\Payments\Contracts\PaymentUnavailable;
 use App\Modules\Shipping\Contracts\ShippingQuote;
-use App\Modules\Shipping\Contracts\ShippingQuoter;
 use App\Platform\Documents\Download;
 use App\Platform\Documents\InvoiceDocument;
 use App\Storefront\Checkout\CartDiscount;
 use App\Storefront\Checkout\CartPresenter;
+use App\Storefront\Checkout\CartShipping;
 use App\Storefront\Checkout\Countries;
 use App\Storefront\Checkout\OrderPage;
 use App\Storefront\Seo\SeoBuilder;
@@ -55,7 +55,7 @@ class CheckoutController
     public function __construct(
         private readonly CartStore $cart,
         private readonly PriceCart $price,
-        private readonly ShippingQuoter $shipping,
+        private readonly CartShipping $shipping,
         private readonly SeoBuilder $seo,
         private readonly CartDiscount $discount,
     ) {}
@@ -74,11 +74,17 @@ class CheckoutController
             $request->session()->now('payment.error', $coupon->error);
         }
         $row = CartDiscount::row($coupon);
+        // Lo que ya sabemos del destino (la cuenta o el carrito) no se vuelve a pedir.
+        $prefill = ($user instanceof User ? $this->prefill($user) : []) + $this->shipping->destination(null);
+        $country = (string) $request->old('country', $prefill['country']);
+        $postalCode = (string) $request->old('postal_code', $prefill['postal_code']);
 
         return view('checkout.details', [
             'coupon' => $row,
             'totalWithoutShipping' => Money::fromCents($priced->subtotalCents() - ($row['cents'] ?? 0))->format(),
-            'prefill' => $user instanceof User ? $this->prefill($user) : [],
+            'prefill' => $prefill,
+            'shipping' => $this->shipping->totals($priced, $coupon, $country, $postalCode),
+            'count' => $priced->count(),
             'customer' => $user instanceof User ? $user : null,
             'seo' => $this->seo->checkout('Finalizar compra'),
             'lines' => CartPresenter::lines($priced),
@@ -96,21 +102,11 @@ class CheckoutController
     public function quote(Request $request): JsonResponse
     {
         $priced = $this->priced($request);
-        [$quote, $error] = $this->quoteFor($priced, (string) $request->query('country', 'ES'), (string) $request->query('postal_code', ''));
-        $coupon = $this->discount->current($priced);
-        $off = $coupon !== null && $coupon->ok() ? $coupon->discountCents() : 0;
-        $quote = $quote === null ? null : CartDiscount::shipping($quote, $coupon);
+        $country = $request->string('country', 'ES')->toString();
+        $postalCode = $request->string('postal_code')->trim()->toString();
+        $this->shipping->remember($country, $postalCode);
 
-        return response()->json($quote === null
-            ? ['ok' => false, 'message' => $error]
-            : [
-                'ok' => true,
-                'shipping' => $quote->free ? 'Gratis' : Money::fromCents($quote->priceCents)->format(),
-                'total' => Money::fromCents($priced->subtotalCents() - $off + $quote->priceCents)->format(),
-                'total_cents' => $priced->subtotalCents() - $off + $quote->priceCents,
-                'delivery' => $quote->deliveryLabel(),
-                'zone' => $quote->zone->label(),
-            ]);
+        return response()->json($this->shipping->totals($priced, $this->discount->current($priced), $country, $postalCode));
     }
 
     /**
@@ -125,7 +121,7 @@ class CheckoutController
         }
 
         $details = $request->details();
-        [$quote, $error] = $this->quoteFor($priced, $details->country, $details->postalCode);
+        [$quote, $error] = $this->shipping->quote($priced, $details->country, $details->postalCode);
         if ($quote === null) {
             return $request->expectsJson()
                 ? response()->json(['message' => $error, 'errors' => ['postal_code' => [$error]]], 422)
@@ -428,21 +424,6 @@ class CheckoutController
     private function priced(Request $request): PricedCart
     {
         return ($this->price)($this->cart->lines(), StoreAccess::isStaff($request->user()));
-    }
-
-    /**
-     * @return array{0: ?ShippingQuote, 1: ?string}
-     */
-    private function quoteFor(PricedCart $cart, string $country, string $postalCode): array
-    {
-        $zone = $this->shipping->zoneFor($country, $postalCode);
-        if ($zone === null || in_array($zone->value, (array) config('clavedealma.shop.blocked_zones', []), true)) {
-            return [null, $zone === null ? 'Todavía no enviamos a ese país.' : 'Todavía no enviamos a '.$zone->label().'.'];
-        }
-
-        $quote = $this->shipping->quote($zone, $cart->weightGrams(), $cart->subtotalCents());
-
-        return $quote === null ? [null, 'Todavía no enviamos a '.$zone->label().'.'] : [$quote, null];
     }
 
     /** Compra de prueba: pago simulado, o el equipo comprando en una tienda sin publicar. */
