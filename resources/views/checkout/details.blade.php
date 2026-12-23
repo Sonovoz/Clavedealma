@@ -39,6 +39,17 @@
         </details>
     @endif
 
+    {{-- En el móvil, el pedido va arriba: el total siempre a la vista y las prendas al desplegar. --}}
+    <details class="co-card co-peek">
+        <summary><span>Ver tu pedido ({{ $count }})</span><strong data-quote-total>{{ $shipping['total'] }}</strong></summary>
+        <ul class="co-mini">
+            @foreach ($lines as $line)
+                @include('checkout.partials.mini-line')
+            @endforeach
+        </ul>
+        <a class="co-link" href="{{ route('cart.show') }}">Modificar el carrito</a>
+    </details>
+
     <form class="co-grid" method="post" action="{{ route('checkout.place') }}" novalidate
         data-checkout data-quote-url="{{ route('checkout.quote') }}" data-gateway="{{ $gateway }}"
         @if ($stripe) data-stripe-key="{{ $publicKey }}" @endif data-subtotal-cents="{{ $subtotalCents }}">
@@ -98,7 +109,12 @@
                 <tbody>
                     @foreach ($lines as $line)
                         <tr>
-                            <td>{{ $line['name'] }} <strong>× {{ $line['quantity'] }}</strong><small>{{ $line['option'] }} · {{ $line['store'] }}</small></td>
+                            <td>
+                                <span class="co-review__item">
+                                    <span class="co-mini__img">@if ($line['image'])<img src="{{ $line['image'] }}" alt="" loading="lazy">@endif</span>
+                                    <span>{{ $line['name'] }} <strong>× {{ $line['quantity'] }}</strong><small>{{ $line['option'] }} · {{ $line['store'] }}</small></span>
+                                </span>
+                            </td>
                             <td class="co-num">{{ $line['total'] }}</td>
                         </tr>
                     @endforeach
@@ -109,11 +125,11 @@
                         <tr class="co-review__coupon"><th>Cupón: {{ $coupon['code'] }} <small>{{ $coupon['label'] }}</small></th>
                             <td class="co-num">{{ $coupon['amount'] }} <button class="co-link" form="co-coupon-remove" type="submit">[Quitar]</button></td></tr>
                     @endif
-                    <tr><th>Envío <small data-quote-zone></small></th><td class="co-num" data-quote-shipping>Escribe tu código postal</td></tr>
-                    <tr class="co-review__total"><th>Total</th><td class="co-num" data-quote-total>{{ $totalWithoutShipping }}</td></tr>
+                    <tr><th>Envío <small data-quote-zone>{{ $shipping['zone'] ? '· '.$shipping['zone'] : '' }}</small></th><td class="co-num" data-quote-shipping>{{ $shipping['shipping'] ?? $shipping['message'] }}</td></tr>
+                    <tr class="co-review__total"><th>Total</th><td class="co-num" data-quote-total>{{ $shipping['total'] }}</td></tr>
                 </tfoot>
             </table>
-            <p class="co-fine" data-quote-delivery>IVA incluido.</p>
+            <p class="co-fine" data-quote-delivery>IVA incluido.{{ $shipping['delivery'] ? ' '.$shipping['delivery'].', después de fabricar tu pedido.' : '' }}</p>
 
             <div class="co-payment">
                 @if ($stripe)

@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Checkout;
 
 use App\Modules\Cart\Application\CartStore;
 use App\Modules\Cart\Application\PriceCart;
+use App\Modules\Identity\Infrastructure\Models\User;
 use App\Storefront\Checkout\CartDiscount;
 use App\Storefront\Checkout\CartPresenter;
+use App\Storefront\Checkout\CartShipping;
 use App\Storefront\Checkout\Countries;
 use App\Storefront\Seo\SeoBuilder;
 use App\Storefront\StoreAccess;
@@ -21,7 +23,7 @@ use Illuminate\Http\Request;
  */
 class CartController
 {
-    public function __construct(private readonly CartStore $cart, private readonly PriceCart $price, private readonly CartDiscount $discount) {}
+    public function __construct(private readonly CartStore $cart, private readonly PriceCart $price, private readonly CartDiscount $discount, private readonly CartShipping $shipping) {}
 
     public function show(Request $request, SeoBuilder $seo): View
     {
@@ -32,6 +34,8 @@ class CartController
             $request->session()->now('cart.error', $coupon->error);
         }
         $row = CartDiscount::row($coupon);
+        $user = $request->user();
+        $destination = $this->shipping->destination($user instanceof User ? $user : null);
 
         return view('checkout.cart', [
             'seo' => $seo->checkout('Carrito'),
@@ -39,6 +43,8 @@ class CartController
             'subtotal' => Money::fromCents($priced->subtotalCents())->format(),
             'coupon' => $row,
             'totalWithoutShipping' => Money::fromCents($priced->subtotalCents() - ($row['cents'] ?? 0))->format(),
+            'destination' => $destination,
+            'shipping' => $this->shipping->totals($priced, $coupon, $destination['country'], $destination['postal_code']),
             'count' => $priced->count(),
             'canCheckout' => ! $priced->isEmpty() && ! $priced->hasProblems(),
             'hasProblems' => $priced->hasProblems(),
