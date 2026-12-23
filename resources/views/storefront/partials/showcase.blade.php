@@ -15,7 +15,11 @@
     <div class="sf-wrap">
         <div @class(['sf-showcase__head', 'sf-sr' => $compact ?? false])>
             <span class="sf-label">{{ $label ?? 'Tienda oficial' }}</span>
-            <h2 class="sf-display">{{ $heading ?? ($activeCollection?->name ?? 'Todas las piezas') }}</h2>
+            @if ($activeCollection !== null)
+                <h1 class="sf-display">{{ $heading ?? $activeCollection->name }}</h1>
+            @else
+                <h2 class="sf-display">{{ $heading ?? 'Todas las piezas' }}</h2>
+            @endif
             @if (($intro ?? $activeCollection?->description) !== null)
                 <p>{{ $intro ?? $activeCollection?->description }}</p>
             @endif

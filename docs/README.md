@@ -57,6 +57,7 @@ El documento de bases del proyecto (modelo de negocio, decisiones, arquitectura 
 | [0034](adr/0034-las-tiendas-abren-con-productos.md) | Las tiendas abren con los productos: franja del artista y, de inmediato, la pasarela |
 | [0035](adr/0035-camisetas-y-polos-lo-primero.md) | Camisetas y polos, lo primero que se ve en la portada y en las tiendas |
 | [0036](adr/0036-comprar-el-look.md) | Ficha que vende: foto grande, compra fija en el móvil y «Comprar el look» |
+| [0037](adr/0037-portadas-cortas-y-paginas-propias.md) | Portadas cortas: vender primero y contar la historia en su página |
 
 ## Orden de construcción
 

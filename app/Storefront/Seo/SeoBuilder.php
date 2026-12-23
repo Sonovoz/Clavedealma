@@ -63,6 +63,27 @@ class SeoBuilder
         );
     }
 
+    /** «Cómo trabajamos»: cómo se crea la línea oficial de un artista. */
+    public function about(): SeoMeta
+    {
+        return new SeoMeta(
+            title: 'Cómo trabajamos con los artistas | Clave de Alma',
+            description: 'Del universo de cada artista a su línea oficial: escucha, concepto, diseño, producción bajo pedido y venta en su propia tienda.',
+            canonical: route('about'),
+            index: self::indexing(),
+        );
+    }
+
+    public function club(): SeoMeta
+    {
+        return new SeoMeta(
+            title: 'The Club · Experiencias con artistas | Clave de Alma',
+            description: 'The Club de Clave de Alma: conciertos boutique, jam sessions, lanzamientos y encuentros con artistas, con aforo limitado.',
+            canonical: route('club'),
+            index: self::indexing(),
+        );
+    }
+
     /**
      * @param  list<array{name: string, url: string}>  $stores
      */

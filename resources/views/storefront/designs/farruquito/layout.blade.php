@@ -21,11 +21,7 @@
 <header class="cab" id="cab">
   <div class="wrap cab__in">
     <nav class="cab__nav" aria-label="Tienda">
-      <a href="{{ $home }}#colecciones">Colecciones</a>
-      <a href="{{ $home }}#principal">On Stage</a>
-      <a href="{{ $home }}#artist-voice">Artist Voice</a>
-      <a href="{{ $home }}#iconic">Iconic</a>
-      <a href="{{ $home }}#coleccion">Tienda</a>
+      <a href="{{ $home }}#coleccion">Piezas</a>@foreach ($collections as $c)<a href="{{ \App\Storefront\Urls::collection($store, $c->slug) }}">{{ $c->name }}</a>@endforeach<a href="{{ $home }}#lookbook">Lookbook</a>
     </nav>
     <button class="ico menu-btn" type="button" id="menu-btn" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
     <a class="cab__logo" href="{{ $home }}" aria-label="Serás Farruquito, inicio"><img src="{{ $a('logo-farruquito.png') }}" alt="Serás Farruquito · El Musical" width="897" height="364"></a>
@@ -38,7 +34,7 @@
 </header>
 
 <nav class="menu-movil" id="menu-movil" aria-label="Menú" hidden>
-  <a href="{{ $home }}#colecciones">Colecciones</a><a href="{{ $home }}#principal">On Stage</a><a href="{{ $home }}#artist-voice">Artist Voice</a><a href="{{ $home }}#iconic">Iconic</a><a href="{{ $home }}#coleccion">Tienda</a>
+  <a href="{{ $home }}#coleccion">Piezas</a>@foreach ($collections as $c)<a href="{{ \App\Storefront\Urls::collection($store, $c->slug) }}">{{ $c->name }}</a>@endforeach<a href="{{ $home }}#lookbook">Lookbook</a>
 </nav>
 
 
@@ -51,7 +47,7 @@
   <div class="wrap">
     <div class="pie__grid">
       <div class="pie__marca"><img src="{{ $a('logo-cda.png') }}" alt="Clave de Alma"><p>Tienda oficial de Serás Farruquito, dentro de Clave de Alma. Un solo carrito y un solo pago para todas las tiendas.</p></div>
-      <div><h4>Esta tienda</h4><ul><li><a href="{{ $home }}#coleccion">Colección On Stage</a></li><li><a href="{{ $home }}#principal">Diseño principal</a></li><li><a href="{{ $home }}#lookbook">Lookbook</a></li></ul></div>
+      <div><h4>Esta tienda</h4><ul><li><a href="{{ $home }}#coleccion">Todas las piezas</a></li>@foreach ($collections as $c)<li><a href="{{ \App\Storefront\Urls::collection($store, $c->slug) }}">Colección {{ $c->name }}</a></li>@endforeach<li><a href="{{ $home }}#lookbook">Lookbook</a></li></ul></div>
       <div><h4>Ayuda</h4><ul><li><a href="{{ route('help') }}#envios">Envíos</a></li><li><a href="{{ route('help') }}#devoluciones">Devoluciones</a></li><li><a href="{{ route('help') }}#fabricacion">Fabricación bajo pedido</a></li><li><a href="{{ route('account.show') }}">Mis pedidos</a></li></ul></div>
       <div><h4>Pago seguro</h4><div class="pagos"><span>Tarjeta</span><span>Bizum</span><span>Apple Pay</span><span>Google Pay</span></div></div>
     </div>

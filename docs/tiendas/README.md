@@ -34,14 +34,13 @@ La portada del market (`/`) es la **matriz de Clave de Alma**, con el diseño de
 2. **Tiendas oficiales:** una tarjeta por tienda, la primera en grande. Cada tarjeta lleva su dirección (`clavedealma.es/<clave>`), tres prendas con foto y precio que enlazan a su ficha, cuántas piezas tiene y desde qué precio, y «Entrar en la tienda». Al final va la tarjeta «Tu línea oficial», que es para artistas.
 3. **Novedades:** los 8 últimos artículos publicados de todas las tiendas, primero un artículo por diseño y sin repetir los de la primera pantalla mientras haya otros. Cada uno lleva su tienda, su prenda, su precio y, si la hay, la rebaja. Si solo hay una tienda, debajo va «Ver toda la tienda de…».
 4. **Garantías de compra:** fabricación bajo pedido, envío a España y Portugal, formas de pago y un solo carrito.
-5. Detrás, el universo de marca: manifiesto, merchan dinámico, sistema de trabajo, The Club y los pilares.
+5. **Manifiesto breve**, con enlaces a «Cómo trabajamos» (`/como-trabajamos`) y The Club (`/club`), que son páginas propias (ADR 0037).
 
 - Muestra las tiendas publicadas. El equipo, con la sesión iniciada, ve también las ocultas, marcadas «solo equipo».
 - Precios, rebajas y agotados salen de `StoreCatalog`: la plantilla no calcula nada.
 - La foto de cada tarjeta es `resources/designs/<diseño>/tarjeta.webp`, si existe.
 - Los estilos para el filtro se eligen en el panel: *Tiendas → Estilos musicales*. El filtro solo aparece si las tiendas tienen más de un estilo, y solo con los estilos que existen.
 - Del prototipo se ha quitado el drop de productos inventados y su carrito, y también las tarjetas de ejemplo de la rejilla de tiendas (Fusión, Gira y directo, Láminas firmadas, Artista × marca): en la rejilla solo hay tiendas de verdad.
-- Los formularios del Club y de la comunidad todavía no guardan datos.
 
 ## Visibilidad
 

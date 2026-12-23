@@ -5,17 +5,9 @@
     sus prendas con precio y debajo están las novedades de todas las tiendas (MarketController).
     La plantilla no calcula precios ni rebajas: llegan hechos de StoreCatalog.
 --}}
+@extends('storefront.layouts.matriz', ['foco' => $showcase !== []])
+@section('antes')
 @php($a = fn (string $file): string => \App\Storefront\Urls::designAsset('matriz', $file))
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#070707">
-    @include('storefront.partials.seo')
-    @vite(['resources/css/storefront/matriz.css', 'resources/js/storefront/matriz.js'])
-</head>
-<body @class(['con-foco' => $showcase !== []])>
 @if ($staff && collect($stores)->contains('hidden', true))
     <div class="sf-preview" role="status">Vista previa para el equipo: las tiendas marcadas «solo equipo» no las ve el público. <a href="{{ url('/admin') }}">Volver al panel</a></div>
 @endif
@@ -23,34 +15,10 @@
 <!-- Telón de apertura (con prendas a la venta no sale: nada las tapa) -->
 <div class="telon" aria-hidden="true"><div class="telon__haz"></div><img class="telon__logo" src="{{ $a('logo.png') }}" alt=""></div>
 @endif
-<div class="grano" aria-hidden="true"></div>
-<div class="linterna" aria-hidden="true"></div>
-<div class="progreso" aria-hidden="true"></div>
+@endsection
 
-<header class="cab" id="cab">
-  <div class="wrap cab__in">
-    <a class="cab__logo" href="#inicio" aria-label="Clave de Alma, inicio"><img src="{{ $a('logo.png') }}" alt="Clave de Alma" width="614" height="243"></a>
-    <nav class="cab__nav" aria-label="Principal">
-      <a href="#tiendas">Tiendas</a>
-      <a href="#novedades">Novedades</a>
-      <a href="#lineas">Colecciones</a>
-      <a href="#club">The Club</a>
-      <a href="#manifiesto">Manifiesto</a>
-    </nav>
-    <div class="cab__acc">
-      <a class="icono" href="{{ route('search') }}" aria-label="Buscar" title="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
-      <a class="icono" href="{{ route('account.show') }}" aria-label="Mi cuenta" title="Mi cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
-      <a class="icono" href="{{ route('cart.show') }}" id="abrir-carrito" aria-label="Carrito ({{ $cartCount ?? 0 }})"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span @class(['badge', 'on' => ($cartCount ?? 0) > 0]) id="badge" data-cart-count>{{ $cartCount ?? 0 }}</span></a>
-      <button class="icono menu-btn" type="button" id="menu-btn" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
-    </div>
-  </div>
-</header>
-
-<nav class="menu-movil" id="menu-movil" aria-label="Menú móvil" hidden>
-  <a href="#tiendas">Tiendas</a><a href="#novedades">Novedades</a><a href="#lineas">Colecciones</a><a href="#club">The Club</a><a href="#manifiesto">Manifiesto</a>
-</nav>
-
-<main id="inicio">
+@section('content')
+@php($a = fn (string $file): string => \App\Storefront\Urls::designAsset('matriz', $file))
   @if ($showcase !== [])
   <!-- ESCENA 1 · Las prendas: camisetas y polos en grande nada más entrar (ADR 0035) -->
   <section class="hero hero--escaparate" id="hero" aria-label="Portada">
@@ -181,7 +149,7 @@
               <li>Liquidación mensual de tus ventas</li>
             </ul>
           </div>
-          <a class="btn magnet" href="#club" style="align-self:flex-start">Hablemos</a>
+          <a class="btn magnet" href="{{ route('about') }}" style="align-self:flex-start">Cómo trabajamos</a>
         </div>
       </div>
     </div>
@@ -231,184 +199,18 @@
     </ul>
   </section>
 
-  <!-- Marquesina de pilares -->
-  <div class="marquesina" aria-label="Pilares de Clave de Alma">
-    <div class="marquesina__pista">
-      <span>Merchandising <img src="{{ $a('clave.png') }}" alt=""></span><span>The Club <img src="{{ $a('clave.png') }}" alt=""></span><span>Colecciones <img src="{{ $a('clave.png') }}" alt=""></span><span>Promotora <img src="{{ $a('clave.png') }}" alt=""></span><span>Productora <img src="{{ $a('clave.png') }}" alt=""></span>
-      <span aria-hidden="true">Merchandising <img src="{{ $a('clave.png') }}" alt=""></span><span aria-hidden="true">The Club <img src="{{ $a('clave.png') }}" alt=""></span><span aria-hidden="true">Colecciones <img src="{{ $a('clave.png') }}" alt=""></span><span aria-hidden="true">Promotora <img src="{{ $a('clave.png') }}" alt=""></span><span aria-hidden="true">Productora <img src="{{ $a('clave.png') }}" alt=""></span>
-    </div>
-  </div>
-
-  <!-- ESCENA 4 · Manifiesto -->
-  <section class="escena" id="manifiesto">
+  <!-- Quiénes somos, en corto: el resto está en «Cómo trabajamos» y The Club -->
+  <section class="escena escena--breve" id="manifiesto">
     <div class="wrap manif">
       <figure class="revelado rv" id="revelado" style="margin:0">
-        <img class="base" src="{{ $a('bailaora.webp') }}" alt="" aria-hidden="true">
-        <img class="luz" src="{{ $a('bailaora.webp') }}" alt="Bailaora de flamenco con mantón, en blanco y negro, entre humo">
-        <figcaption class="ficha">Mueve el foco</figcaption>
+        <img class="base" src="{{ $a('bailaora.webp') }}" alt="" aria-hidden="true" loading="lazy">
+        <img class="luz" src="{{ $a('bailaora.webp') }}" alt="Bailaora de flamenco con mantón, en blanco y negro, entre humo" loading="lazy">
       </figure>
       <div class="manif__txt">
-        <span class="eyebrow rv">Manifiesto de marca</span>
         <h2 class="cartel palabras">El arte y las emociones <em>no se fabrican</em></h2>
-        <p class="rv" style="--d:1">Clave de Alma nace para escuchar el universo creativo de cada artista y convertirlo en productos oficiales, experiencias y comunidad.</p>
-        <ul class="principios rv" style="--d:2">
-          <li>No hacemos merchandising genérico: creamos piezas oficiales con alma.</li>
-          <li>Cada creador guarda una historia, una sensibilidad y una forma única de emocionar.</li>
-          <li>El producto debe conservar algo verdadero del artista que lo inspira.</li>
-        </ul>
-        <p class="voz firma rv" style="--d:3">Escucha, sensibilidad y respeto como sistema creativo.</p>
+        <p class="rv">Clave de Alma nace para escuchar el universo creativo de cada artista y convertirlo en productos oficiales, experiencias y comunidad.</p>
+        <div class="hero__ctas rv"><a class="btn" href="{{ route('about') }}">Cómo trabajamos</a><a class="btn" href="{{ route('club') }}">The Club</a></div>
       </div>
     </div>
   </section>
-
-  <!-- ESCENA 5 · Merchan dinámico -->
-  <section class="lineas" id="lineas">
-    <div class="lineas__sticky">
-      <div class="wrap lineas__top">
-        <div>
-          <span class="eyebrow">Merchan dinámico</span>
-          <h2 class="cartel">Siempre vivo</h2>
-        </div>
-        <div class="contador" aria-hidden="true"><b id="linea-n">1</b> / 5</div>
-      </div>
-      <div class="pista" id="pista">
-        <article class="panel">
-          <div class="panel__img"><img src="{{ $a('bailaora.webp') }}" alt=""></div>
-          <div class="panel__txt">
-            <span class="ficha muted">Permanente</span>
-            <h3>Merchan oficial</h3>
-            <p>La colección fija de cada artista: las piezas que siempre están y que identifican a su comunidad.</p>
-            <div class="panel__extra"><span class="etiqueta-ej">Fabricado bajo pedido en 5–7 días</span></div>
-          </div>
-        </article>
-        <article class="panel">
-          <div class="panel__img"><img src="{{ $a('piano.webp') }}" alt=""></div>
-          <div class="panel__txt">
-            <span class="ficha muted">Periódicas</span>
-            <h3>Colecciones</h3>
-            <p>Lanzamientos cada cierto tiempo para que siempre haya novedades: nuevas historias, nuevos diseños.</p>
-            <div class="panel__extra"><span class="etiqueta-ej">Una colección nueva por temporada</span></div>
-          </div>
-        </article>
-        <article class="panel">
-          <div class="panel__img"><img src="{{ $a('giro.webp') }}" alt=""></div>
-          <div class="panel__txt">
-            <span class="ficha muted">Hasta agotar existencias</span>
-            <h3>Ediciones limitadas</h3>
-            <p>Diseños con unidades fijadas, a veces firmados por el artista. Se venden hasta acabar el stock o hasta una fecha.</p>
-            <div class="panel__extra">
-              <span class="etiqueta-ej">Unidades fijadas desde el primer día</span>
-            </div>
-          </div>
-        </article>
-        <article class="panel">
-          <div class="panel__img"><img src="{{ $a('tango.webp') }}" alt=""></div>
-          <div class="panel__txt">
-            <span class="ficha muted">Cápsulas</span>
-            <h3>Colaboraciones</h3>
-            <p>Colecciones exclusivas entre artistas, diseñadores o marcas, en número limitado o en fechas concretas.</p>
-            <div class="panel__extra"><span class="etiqueta-ej">Artista × diseñador · Artista × marca</span></div>
-          </div>
-        </article>
-        <article class="panel">
-          <div class="panel__img"><img src="{{ $a('concierto.webp') }}" alt=""></div>
-          <div class="panel__txt">
-            <span class="ficha muted">Conciertos y giras</span>
-            <h3>Tour Collection</h3>
-            <p>Piezas creadas para un concierto, una gira o un evento concreto. Para llevarse la noche puesta.</p>
-            <div class="panel__extra">
-              <span class="etiqueta-ej">Conciertos · Giras · Eventos</span>
-            </div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <!-- ESCENA 6 · Sistema de trabajo -->
-  <section class="escena" style="padding-top:0">
-    <div class="wrap">
-      <div class="cabecera-seccion">
-        <div>
-          <span class="eyebrow rv">Sistema de trabajo</span>
-          <h2 class="cartel palabras">Del análisis al producto final</h2>
-        </div>
-        <p class="rv">Cada proyecto empieza escuchando al artista y termina en una experiencia de venta que refuerza su identidad.</p>
-      </div>
-      <div class="proceso" id="proceso">
-        <div class="proceso__linea"><i></i></div>
-        <div class="paso"><span class="num">01</span><h3>Escucha</h3><p>Historia, códigos, público, estética y sensibilidad.</p></div>
-        <div class="paso"><span class="num">02</span><h3>Concepto</h3><p>Narrativa, nombre, colección, cápsula o drop.</p></div>
-        <div class="paso"><span class="num">03</span><h3>Diseño</h3><p>Producto, gráfica, packaging, visuales y catálogo.</p></div>
-        <div class="paso"><span class="num">04</span><h3>Producción</h3><p>Selección, acabados, calidad, stock y logística.</p></div>
-        <div class="paso"><span class="num">05</span><h3>Activación</h3><p>Lanzamiento, club, campaña, contenido y venta.</p></div>
-      </div>
-      <p class="voz cita-proceso rv">El producto oficial no se improvisa: se construye como una pieza de identidad.</p>
-    </div>
-  </section>
-
-  <!-- ESCENA 7 · The Club -->
-  <section class="club escena" id="club">
-    <div class="club__haz" id="club-haz" aria-hidden="true"></div>
-    <div class="wrap">
-      <div class="club__head">
-        <h2 class="cartel palabras">The Club <span class="club__sub">un club, no una sala</span></h2>
-        <p class="rv">La sede física donde el universo del artista se convierte en experiencia, comunidad y memoria. Conciertos boutique, jam sessions, lanzamientos y noches con aforo limitado en Madrid.</p>
-      </div>
-
-      <div class="formatos">
-        <div class="formato rv"><h3>Artist Goods Launch</h3><p>Colección oficial, actuación, firma y venta exclusiva.</p></div>
-        <div class="formato rv" style="--d:1"><h3>Album Release</h3><p>Escucha, conversación, visuales, fiesta y cápsula limitada.</p></div>
-        <div class="formato rv" style="--d:2"><h3>Concierto boutique</h3><p>El artista a un metro del público. La emoción se vuelve exclusiva.</p></div>
-        <div class="formato rv"><h3>Meet the Artist</h3><p>Firma, fotos, piezas especiales y vínculo directo.</p></div>
-        <div class="formato rv" style="--d:1"><h3>Jam Session</h3><p>Colaboraciones inesperadas. Lo imprevisible es el lujo.</p></div>
-        <div class="formato rv" style="--d:2"><h3>Culture &amp; Brand Night</h3><p>Arte, diseño, moda, producto, networking y música.</p></div>
-      </div>
-
-      <div class="estilos rv" aria-label="Estilos musicales">
-        <span>Flamenco</span><span>Música latina</span><span>Fusión</span><span>DJ's</span><span>Performances</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ESCENA 8 · Cita final -->
-  <section class="final" id="final">
-    <div class="final__bg" aria-hidden="true"><img src="{{ $a('concierto.webp') }}" alt="" id="final-img"></div>
-    <div class="wrap">
-      <p class="final__cita" id="cita">El producto genera <span class="clave">deseo.</span> La experiencia genera <span class="clave">pertenencia.</span> La comunidad construye <span class="clave">valor.</span></p>
-    </div>
-  </section>
-
-  <!-- Pilares -->
-  <section class="escena" style="padding-top:40px" aria-label="Cinco pilares">
-    <div class="wrap">
-      <span class="eyebrow rv" style="margin-bottom:24px">Cinco pilares, un solo universo</span>
-      <div class="pilares">
-        <div class="pilar rv"><span class="ficha">Producto</span><h3>Merchandising</h3><p>El núcleo comercial: piezas oficiales de cada artista.</p></div>
-        <div class="pilar rv" style="--d:1"><span class="ficha">Experiencia</span><h3>The Club</h3><p>Comunidad, eventos y lanzamientos en un espacio físico.</p></div>
-        <div class="pilar rv" style="--d:2"><span class="ficha">Cápsulas</span><h3>Colecciones</h3><p>Colaboraciones y ediciones limitadas.</p></div>
-        <div class="pilar rv" style="--d:3"><span class="ficha">Activación</span><h3>Promotora</h3><p>Productos, eventos y fiestas que impulsan cada proyecto.</p></div>
-        <div class="pilar rv" style="--d:4"><span class="ficha">Creación</span><h3>Productora</h3><p>Espectáculos y producciones con sello propio.</p></div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="pie">
-  <div class="wrap">
-    <div class="pie__grid">
-      <div class="pie__news">
-        <h4>Clave de Alma</h4>
-        <p>Tiendas oficiales de artistas. Cada pieza se fabrica bajo pedido y se envía a España y Portugal.</p>
-      </div>
-      <div><h4>Comprar</h4><ul><li><a href="#tiendas">Tiendas de artistas</a></li>@if ($latest !== [])<li><a href="#novedades">Novedades</a></li>@endif<li><a href="{{ route('search') }}">Buscar una prenda</a></li><li><a href="{{ route('cart.show') }}">Carrito</a></li></ul></div>
-      <div><h4>Ayuda</h4><ul><li><a href="{{ route('help') }}#envios">Envíos</a></li><li><a href="{{ route('help') }}#devoluciones">Devoluciones</a></li><li><a href="{{ route('help') }}#fabricacion">Fabricación bajo pedido</a></li><li><a href="{{ route('account.show') }}">Mis pedidos</a></li></ul></div>
-      <div><h4>Información legal</h4><ul>@foreach (\App\Platform\Legal\LegalPage::cases() as $page)<li><a href="{{ route('legal', $page->value) }}">{{ $page->label() }}</a></li>@endforeach</ul></div>
-    </div>
-    <div class="pie__marca"><img src="{{ $a('logo.png') }}" alt="Clave de Alma" width="614" height="243"></div>
-    <div class="pie__legal"><span>Clave de Alma · Premium Artists Platform · Madrid</span><span>Un solo carrito y un solo pago para todas las tiendas</span></div>
-  </div>
-</footer>
-
-</body>
-</html>
+@endsection

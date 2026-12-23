@@ -22,6 +22,7 @@ Clave de Alma (vendedor único)
 │   │   ├── Pedido recibido · seguimiento · devolución · facturas  Orders · Returns · Invoicing
 │   │   └── Mi cuenta (opcional): pedidos, facturas, direcciones . Identity (RegisterCustomer) · CustomerOrders
 │   ├── Escenario del artista: Próximas fechas · Noticias ... ArtistStage · /entradas/{id} (no vendemos entradas)
+│   ├── Cómo trabajamos (/como-trabajamos) · The Club (/club)  BrandController · storefront/layouts/matriz
 │   ├── Buscador (/buscar) y ayuda (/ayuda) ............... ProductSearch · HelpController
 │   └── SEO: metaetiquetas, JSON-LD, sitemap.xml, robots.txt  SeoBuilder · SitemapController
 │
