@@ -133,9 +133,15 @@
 
 /* ---------- Ficha de artículo (ADR 0033): formato «Fichas de producto» ---------- */
 .sf-crumbs [aria-current] { color: var(--sf-ink); }
-.sf-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.sf-gallery--single { grid-template-columns: minmax(0, 1fr); }
-.sf-shot { margin: 0; aspect-ratio: 3 / 4; background: var(--sf-surface); overflow: hidden; }
+.sf-gallery { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+/* La primera foto visible, en grande; las demás, de dos en dos, sin dejar huecos (se ocultan las de otros colores). */
+.sf-shot { grid-column: span 3; aspect-ratio: 3 / 4; }
+.sf-gallery--single .sf-shot { grid-column: 1 / -1; }
+.sf-shot:nth-child(1 of :not([hidden])) { grid-column: 1 / -1; aspect-ratio: 4 / 5; }
+.sf-shot:nth-child(even of :not([hidden])):nth-last-child(1 of :not([hidden])) { grid-column: 1 / -1; aspect-ratio: 4 / 5; }
+/* Cuatro fotos: una grande y tres debajo. */
+.sf-gallery:has(> :nth-child(4 of :not([hidden])):nth-last-child(1 of :not([hidden]))) > .sf-shot:not(:nth-child(1 of :not([hidden]))) { grid-column: span 2; aspect-ratio: 3 / 4; }
+.sf-shot { margin: 0; background: var(--sf-surface); overflow: hidden; }
 .sf-shot[hidden] { display: none; }
 .sf-shot img { width: 100%; height: 100%; object-fit: cover; }
 .sf-buy__eyebrow { margin: 0 0 -10px; letter-spacing: .16em; }
@@ -164,7 +170,7 @@
   /* En el móvil, las fotos se deslizan una a una. */
   .sf-gallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 6px; margin-inline: calc(var(--sf-gutter) * -1); padding-inline: var(--sf-gutter); scrollbar-width: none; }
   .sf-gallery::-webkit-scrollbar { display: none; }
-  .sf-shot { flex: 0 0 86%; scroll-snap-align: center; }
+  .sf-gallery > .sf-shot:nth-child(n) { flex: 0 0 86%; aspect-ratio: 4 / 5; scroll-snap-align: center; }
   .sf-gallery--single .sf-shot { flex-basis: 100%; }
 }
 
@@ -186,4 +192,29 @@
   .sf-showcase--compact .sf-filters .sf-chip { flex: none; }
   .sf-showcase--compact .sf-toolbar { flex-wrap: nowrap; margin-bottom: 16px; }
   .sf-showcase--compact .sf-toolbar select { max-width: 46vw; }
+}
+
+/* «Comprar el look» (ADR 0036) */
+.sf-look { margin-top: clamp(48px, 7vw, 90px); padding: clamp(18px, 3vw, 36px); background: var(--sf-surface); }
+.sf-look h2 { font-size: clamp(24px, 3vw, 34px); margin-bottom: 24px; }
+.sf-look form { margin: 0; }
+.sf-look__items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.sf-look__item { display: grid; gap: 14px; align-content: start; }
+.sf-look__img { display: block; aspect-ratio: 4 / 5; overflow: hidden; }
+.sf-look__img img { width: 100%; height: 100%; object-fit: cover; }
+.sf-look__txt { display: grid; gap: 10px; }
+.sf-look__txt h3 { margin: 0; font: 500 15px/1.35 var(--sf-font-text); }
+.sf-look select { width: 100%; min-height: 46px; padding: 0 12px; border: 1px solid var(--sf-muted); border-radius: 0; background: var(--sf-bg); color: var(--sf-ink); font: 500 16px/1.2 var(--sf-font-text); }
+.sf-look__foot { margin-top: 24px; }
+@media (min-width: 861px) { .sf-look__foot .sf-add { width: auto; padding-inline: 40px; } }
+
+/* Botón de compra fijo en el móvil */
+.sf-buybar { display: none; }
+@media (max-width: 860px) {
+  .sf-look__items { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .sf-look__item { grid-template-columns: 104px minmax(0, 1fr); }
+  .sf-buybar:not([hidden]) { position: fixed; z-index: 45; inset: auto 0 0; display: flex; align-items: center; gap: 14px; padding: 10px var(--sf-gutter) calc(10px + env(safe-area-inset-bottom, 0px)); background: var(--sf-bg); border-top: 1px solid var(--sf-line); }
+  .sf-buybar__price { flex: none; font: 600 18px/1.2 var(--sf-font-text); color: var(--sf-ink); font-variant-numeric: tabular-nums; }
+  .sf-buybar .sf-add { flex: 1; padding: 17px 10px; letter-spacing: .1em; }
+  body:has(.sf-buybar) { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
 }

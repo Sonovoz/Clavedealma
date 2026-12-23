@@ -30,6 +30,9 @@ class StoreCatalog
     /** Lo que se vende primero (ADR 0035): tipos de prenda que abren la portada y las tiendas. */
     public const LEAD_TYPES = ['camiseta', 'polo'];
 
+    /** Prendas de «Comprar el look», contando la de la ficha (ADR 0036). */
+    public const LOOK = 3;
+
     /**
      * Colecciones con al menos un artículo publicado, en su orden.
      *
@@ -85,18 +88,111 @@ class StoreCatalog
      * «También te puede gustar»: de la misma tienda, primero los productos acabados
      * (ADR 0033), luego los que comparten colección, y los más vendidos antes.
      *
+     * @param  list<Card>  $cards  tarjetas de la tienda
+     * @param  list<string>  $except  direcciones que ya salen en la ficha («Comprar el look»)
      * @return list<Card>
      */
-    public function related(Store $store, Product $product, int $limit = 4): array
+    public function related(Store $store, Product $product, array $cards, array $except = [], int $limit = 4): array
     {
         $collections = $product->collections->pluck('slug')->all();
+        $except[] = Urls::product($store, $product->slug);
 
-        return collect($this->cards($store))
-            ->reject(fn (array $c): bool => $c['url'] === Urls::product($store, $product->slug))
+        return collect($cards)
+            ->reject(fn (array $c): bool => in_array($c['url'], $except, true))
             ->sortBy(fn (array $c): array => [$c['finished'] ? 0 : 1, array_intersect($c['collections'], $collections) === [] ? 1 : 0, -$c['sold'], -$c['published']])
             ->take($limit)
             ->values()
             ->all();
+    }
+
+    /**
+     * «Comprar el look» (ADR 0036): el artículo y hasta dos prendas distintas de su misma
+     * colección, primero las del mismo diseño y las acabadas. Vacío si no hay con qué combinar
+     * o si el artículo no se puede comprar.
+     *
+     * @param  list<Card>  $cards  tarjetas de la tienda
+     * @return list<array{name: string, url: string, image: ?string, garment: ?string, price: string, discount: ?array{before: string, percent: int}, options: list<array{id: int, label: string}>}>
+     */
+    public function look(Store $store, Product $product, array $cards): array
+    {
+        $byUrl = array_column($cards, null, 'url');
+        $current = $byUrl[Urls::product($store, $product->slug)] ?? null;
+        if ($current === null || $current['sold_out'] || $current['image'] === null) {
+            return [];
+        }
+
+        $words = $this->designWords($store, $current);
+        $candidates = collect($cards)
+            ->reject(fn (array $c): bool => $c['url'] === $current['url'] || $c['sold_out'] || $c['image'] === null)
+            ->filter(fn (array $c): bool => array_intersect($c['collections'], $current['collections']) !== [])
+            ->sortBy(fn (array $c): array => [-count(array_intersect($this->designWords($store, $c), $words)), $c['finished'] ? 0 : 1]);
+
+        // Una prenda de cada tipo; camiseta y polo cuentan como la misma.
+        $kind = fn (array $c): string => in_array($c['type'], self::LEAD_TYPES, true) ? self::LEAD_TYPES[0] : $c['type'];
+        $look = [$kind($current) => $current];
+        foreach ($candidates as $card) {
+            $look[$kind($card)] ??= $card;
+            if (count($look) === self::LOOK) {
+                break;
+            }
+        }
+        if (count($look) < 2) {
+            return [];
+        }
+
+        $products = Product::query()->where('store_id', $store->id)
+            ->whereIn('slug', array_map(fn (array $c): string => Str::afterLast($c['url'], '/'), array_values($look)))
+            ->with(['variants' => fn ($q) => $q->where('active', true)])
+            ->get()->keyBy(fn (Product $p): string => Urls::product($store, $p->slug));
+
+        $items = [];
+        foreach ($look as $card) {
+            $options = $this->lookOptions($products->get($card['url']));
+            if ($options !== []) {
+                $items[] = ['options' => $options] + array_intersect_key($card, array_flip(['name', 'url', 'image', 'garment', 'price', 'discount']));
+            }
+        }
+
+        return count($items) < 2 ? [] : $items;
+    }
+
+    /**
+     * Tallas (y color, si hay varios) de una prenda del look; con su precio cuando no es el de la prenda.
+     *
+     * @return list<array{id: int, label: string}>
+     */
+    private function lookOptions(?Product $product): array
+    {
+        if ($product === null) {
+            return [];
+        }
+        $variants = $product->variants;
+        $order = array_flip(array_map(strval(...), SizeScale::sort($variants->pluck('size')->unique()->values()->all())));
+        $manyColors = $variants->pluck('color')->unique()->count() > 1;
+
+        return $variants
+            ->sortBy(fn (ProductVariant $v): array => [$manyColors ? (string) $v->color : '', $order[(string) $v->size] ?? 0])
+            ->map(fn (ProductVariant $v): array => [
+                'id' => $v->id,
+                'label' => implode(' · ', array_filter([
+                    $v->size ?? 'Talla única',
+                    $manyColors ? $v->color : null,
+                    $v->price_cents !== null && $v->price_cents !== $product->price_cents ? Money::fromCents($v->price_cents)->format() : null,
+                ])),
+            ])->values()->all();
+    }
+
+    /**
+     * Palabras que identifican el diseño: las del nombre, sin la prenda ni el artista.
+     *
+     * @param  Card  $card
+     * @return list<string>
+     */
+    private function designWords(Store $store, array $card): array
+    {
+        $words = fn (string $text): array => array_filter(explode('-', Str::slug($text)), fn (string $w): bool => strlen($w) > 3);
+
+        return array_values(array_diff($words($card['name']), $words($store->name), $words((string) $card['garment'])));
     }
 
     /**

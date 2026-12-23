@@ -9,6 +9,7 @@ use App\Storefront\Checkout\CartPresenter;
 use App\Storefront\Checkout\Countries;
 use App\Storefront\Seo\SeoBuilder;
 use App\Storefront\StoreAccess;
+use App\Storefront\StoreCatalog;
 use App\Support\Money;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -73,6 +74,42 @@ class CartController
         }
 
         return back()->with($error === null ? 'cart.added' : 'cart.error', $error ?? $added);
+    }
+
+    /**
+     * «Comprar el look» (ADR 0036): varias prendas de una vez. O entran todas o ninguna.
+     */
+    public function addLook(Request $request): JsonResponse|RedirectResponse
+    {
+        $data = $request->validate([
+            'variant_ids' => ['required', 'array', 'max:'.StoreCatalog::LOOK],
+            'variant_ids.*' => ['nullable', 'integer', 'min:0'],
+        ]);
+        // 0 = «Sin esta prenda».
+        $ids = array_values(array_unique(array_filter(array_map(intval(...), $data['variant_ids']))));
+        $check = ($this->price)(array_fill_keys($ids, 1), StoreAccess::isStaff($request->user()));
+
+        $error = match (true) {
+            $ids === [] => 'Elige la talla de al menos una prenda.',
+            count($check->lines) < count($ids) => 'Una de las prendas ya no existe.',
+            default => null,
+        };
+        foreach ($check->lines as $line) {
+            $error ??= $line->problem === null ? null : "«{$line->variant->productName}»: {$line->problem}";
+        }
+
+        if ($error === null) {
+            foreach ($ids as $id) {
+                $this->cart->add($id, 1);
+            }
+        }
+        $message = $error ?? (count($ids) === 1 ? 'La prenda se ha añadido a tu carrito.' : 'Las '.count($ids).' prendas se han añadido a tu carrito.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => $error === null, 'message' => $message, 'count' => $this->cart->count(), 'cart_url' => route('cart.show')], $error === null ? 200 : 422);
+        }
+
+        return back()->with($error === null ? 'look.added' : 'look.error', $message);
     }
 
     /**

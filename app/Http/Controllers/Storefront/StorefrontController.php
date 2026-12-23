@@ -56,9 +56,13 @@ class StorefrontController
         $item = $this->catalog->product($shop, $product, StoreAccess::isStaff($request->user()));
         abort_if($item === null, 404);
 
+        $cards = $this->catalog->cards($shop);
+        $look = $this->catalog->look($shop, $item['model'], $cards);
+
         return view(Designs::view($shop->design, 'product'), $this->shared($request, $shop) + [
             'item' => $item,
-            'related' => $this->catalog->related($shop, $item['model']),
+            'look' => $look,
+            'related' => $this->catalog->related($shop, $item['model'], $cards, array_column($look, 'url')),
             'seo' => $this->seo->product($shop, $item),
         ]);
     }
