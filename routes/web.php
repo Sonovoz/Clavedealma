@@ -12,8 +12,10 @@ use App\Http\Controllers\Install\InstallController;
 use App\Http\Controllers\Panel\ArtistNoticeFileController;
 use App\Http\Controllers\Recovery\RecoverAccessController;
 use App\Http\Controllers\Storefront\DesignAssetController;
+use App\Http\Controllers\Storefront\HelpController;
 use App\Http\Controllers\Storefront\LegalController;
 use App\Http\Controllers\Storefront\MarketController;
+use App\Http\Controllers\Storefront\SearchController;
 use App\Http\Controllers\Storefront\SitemapController;
 use App\Http\Controllers\Storefront\StorefrontController;
 use App\Http\Controllers\Storefront\StoreRedirectController;
@@ -124,6 +126,10 @@ Route::get('/legal/{page}', [LegalController::class, 'market'])->whereIn('page',
 
 // «Comprar entradas» de una tienda (ADR 0032): cuenta el clic y lleva a la web de venta.
 Route::get('/entradas/{tourDate}', TicketRedirectController::class)->whereNumber('tourDate')->middleware('throttle:30,1')->name('tickets.go');
+
+// Buscador de prendas de todas las tiendas y página de ayuda.
+Route::get('/buscar', SearchController::class)->middleware('throttle:60,1')->name('search');
+Route::get('/ayuda', HelpController::class)->name('help');
 
 // Matriz: portada del market.
 Route::get('/', MarketController::class)->name('market');

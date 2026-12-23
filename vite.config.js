@@ -17,6 +17,7 @@ export default defineConfig({
                 'resources/css/storefront/matriz.css',
                 'resources/js/storefront/matriz.js',
                 'resources/css/storefront/checkout.css',
+                'resources/css/storefront/search.css',
                 'resources/js/storefront/checkout.js',
             ],
             refresh: true,

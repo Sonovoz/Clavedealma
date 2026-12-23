@@ -106,7 +106,7 @@ final class LegalGenerator
      *
      * @return list<array{zone: string, from: string, free: ?string, days: string}>
      */
-    private function shipping(): array
+    public function shipping(): array
     {
         $blocked = (array) config('clavedealma.shop.blocked_zones', []);
 

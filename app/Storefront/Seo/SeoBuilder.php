@@ -52,6 +52,17 @@ class SeoBuilder
         );
     }
 
+    /** Página de ayuda: envíos, fabricación, devoluciones y pago. */
+    public function help(): SeoMeta
+    {
+        return new SeoMeta(
+            title: 'Ayuda: envíos, devoluciones y pago | Clave de Alma',
+            description: 'Cómo se fabrica, se envía y se devuelve tu pedido en Clave de Alma: plazos, precios de envío a España y Portugal, devoluciones en 14 días y pago.',
+            canonical: route('help'),
+            index: self::indexing(),
+        );
+    }
+
     /**
      * @param  list<array{name: string, url: string}>  $stores
      */

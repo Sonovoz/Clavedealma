@@ -151,17 +151,6 @@
     panelImgs.forEach((im, k) => im.style.setProperty('--px', `${(p * 5 - k) * -24}px`));
   };
 
-  /* Edición limitada: barra y cuenta atrás (ejemplo, relativa a ahora) */
-  const fin = Date.now() + ((3 * 24 + 7) * 3600 + 12 * 60) * 1000;
-  const tick = () => {
-    let s = Math.max(0, Math.floor((fin - Date.now()) / 1000));
-    const v = { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 };
-    $$('#cuenta [data-u]').forEach(b => b.textContent = String(v[b.dataset.u]).padStart(2, '0'));
-  };
-  tick(); setInterval(tick, 1000);
-  const barra = $('#barra');
-  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { barra.style.setProperty('--v', '63%'); o.disconnect(); } }).observe(barra);
-
   /* Proceso: la línea roja avanza con el scroll */
   const proceso = $('#proceso'), pasos = $$('.paso', proceso), linea = $('.proceso__linea', proceso);
   const onProceso = () => {
@@ -178,15 +167,6 @@
     const p = Math.min(1, Math.max(0, 1 - (r.top + r.height * .3) / (innerHeight + r.height * .3)));
     clubHaz.style.setProperty('--crot', `${-28 + p * 26}deg`);
   };
-
-  /* Agenda: imagen que sigue al cursor */
-  const flota = $('#flota'), flotaImg = $('#flota-img');
-  let fx = 0, fy = 0, fcx = 0, fcy = 0;
-  if (fine && !reduce) $$('.noche').forEach(n => {
-    n.addEventListener('pointerenter', () => { flotaImg.src = n.dataset.img; flota.classList.add('on'); });
-    n.addEventListener('pointerleave', () => flota.classList.remove('on'));
-    n.addEventListener('pointermove', e => { fx = e.clientX + 170; fy = e.clientY; });
-  });
 
   /* Cita final: las palabras se encienden con el scroll */
   const cita = $('#cita');
@@ -217,8 +197,6 @@
     if (!rvHover && !reduce) rvTarget = { x: 50 + Math.sin(t / 2400) * 22, y: 38 + Math.cos(t / 3100) * 18 };
     rvCur.x += (rvTarget.x - rvCur.x) * .08; rvCur.y += (rvTarget.y - rvCur.y) * .08;
     rev.style.setProperty('--mx', `${rvCur.x}%`); rev.style.setProperty('--my', `${rvCur.y}%`);
-    fcx += (fx - fcx) * .14; fcy += (fy - fcy) * .14;
-    flota.style.transform = `translate3d(${fcx}px,${fcy}px,0) rotate(${(fx - fcx) * .02}deg)` + (flota.classList.contains('on') ? ' scale(1)' : ' scale(.8)');
     requestAnimationFrame(loop);
   };
   const onScroll = () => { onScrollHeader(); onLineas(); onProceso(); onClub(); onCita(); };
@@ -232,15 +210,4 @@
   const toggleMenu = (on) => { if (on) { mm.hidden = false; requestAnimationFrame(() => mm.classList.add('on')); } else { mm.classList.remove('on'); setTimeout(() => { if (!mm.classList.contains('on')) mm.hidden = true; }, 700); } mb.setAttribute('aria-expanded', String(on)); };
   mb.addEventListener('click', () => toggleMenu(mb.getAttribute('aria-expanded') !== 'true'));
   $$('a', mm).forEach(a => a.addEventListener('click', () => toggleMenu(false)));
-
-  /* Formularios: en el prototipo no se envía nada */
-  const form = (id, msgId, ok) => $(id).addEventListener('submit', e => {
-    e.preventDefault();
-    const f = e.currentTarget, email = f.querySelector('input[type="email"]');
-    const msg = $(msgId);
-    if (!email.value || !email.checkValidity()) { msg.textContent = 'Escribe un email válido, por ejemplo nombre@dominio.com.'; email.focus(); return; }
-    msg.textContent = ok;
-  });
-  form('#form-club', '#club-msg', 'Gracias. Las solicitudes del Club se abren muy pronto: todavía no guardamos ningún dato.');
-  form('#form-news', '#news-msg', 'Gracias. La lista de la comunidad se abre muy pronto: todavía no guardamos ningún dato.');
 })();
