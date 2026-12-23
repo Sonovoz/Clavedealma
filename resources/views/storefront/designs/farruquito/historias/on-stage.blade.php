@@ -22,7 +22,7 @@
       <div class="principal">
         <div class="marco rv">
           <span class="marco__tag">Mod. 01</span>
-          <div class="lupa-zona" id="lupa-zona"><img src="{{ $a('art-01a-sepia.webp') }}" alt="Diseño Mod. 01: figura de espaldas con los brazos abiertos y su sombra proyectada, con el logotipo Serás Farruquito" id="lupa-img"><div class="lupa" id="lupa"></div></div>
+          <div class="lupa-zona" id="lupa-zona"><img loading="lazy" src="{{ $a('art-01a-sepia.webp') }}" alt="Diseño Mod. 01: figura de espaldas con los brazos abiertos y su sombra proyectada, con el logotipo Serás Farruquito" id="lupa-img"><div class="lupa" id="lupa"></div></div>
         </div>
         <div class="principal__txt">
           <span class="etq rv">Diseño principal</span>
@@ -31,9 +31,9 @@
           <p class="rv">Una figura de espaldas, con los brazos abiertos al cielo en un gesto de entrega total. Su sombra se eleva más grande que él, como símbolo del don que lo trasciende. En la espalda, un símbolo propio inspirado en la raíz: arte, linaje y espiritualidad.</p>
           <p class="cita rv">“No es una pose. Es un estado del alma.”</p>
           <div class="detalles rv">
-            <a class="detalle" href="{{ $p('FQ-OS-01') }}" style="text-decoration:none"><span class="img"><img src="{{ $a('det-tipo.webp') }}" alt="Detalle de la tipografía manuscrita"></span><b>Tipografía</b><span>Tinta crema de alta densidad</span></a>
-            <a class="detalle" href="{{ $p('FQ-OS-01') }}" style="text-decoration:none"><span class="img"><img src="{{ $a('det-simbolo.webp') }}" alt="Detalle del símbolo de la espalda"></span><b>Símbolo</b><span>La raíz, el arte y la espiritualidad</span></a>
-            <a class="detalle" href="{{ $p('FQ-OS-01') }}" style="text-decoration:none"><span class="img"><img src="{{ $a('det-textura.webp') }}" alt="Detalle de la textura del algodón"></span><b>Textura</b><span>Algodón 280 g/m², corte oversize</span></a>
+            <a class="detalle" href="{{ $p('FQ-OS-01') }}" style="text-decoration:none"><span class="img"><img loading="lazy" src="{{ $a('det-tipo.webp') }}" alt="Detalle de la tipografía manuscrita"></span><b>Tipografía</b><span>Tinta crema de alta densidad</span></a>
+            <a class="detalle" href="{{ $p('FQ-OS-01') }}" style="text-decoration:none"><span class="img"><img loading="lazy" src="{{ $a('det-simbolo.webp') }}" alt="Detalle del símbolo de la espalda"></span><b>Símbolo</b><span>La raíz, el arte y la espiritualidad</span></a>
+            <a class="detalle" href="{{ $p('FQ-OS-01') }}" style="text-decoration:none"><span class="img"><img loading="lazy" src="{{ $a('det-textura.webp') }}" alt="Detalle de la textura del algodón"></span><b>Textura</b><span>Algodón 280 g/m², corte oversize</span></a>
           </div>
           <div><a class="btn btn--oro magnet" href="{{ $p('FQ-OS-01') }}">Comprar Mod. 01</a></div>
         </div>
@@ -60,8 +60,8 @@
       <div class="colores-cols">
         <aside class="rv"><span class="etq">Mod. 01 · La esencia</span><h3>Negro profundo</h3><p>Camiseta negra con tinta crema de alta densidad. La sombra se ilumina en sepia.</p><button class="muestra" type="button" data-color="negro" aria-pressed="true"><i style="background:#0b0907"></i>Negro</button></aside>
         <div class="colores rv" id="colores" role="img" aria-label="Diseño Serás Farruquito en negro o en ecru, según el color elegido">
-          <img class="base" id="col-base" src="{{ $a('art-01a-sepia.webp') }}" alt="">
-          <img class="encima" id="col-encima" src="{{ $a('art-09-silencio.webp') }}" alt="">
+          <img loading="lazy" class="base" id="col-base" src="{{ $a('art-01a-sepia.webp') }}" alt="">
+          <img loading="lazy" class="encima" id="col-encima" src="{{ $a('art-09-silencio.webp') }}" alt="">
           <span class="colores__etq" id="col-etq">Negro profundo · tinta crema</span>
         </div>
         <aside class="rv"><span class="etq">Mod. 09 · El don en silencio</span><h3>Ecru suave</h3><p>Sudadera ecru con tinta negra: la misma obra en sobriedad y calma.</p><button class="muestra" type="button" data-color="ecru" aria-pressed="false"><i style="background:#efe6d6"></i>Ecru</button></aside>
@@ -74,7 +74,7 @@
     <div class="wrap compas">
       <div class="disco rv" id="disco">
         <div class="disco__pulso"></div><div class="disco__pulso"></div>
-        <div class="disco__img"><img src="{{ $a('art-08-pulso.webp') }}" alt="Mod. 08: botas flamencas y manos en una composición circular"></div>
+        <div class="disco__img"><img loading="lazy" src="{{ $a('art-08-pulso.webp') }}" alt="Mod. 08: botas flamencas y manos en una composición circular"></div>
         <svg viewBox="0 0 560 560" aria-hidden="true"><defs><path id="circulo" d="M280 280m-236 0a236 236 0 1 1 472 0a236 236 0 1 1-472 0"/></defs><text><textPath href="#circulo" startOffset="0" textLength="1460" lengthAdjust="spacing">BAILA · AMA · SIENTE · CREE · BAILA · CREA · EVOLUCIONA ·</textPath></text></svg>
       </div>
       <div class="compas__txt">
@@ -92,8 +92,8 @@
   <section class="escena" style="padding-top:0">
     <div class="wrap origen">
       <div class="espejo rv" id="espejo">
-        <img class="der" src="{{ $a('art-06-espejo.webp') }}" alt="">
-        <img class="izq" src="{{ $a('art-06-espejo.webp') }}" alt="Mod. 06: doble retrato, infancia y madurez, con el logotipo Serás Farruquito">
+        <img loading="lazy" class="der" src="{{ $a('art-06-espejo.webp') }}" alt="">
+        <img loading="lazy" class="izq" src="{{ $a('art-06-espejo.webp') }}" alt="Mod. 06: doble retrato, infancia y madurez, con el logotipo Serás Farruquito">
         <span class="espejo__etq i">Origen</span><span class="espejo__etq d">Destino</span>
       </div>
       <div class="origen__txt">

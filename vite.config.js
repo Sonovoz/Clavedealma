@@ -19,6 +19,7 @@ export default defineConfig({
                 'resources/css/storefront/checkout.css',
                 'resources/css/storefront/search.css',
                 'resources/js/storefront/checkout.js',
+                'resources/js/storefront/hover.js',
             ],
             refresh: true,
         }),

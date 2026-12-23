@@ -63,6 +63,19 @@ En Nginx Proxy Manager → *Proxy Hosts* → *Add Proxy Host*:
 
 La web ya viene preparada para ir detrás de este proxy (`TRUSTED_PROXIES=*`): sabe que va por HTTPS y ve la IP real de cada visitante.
 
+### Comprimir estilos y programas (recomendado)
+
+Sin esto, los estilos viajan sin comprimir y la primera visita en el móvil tarda más. En el *Proxy Host* de la web → *Advanced* → *Custom Nginx Configuration*:
+
+```nginx
+gzip on;
+gzip_vary on;
+gzip_min_length 1024;
+gzip_types text/css application/javascript text/javascript application/json image/svg+xml;
+```
+
+Guarda y comprueba que la web sigue abriendo. Si algo falla, borra esas líneas y vuelve a guardar.
+
 ## 5. El instalador web
 
 Abre `https://clavedealma.es`. La primera vez lleva sola a **`/instalar`**:

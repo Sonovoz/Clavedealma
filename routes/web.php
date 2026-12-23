@@ -16,6 +16,7 @@ use App\Http\Controllers\Storefront\DesignAssetController;
 use App\Http\Controllers\Storefront\HelpController;
 use App\Http\Controllers\Storefront\LegalController;
 use App\Http\Controllers\Storefront\MarketController;
+use App\Http\Controllers\Storefront\PhotoController;
 use App\Http\Controllers\Storefront\SearchController;
 use App\Http\Controllers\Storefront\SitemapController;
 use App\Http\Controllers\Storefront\StorefrontController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Storefront\StoreRedirectController;
 use App\Http\Controllers\Storefront\TicketRedirectController;
 use App\Modules\Stores\Domain\Subdomain;
 use App\Platform\Legal\LegalPage;
+use App\Storefront\Photo;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -60,6 +62,10 @@ Route::domain('{store}.'.config('clavedealma.domain'))
 Route::get('/tienda/{store}/{path?}', StoreRedirectController::class)
     ->where(['store' => $key, 'path' => '.*'])
     ->name('storefront.redirect.path');
+
+// Fotos del catálogo a la medida de la pantalla (ADR 0038): solo llega aquí la copia que aún no existe.
+Route::get('/storage/'.Photo::FOLDER.'/{width}/{path}', PhotoController::class)
+    ->where(['width' => implode('|', Photo::WIDTHS), 'path' => '[A-Za-z0-9._/-]+'])->withoutMiddleware('web')->name('storefront.photo');
 
 Route::get('/_diseno/{design}/{file}', DesignAssetController::class)->name('storefront.design-asset');
 
