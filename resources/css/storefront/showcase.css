@@ -31,7 +31,7 @@
 /* ---------- Pasarela ---------- */
 .sf-showcase { padding-block: clamp(56px, 8vw, 110px); }
 .sf-showcase__head { display: grid; gap: 12px; justify-items: center; text-align: center; margin-bottom: 34px; }
-.sf-showcase__head h2 { font-size: clamp(30px, 4.2vw, 54px); }
+.sf-showcase__head h1, .sf-showcase__head h2 { font-size: clamp(30px, 4.2vw, 54px); }
 .sf-showcase__head p { margin: 0; color: var(--sf-muted); max-width: 56ch; }
 .sf-filters { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 14px; }
 .sf-filters--type { margin-bottom: 28px; }
@@ -185,13 +185,13 @@
 .sf-showcase--compact .sf-filters { margin-bottom: 0; }
 .sf-showcase--compact .sf-toolbar { margin-bottom: 14px; }
 @media (max-width: 560px) {
-  .sf-showcase--compact .sf-bar { display: block; margin-bottom: 0; }
+  .sf-showcase .sf-bar { display: block; margin-bottom: 0; }
   /* En el móvil, filtros en una sola línea que se desliza: los productos, arriba. */
-  .sf-showcase--compact .sf-filters { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; margin-bottom: 10px; }
-  .sf-showcase--compact .sf-filters::-webkit-scrollbar { display: none; }
-  .sf-showcase--compact .sf-filters .sf-chip { flex: none; }
-  .sf-showcase--compact .sf-toolbar { flex-wrap: nowrap; margin-bottom: 16px; }
-  .sf-showcase--compact .sf-toolbar select { max-width: 46vw; }
+  .sf-showcase .sf-filters { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; margin-bottom: 10px; }
+  .sf-showcase .sf-filters::-webkit-scrollbar { display: none; }
+  .sf-showcase .sf-filters .sf-chip { flex: none; }
+  .sf-showcase .sf-toolbar { flex-wrap: nowrap; margin-bottom: 16px; }
+  .sf-showcase .sf-toolbar select { max-width: 46vw; }
 }
 
 /* «Comprar el look» (ADR 0036) */

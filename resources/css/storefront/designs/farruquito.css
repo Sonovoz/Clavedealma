@@ -78,8 +78,8 @@ button { font: inherit; color: inherit; }
 .cab { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; transition: background .4s, border-color .4s; border-bottom: 1px solid transparent; }
 .cab.solida { background: rgba(11,9,7,.82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom-color: rgba(201,161,91,.2); }
 .cab__in { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 78px; gap: 20px; }
-.cab__nav { display: flex; gap: 26px; }
-.cab__nav a { text-decoration: none; font: 500 12px/1 var(--f-ui); letter-spacing: .22em; text-transform: uppercase; color: var(--sepia); padding-block: 8px; position: relative; transition: color .3s; }
+.cab__nav { display: flex; gap: clamp(14px, 1.7vw, 26px); }
+.cab__nav a { white-space: nowrap; text-decoration: none; font: 500 12px/1 var(--f-ui); letter-spacing: .22em; text-transform: uppercase; color: var(--sepia); padding-block: 8px; position: relative; transition: color .3s; }
 .cab__nav a::after { content: ""; position: absolute; left: 50%; right: 50%; bottom: 0; height: 1px; background: var(--oro); transition: left .4s var(--ease), right .4s var(--ease); }
 .cab__nav a:hover { color: var(--crema); }
 .cab__nav a:hover::after { left: 0; right: 0; }
@@ -465,7 +465,7 @@ button { font: inherit; color: inherit; }
   .catalogo { gap: 28px 12px; }
   .sellos { grid-template-columns: 1fr 1fr; }
   .detalles { gap: 8px; }
-  .detalle span { display: none; }
+  .detalle span:not(.img) { display: none; }
   .pie__grid { grid-template-columns: 1fr; }
   .portada__in { padding-bottom: 48px; }
 }
@@ -508,4 +508,13 @@ button { font: inherit; color: inherit; }
   .portada--franja { height: clamp(222px, 28svh, 262px); padding-top: 78px; }
   .portada--franja .retrato { height: 100%; opacity: .55; }
   .portada--franja .etq { display: none; }
+}
+
+/* Portada corta (ADR 0037): lookbook en una fila */
+.look--fila { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.look--fila figure img { aspect-ratio: 4 / 5; object-fit: cover; transform: none; }
+.cierre { padding-block: clamp(64px, 8vw, 110px); }
+@media (max-width: 900px) {
+  .look--fila { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; scrollbar-width: none; }
+  .look--fila figure { flex: 0 0 78%; scroll-snap-align: center; }
 }

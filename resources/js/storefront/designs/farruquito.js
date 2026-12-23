@@ -48,54 +48,72 @@ import '../app.js';
   mb.addEventListener('click', () => menu(mb.getAttribute('aria-expanded') !== 'true'));
   $$('a', mm).forEach(a => a.addEventListener('click', () => menu(false)));
 
-  /* Lo que sigue solo existe en la portada */
-  if (!$('#portada')) return;
-  /* ---------- Frase que se enciende ---------- */
+  /* Cada bloque existe solo en su página: la franja en la portada y las historias en las colecciones. */
+  const porCuadro = [], alBajar = [], alMedir = [];
+
+  /* ---------- Frase que se enciende (On Stage) ---------- */
   const frase = $('#frase');
-  (() => {
+  if (frase) {
     const out = [];
     frase.childNodes.forEach(n => {
       const oro = n.nodeType === 1;
       n.textContent.split(/\s+/).filter(Boolean).forEach(t => out.push(`<span class="w${oro ? ' oro' : ''}">${t}</span>`));
     });
     frase.innerHTML = out.join(' ');
-  })();
-  const fw = $$('.w', frase);
+    const fw = $$('.w', frase);
+    alBajar.push(() => {
+      const r = frase.getBoundingClientRect(), p = Math.max(0, Math.min(1, (innerHeight * .85 - r.top) / (r.height + innerHeight * .35)));
+      fw.forEach((w, k) => w.classList.toggle('on', reduce || p > k / fw.length));
+    });
+  }
 
-  /* ---------- Portada: luz, relieve y polvo dorado ---------- */
-  const portada = $('#portada'), tallado = $('#tallado'), retrato = $('#retrato img');
-  let mx = innerWidth * .72, my = innerHeight * .28, cx = mx, cy = my, autoT = 0, usandoRaton = false;
-  if (fine) portada.addEventListener('pointermove', e => { const r = portada.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; usandoRaton = true; });
-  portada.addEventListener('pointerleave', () => usandoRaton = false);
+  /* ---------- Franja de la portada: luz, relieve y polvo dorado ---------- */
+  const portada = $('#portada');
+  if (portada) {
+    const tallado = $('#tallado'), retrato = $('#retrato img'), cv = $('#oro'), ctx = cv.getContext('2d');
+    let mx = innerWidth * .72, my = innerHeight * .28, cx = mx, cy = my, usandoRaton = false, W = 0, H = 0, motas = [], visible = true;
+    if (fine) portada.addEventListener('pointermove', e => { const r = portada.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; usandoRaton = true; });
+    portada.addEventListener('pointerleave', () => usandoRaton = false);
+    const medir = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      W = portada.clientWidth; H = portada.clientHeight;
+      cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      motas = Array.from({ length: Math.round(Math.min(150, W / 9)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .4 + Math.random() * 1.5, v: .1 + Math.random() * .35, f: Math.random() * 6.28, z: Math.random() }));
+    };
+    const pintar = t => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      for (const m of motas) {
+        m.y -= m.v * (.5 + m.z); m.x += Math.sin(t / 1800 + m.f) * .22; m.f += .015;
+        if (m.y < -6) { m.y = H + 6; m.x = Math.random() * W; }
+        const d = Math.hypot(m.x - cx, m.y - cy), cerca = Math.max(0, 1 - d / (Math.max(W, H) * .45));
+        const a = (.12 + cerca * .85) * (.5 + .5 * Math.sin(m.f * 2));
+        ctx.fillStyle = `rgba(234,205,150,${a.toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(m.x, m.y, m.r * (.6 + m.z), 0, 6.283); ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+    };
+    medir(); alMedir.push(medir);
+    if (reduce) pintar(0);
+    new IntersectionObserver(([e]) => visible = e.isIntersecting).observe(portada);
+    porCuadro.push(t => {
+      if (!visible) return;
+      if (!usandoRaton) { mx = W * (.62 + Math.sin(t / 3200) * .18); my = H * (.3 + Math.cos(t / 4100) * .12); }
+      cx += (mx - cx) * .08; cy += (my - cy) * .08;
+      portada.style.setProperty('--lx', `${cx / W * 100}%`); portada.style.setProperty('--ly', `${cy / H * 100}%`);
+      const tr = tallado.getBoundingClientRect(), pr = portada.getBoundingClientRect();
+      const dx = tr.left - pr.left + tr.width / 2 - cx, dy = tr.top - pr.top + tr.height / 2 - cy, len = Math.hypot(dx, dy) || 1;
+      tallado.style.setProperty('--sx', (dx / len * 1.6).toFixed(2)); tallado.style.setProperty('--sy', (dy / len * 1.6).toFixed(2));
+      retrato.style.setProperty('--rx', `${(cx / W - .5) * -14}px`); retrato.style.setProperty('--ry', `${(cy / H - .5) * -8}px`);
+      if (!document.hidden) pintar(t);
+    });
+  }
 
-  const cv = $('#oro'), ctx = cv.getContext('2d');
-  let W = 0, H = 0, motas = [], portadaVisible = true;
-  const resize = () => {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    W = portada.clientWidth; H = portada.clientHeight;
-    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    motas = Array.from({ length: Math.round(Math.min(150, W / 9)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: .4 + Math.random() * 1.5, v: .1 + Math.random() * .35, f: Math.random() * 6.28, z: Math.random() }));
-  };
-  const pintar = (t) => {
-    ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = 'lighter';
-    for (const m of motas) {
-      m.y -= m.v * (.5 + m.z); m.x += Math.sin(t / 1800 + m.f) * .22; m.f += .015;
-      if (m.y < -6) { m.y = H + 6; m.x = Math.random() * W; }
-      const d = Math.hypot(m.x - cx, m.y - cy), cerca = Math.max(0, 1 - d / (Math.max(W, H) * .45));
-      const a = (.12 + cerca * .85) * (.5 + .5 * Math.sin(m.f * 2));
-      ctx.fillStyle = `rgba(234,205,150,${a.toFixed(3)})`;
-      ctx.beginPath(); ctx.arc(m.x, m.y, m.r * (.6 + m.z), 0, 6.283); ctx.fill();
-    }
-    ctx.globalCompositeOperation = 'source-over';
-  };
-
-  /* ---------- Lupa del diseño principal ---------- */
-  const zona = $('#lupa-zona'), lupa = $('#lupa'), lupaImg = $('#lupa-img');
-  const ZOOM = 2.6;
-  const ponerLupa = src => { lupa.style.backgroundImage = `url("${src}")`; };
-  ponerLupa(lupaImg.src);
-  if (fine) {
+  /* ---------- Lupa del diseño principal (On Stage) ---------- */
+  const zona = $('#lupa-zona');
+  if (zona && fine) {
+    const lupa = $('#lupa'), ZOOM = 2.6;
+    lupa.style.backgroundImage = `url("${$('#lupa-img').src}")`;
     zona.addEventListener('pointerenter', () => lupa.classList.add('on'));
     zona.addEventListener('pointerleave', () => lupa.classList.remove('on'));
     zona.addEventListener('pointermove', e => {
@@ -106,81 +124,84 @@ import '../app.js';
     });
   }
 
-  /* ---------- Un diseño, dos colores ---------- */
-  const colores = $('#colores'), colBase = $('#col-base'), colEncima = $('#col-encima'), colEtq = $('#col-etq');
-  const VERS = { negro: { src: A + 'art-01a-sepia.webp', etq: 'Negro profundo · tinta crema' }, ecru: { src: A + 'art-09-silencio.webp', etq: 'Ecru suave · tinta negra' } };
-  let colorActual = 'negro', colorAuto = true, animando = false;
-  const cambiarColor = (c, x = 50, y = 50) => {
-    if (c === colorActual || animando) return;
-    animando = true;
-    colEncima.src = VERS[c].src;
-    colores.style.setProperty('--cx', x + '%'); colores.style.setProperty('--cy', y + '%');
-    colores.classList.remove('anim'); void colores.offsetWidth; colores.classList.add('anim');
-    $$('.muestra').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === c)));
-    colEtq.textContent = VERS[c].etq;
-    setTimeout(() => { colBase.src = VERS[c].src; colores.classList.remove('anim'); animando = false; }, reduce ? 0 : 1180);
-    colorActual = c;
-  };
-  $$('.muestra').forEach(b => b.addEventListener('click', () => { colorAuto = false; cambiarColor(b.dataset.color, b.dataset.color === 'negro' ? 0 : 100, 50); }));
-  colores.addEventListener('click', e => { colorAuto = false; const r = colores.getBoundingClientRect(); cambiarColor(colorActual === 'negro' ? 'ecru' : 'negro', (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100); });
-  if (!reduce) { const ciclo = setInterval(() => { if (colorAuto) cambiarColor(colorActual === 'negro' ? 'ecru' : 'negro', 50, 38); else clearInterval(ciclo); }, 4200); }
+  /* ---------- Un diseño, dos colores (On Stage) ---------- */
+  const colores = $('#colores');
+  if (colores) {
+    const colBase = $('#col-base'), colEncima = $('#col-encima'), colEtq = $('#col-etq');
+    const VERS = { negro: { src: A + 'art-01a-sepia.webp', etq: 'Negro profundo · tinta crema' }, ecru: { src: A + 'art-09-silencio.webp', etq: 'Ecru suave · tinta negra' } };
+    let colorActual = 'negro', colorAuto = true, animando = false;
+    const cambiarColor = (c, x = 50, y = 50) => {
+      if (c === colorActual || animando) return;
+      animando = true;
+      colEncima.src = VERS[c].src;
+      colores.style.setProperty('--cx', x + '%'); colores.style.setProperty('--cy', y + '%');
+      colores.classList.remove('anim'); void colores.offsetWidth; colores.classList.add('anim');
+      $$('.muestra').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.color === c)));
+      colEtq.textContent = VERS[c].etq;
+      setTimeout(() => { colBase.src = VERS[c].src; colores.classList.remove('anim'); animando = false; }, reduce ? 0 : 1180);
+      colorActual = c;
+    };
+    $$('.muestra').forEach(b => b.addEventListener('click', () => { colorAuto = false; cambiarColor(b.dataset.color, b.dataset.color === 'negro' ? 0 : 100, 50); }));
+    colores.addEventListener('click', e => { colorAuto = false; const r = colores.getBoundingClientRect(); cambiarColor(colorActual === 'negro' ? 'ecru' : 'negro', (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100); });
+    if (!reduce) { const ciclo = setInterval(() => { if (colorAuto) cambiarColor(colorActual === 'negro' ? 'ecru' : 'negro', 50, 38); else clearInterval(ciclo); }, 4200); }
+  }
 
-  /* ---------- Espejo del origen ---------- */
+  /* ---------- Espejo del origen (On Stage) ---------- */
   const espejo = $('#espejo');
-  let eObj = 50, eCur = 50, eHover = false;
-  espejo.addEventListener('pointermove', e => { const r = espejo.getBoundingClientRect(); eObj = (e.clientX - r.left) / r.width * 100; eHover = true; });
-  espejo.addEventListener('pointerleave', () => eHover = false);
+  if (espejo) {
+    let eObj = 50, eCur = 50, eHover = false;
+    espejo.addEventListener('pointermove', e => { const r = espejo.getBoundingClientRect(); eObj = (e.clientX - r.left) / r.width * 100; eHover = true; });
+    espejo.addEventListener('pointerleave', () => eHover = false);
+    porCuadro.push(t => {
+      if (!eHover) eObj = 50 + Math.sin(t / 2600) * 30;
+      eCur += (eObj - eCur) * .07; espejo.style.setProperty('--e', eCur.toFixed(2) + '%');
+    });
+  }
 
-  /* ---------- Disco del compás, mantra y lookbook con el scroll ---------- */
-  const disco = $('#disco'), discoSvg = $('svg', disco), discoImg = $('.disco__img img', disco), mantra = $$('#mantra span');
-  const figs = $$('#look figure');
-  const alScroll = () => {
-    const r = disco.getBoundingClientRect(), p = (innerHeight - r.top) / (innerHeight + r.height);
-    discoSvg.style.transform = `rotate(${p * 220}deg)`;
-    discoImg.style.setProperty('--giro2', `${p * -40}deg`);
-    const activo = Math.floor(Math.max(0, Math.min(.999, p)) * mantra.length);
-    mantra.forEach((s, k) => s.classList.toggle('on', k === activo));
-    const rf = frase.getBoundingClientRect(), pf = Math.max(0, Math.min(1, (innerHeight * .85 - rf.top) / (rf.height + innerHeight * .35)));
-    fw.forEach((w, k) => w.classList.toggle('on', reduce || pf > k / fw.length));
-    if (!reduce) figs.forEach(f => { const rr = f.getBoundingClientRect(); f.querySelector('img').style.setProperty('--py', `${(rr.top + rr.height / 2 - innerHeight / 2) * -parseFloat(f.dataset.v)}px`); });
-  };
+  /* ---------- Disco del compás y mantra (On Stage) ---------- */
+  const disco = $('#disco');
+  if (disco) {
+    const discoSvg = $('svg', disco), discoImg = $('.disco__img img', disco), mantra = $$('#mantra span');
+    alBajar.push(() => {
+      const r = disco.getBoundingClientRect(), p = (innerHeight - r.top) / (innerHeight + r.height);
+      discoSvg.style.transform = `rotate(${p * 220}deg)`;
+      discoImg.style.setProperty('--giro2', `${p * -40}deg`);
+      const activo = Math.floor(Math.max(0, Math.min(.999, p)) * mantra.length);
+      mantra.forEach((s, k) => s.classList.toggle('on', k === activo));
+    });
+  }
 
-  /* ---------- Bucle ---------- */
-  new IntersectionObserver(([e]) => portadaVisible = e.isIntersecting).observe(portada);
-  const bucle = t => {
-    if (!usandoRaton) { autoT = t; mx = W * (.62 + Math.sin(t / 3200) * .18); my = H * (.3 + Math.cos(t / 4100) * .12); }
-    cx += (mx - cx) * .08; cy += (my - cy) * .08;
-    if (portadaVisible) {
-      portada.style.setProperty('--lx', `${cx / W * 100}%`); portada.style.setProperty('--ly', `${cy / H * 100}%`);
-      const tr = tallado.getBoundingClientRect(), pr = portada.getBoundingClientRect();
-      const tx = tr.left - pr.left + tr.width / 2, ty = tr.top - pr.top + tr.height / 2;
-      const dx = tx - cx, dy = ty - cy, len = Math.hypot(dx, dy) || 1;
-      tallado.style.setProperty('--sx', (dx / len * 1.6).toFixed(2)); tallado.style.setProperty('--sy', (dy / len * 1.6).toFixed(2));
-      retrato.style.setProperty('--rx', `${(cx / W - .5) * -14}px`); retrato.style.setProperty('--ry', `${(cy / H - .5) * -8}px`);
-      if (!document.hidden) pintar(t);
-    }
-    if (!eHover) eObj = 50 + Math.sin(t / 2600) * 30;
-    eCur += (eObj - eCur) * .07; espejo.style.setProperty('--e', eCur.toFixed(2) + '%');
-    requestAnimationFrame(bucle);
-  };
-  addEventListener('scroll', alScroll, { passive: true });
-  addEventListener('resize', () => { resize(); alScroll(); });
-  resize(); alScroll();
-  if (reduce) pintar(0); else requestAnimationFrame(bucle);
+  /* ---------- Artist Voice: fondo con profundidad ---------- */
+  const avSec = $('#artist-voice');
+  if (avSec && !reduce) {
+    const avFondo = $('.av__fondo img', avSec);
+    alBajar.push(() => avFondo.style.setProperty('--avp', `${avSec.getBoundingClientRect().top * -.18}px`));
+  }
 
   /* ---------- Iconic: moneda 3D ---------- */
   const moneda = $('#moneda'), escenaIc = $('.ic__escena');
-  let vuelta = 0;
-  moneda.addEventListener('click', () => { vuelta += 180; moneda.style.setProperty('--vuelta', vuelta + 'deg'); });
-  if (fine && !reduce) {
-    escenaIc.addEventListener('pointermove', e => {
-      const r = escenaIc.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-      moneda.style.setProperty('--mry', `${(px - .5) * 36}deg`); moneda.style.setProperty('--mrx', `${(.5 - py) * 30}deg`);
-      moneda.style.setProperty('--bx', `${px * 100}%`); moneda.style.setProperty('--by', `${py * 100}%`);
-    });
-    escenaIc.addEventListener('pointerleave', () => { moneda.style.setProperty('--mry', '0deg'); moneda.style.setProperty('--mrx', '0deg'); });
+  if (moneda) {
+    let vuelta = 0;
+    moneda.addEventListener('click', () => { vuelta += 180; moneda.style.setProperty('--vuelta', vuelta + 'deg'); });
+    if (fine && !reduce) {
+      escenaIc.addEventListener('pointermove', e => {
+        const r = escenaIc.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        moneda.style.setProperty('--mry', `${(px - .5) * 36}deg`); moneda.style.setProperty('--mrx', `${(.5 - py) * 30}deg`);
+        moneda.style.setProperty('--bx', `${px * 100}%`); moneda.style.setProperty('--by', `${py * 100}%`);
+      });
+      escenaIc.addEventListener('pointerleave', () => { moneda.style.setProperty('--mry', '0deg'); moneda.style.setProperty('--mrx', '0deg'); });
+    }
   }
-  const avFondo = $('.av__fondo img'), avSec = $('#artist-voice');
-  if (!reduce) addEventListener('scroll', () => { const r = avSec.getBoundingClientRect(); avFondo.style.setProperty('--avp', `${r.top * -.18}px`); }, { passive: true });
 
+  /* ---------- Bucle y scroll, solo si hacen falta ---------- */
+  if (alBajar.length) {
+    const bajar = () => alBajar.forEach(f => f());
+    addEventListener('scroll', bajar, { passive: true });
+    alMedir.push(bajar); bajar();
+  }
+  if (alMedir.length) addEventListener('resize', () => alMedir.forEach(f => f()));
+  if (porCuadro.length && !reduce) {
+    const bucle = t => { porCuadro.forEach(f => f(t)); requestAnimationFrame(bucle); };
+    requestAnimationFrame(bucle);
+  }
 })();

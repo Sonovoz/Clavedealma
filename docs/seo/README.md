@@ -21,7 +21,7 @@ Esto ya está programado (`App\Storefront\Seo`) y no hay que tocarlo:
 | No indexar | Tiendas ocultas, borradores y todo el servidor de pruebas | `noindex` + `robots.txt` cerrado fuera de producción (`SEO_INDEXING=false` en Hostinger). |
 | Datos estructurados (schema.org) | Matriz: `Organization` + `WebSite`. Tienda y colección: `BreadcrumbList` + `ItemList`. Ficha: `Product` con `Brand`, ofertas por variante con precio real, disponibilidad (`MadeToOrder`, `InStock`, `OutOfStock`) y política de devolución de 14 días, más `BreadcrumbList` | Permite a Google enseñar precio, stock y migas en los resultados. |
 | Redes sociales | Todas | Open Graph y Twitter Card con imagen, título y descripción, para que WhatsApp, Instagram y Facebook muestren una tarjeta bonita. |
-| Mapa del sitio | `/sitemap.xml` | Matriz, ayuda, tiendas publicadas, colecciones y artículos publicados, con fecha de cambio y fotos. |
+| Mapa del sitio | `/sitemap.xml` | Matriz, ayuda, «Cómo trabajamos», The Club, tiendas publicadas, colecciones y artículos publicados, con fecha de cambio y fotos. |
 | Robots | `/robots.txt` | En producción: todo abierto salvo las zonas privadas y de compra (`/admin`, `/carrito`…) y `/buscar`, más la dirección del mapa. En pruebas: todo cerrado. |
 | Idioma | Todas | `lang="es"`, `hreflang="es-ES"` y `og:locale=es_ES`. |
 | Velocidad | Todas | Fuentes en nuestro servidor, imágenes con carga diferida, CSS y JS minificados por Vite. |

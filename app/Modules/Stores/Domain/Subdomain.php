@@ -27,7 +27,7 @@ final readonly class Subdomain
         'pedido', 'pedidos', 'cuenta', 'mi-cuenta', 'ayuda', 'soporte', 'contacto', 'blog',
         'noticias', 'club', 'comunidad', 'novedades', 'rebajas', 'ofertas', 'regalos',
         'envios', 'devoluciones', 'legal', 'aviso-legal', 'privacidad', 'cookies',
-        'condiciones', 'terminos', 'sobre-nosotros', 'quienes-somos', 'faq', 'prensa',
+        'condiciones', 'terminos', 'sobre-nosotros', 'como-trabajamos', 'quienes-somos', 'faq', 'prensa',
         'empleo', 'factura', 'facturas', 'avisos-artistas', 'avisos',
     ];
 

@@ -106,8 +106,8 @@
   /* Revelado con foco en la bailaora */
   const rev = $('#revelado');
   let rvTarget = { x: 50, y: 40 }, rvCur = { x: 50, y: 40 }, rvHover = false;
-  rev.addEventListener('pointermove', e => { const r = rev.getBoundingClientRect(); rvTarget = { x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }; rvHover = true; });
-  rev.addEventListener('pointerleave', () => rvHover = false);
+  rev?.addEventListener('pointermove', e => { const r = rev.getBoundingClientRect(); rvTarget = { x: (e.clientX - r.left) / r.width * 100, y: (e.clientY - r.top) / r.height * 100 }; rvHover = true; });
+  rev?.addEventListener('pointerleave', () => rvHover = false);
 
   /* Tarjetas con inclinación 3D */
   if (fine && !reduce) $$('.tilt').forEach(c => {
@@ -136,24 +136,10 @@
     $$('.tienda').forEach(t => t.classList.toggle('is-off', g !== 'todos' && !t.dataset.g.split(' ').includes(g) && t.dataset.g !== 'todos'));
   }));
 
-  /* Líneas: scroll horizontal fijado */
-  const lineas = $('#lineas'), pista = $('#pista'), lineaN = $('#linea-n');
-  const panelImgs = $$('.panel__img img');
-  const desk = matchMedia('(min-width: 901px)');
-  const onLineas = () => {
-    if (!desk.matches) return;
-    const r = lineas.getBoundingClientRect();
-    const total = lineas.offsetHeight - innerHeight;
-    const p = Math.min(1, Math.max(0, -r.top / total));
-    const dist = pista.scrollWidth - innerWidth + parseFloat(getComputedStyle(pista).paddingLeft);
-    pista.style.transform = `translate3d(${-p * dist}px,0,0)`;
-    lineaN.textContent = Math.min(5, 1 + Math.floor(p * 5 * .999));
-    panelImgs.forEach((im, k) => im.style.setProperty('--px', `${(p * 5 - k) * -24}px`));
-  };
-
   /* Proceso: la línea roja avanza con el scroll */
-  const proceso = $('#proceso'), pasos = $$('.paso', proceso), linea = $('.proceso__linea', proceso);
+  const proceso = $('#proceso'), pasos = $$('.paso'), linea = $('.proceso__linea');
   const onProceso = () => {
+    if (!proceso) return;
     const r = proceso.getBoundingClientRect();
     const p = Math.min(1, Math.max(0, (innerHeight * .75 - r.top) / (r.height + innerHeight * .25)));
     linea.style.setProperty('--p', p.toFixed(3));
@@ -163,6 +149,7 @@
   /* Club: el haz barre al hacer scroll */
   const club = $('#club'), clubHaz = $('#club-haz');
   const onClub = () => {
+    if (!club) return;
     const r = club.getBoundingClientRect();
     const p = Math.min(1, Math.max(0, 1 - (r.top + r.height * .3) / (innerHeight + r.height * .3)));
     clubHaz.style.setProperty('--crot', `${-28 + p * 26}deg`);
@@ -170,7 +157,7 @@
 
   /* Cita final: las palabras se encienden con el scroll */
   const cita = $('#cita');
-  (() => {
+  if (cita) (() => {
     const out = [];
     cita.childNodes.forEach(n => {
       if (n.nodeType === 3) n.textContent.split(/\s+/).filter(Boolean).forEach(t => out.push(`<span class="w">${t}</span>`));
@@ -178,8 +165,9 @@
     });
     cita.innerHTML = out.join(' ');
   })();
-  const citaW = $$('.w', cita), finalImg = $('#final-img'), finalSec = $('#final');
+  const citaW = cita ? $$('.w', cita) : [], finalImg = $('#final-img'), finalSec = $('#final');
   const onCita = () => {
+    if (!cita) return;
     const r = finalSec.getBoundingClientRect();
     const p = Math.min(1, Math.max(0, (innerHeight * .8 - r.top) / (r.height * .7)));
     citaW.forEach((w, k) => w.classList.toggle('on', p > k / citaW.length));
@@ -188,7 +176,7 @@
   if (reduce) citaW.forEach(w => w.classList.add('on'));
 
   /* Bucle de animación */
-  new IntersectionObserver(([e]) => heroVisible = e.isIntersecting).observe(hero);
+  if (hero) new IntersectionObserver(([e]) => heroVisible = e.isIntersecting).observe(hero);
   const loop = (t) => {
     lx += (mx - lx) * .12; ly += (my - ly) * .12;
     lin.style.transform = `translate3d(${lx}px,${ly}px,0)`;
@@ -196,14 +184,14 @@
     if (heroVisible && !document.hidden) draw(t);
     if (!rvHover && !reduce) rvTarget = { x: 50 + Math.sin(t / 2400) * 22, y: 38 + Math.cos(t / 3100) * 18 };
     rvCur.x += (rvTarget.x - rvCur.x) * .08; rvCur.y += (rvTarget.y - rvCur.y) * .08;
-    rev.style.setProperty('--mx', `${rvCur.x}%`); rev.style.setProperty('--my', `${rvCur.y}%`);
+    rev?.style.setProperty('--mx', `${rvCur.x}%`); rev?.style.setProperty('--my', `${rvCur.y}%`);
     requestAnimationFrame(loop);
   };
-  const onScroll = () => { onScrollHeader(); onLineas(); onProceso(); onClub(); onCita(); };
+  const onScroll = () => { onScrollHeader(); onProceso(); onClub(); onCita(); };
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', () => { resize(); onScroll(); });
   resize(); onScroll();
-  if (reduce) { draw(0); rev.style.setProperty('--mx', '50%'); } else requestAnimationFrame(loop);
+  if (reduce) { draw(0); rev?.style.setProperty('--mx', '50%'); } else requestAnimationFrame(loop);
 
   /* Menú móvil */
   const mm = $('#menu-movil'), mb = $('#menu-btn');

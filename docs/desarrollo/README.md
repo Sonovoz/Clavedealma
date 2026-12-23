@@ -140,6 +140,7 @@ Fuera de los módulos está la **capa exterior**, que pinta y conecta pero no de
   - `products.finished` («Producto acabado · venta directa», del panel o de la columna `acabado` del importador) pone esos artículos primero en `StoreCatalog::cards` y `related` y en la portada del market (escaparate de la entrada y «Novedades»);
   - **las tiendas abren con los productos** (ADR 0034): `storefront/partials/opening` pinta la franja del artista (`storefront/partials/band` o `designs/<clave>/band`) y, justo debajo, la pasarela compacta con todas las piezas. Toda portada de diseño empieza por ella (`StoreDesignsTest`);
   - **camisetas y polos, lo primero** (ADR 0035): `StoreCatalog::LEAD_TYPES` los pone por delante en las tiendas (detrás de los acabados) y en la primera pantalla de la portada (`MarketController::SHOWCASE`).
+- **Portadas cortas** (ADR 0037): la portada del market solo vende; «Cómo trabajamos» (`/como-trabajamos`) y The Club (`/club`) son páginas propias (`BrandController`, `storefront/layouts/matriz`). En una tienda, la historia de cada colección va en su página, detrás de las piezas (`designs/<clave>/historias/<colección>`).
 - **SEO** (ADR 0012): toda página pública pasa por `SeoBuilder` (título, canónica, JSON-LD). Fuera de producción no se indexa nada.
 - **Compra** (`resources/views/checkout`): imagen de Clave de Alma, común a todas las tiendas, siempre `noindex`.
 

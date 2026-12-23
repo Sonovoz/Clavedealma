@@ -11,6 +11,7 @@ use App\Http\Controllers\CronController;
 use App\Http\Controllers\Install\InstallController;
 use App\Http\Controllers\Panel\ArtistNoticeFileController;
 use App\Http\Controllers\Recovery\RecoverAccessController;
+use App\Http\Controllers\Storefront\BrandController;
 use App\Http\Controllers\Storefront\DesignAssetController;
 use App\Http\Controllers\Storefront\HelpController;
 use App\Http\Controllers\Storefront\LegalController;
@@ -131,6 +132,9 @@ Route::get('/entradas/{tourDate}', TicketRedirectController::class)->whereNumber
 // Buscador de prendas de todas las tiendas y página de ayuda.
 Route::get('/buscar', SearchController::class)->middleware('throttle:60,1')->name('search');
 Route::get('/ayuda', HelpController::class)->name('help');
+// Páginas de Clave de Alma (ADR 0037).
+Route::get('/como-trabajamos', [BrandController::class, 'about'])->name('about');
+Route::get('/club', [BrandController::class, 'club'])->name('club');
 
 // Matriz: portada del market.
 Route::get('/', MarketController::class)->name('market');
