@@ -20,7 +20,10 @@ class SitemapController
 {
     public function sitemap(): Response
     {
-        $urls = [['loc' => route('market'), 'lastmod' => null, 'images' => []]];
+        $urls = [
+            ['loc' => route('market'), 'lastmod' => null, 'images' => []],
+            ['loc' => route('help'), 'lastmod' => null, 'images' => []],
+        ];
 
         $stores = Store::query()->where('status', StoreStatus::Published)->get();
         foreach ($stores as $store) {
@@ -68,7 +71,7 @@ class SitemapController
     public function robots(): Response
     {
         $lines = SeoBuilder::indexing()
-            ? ['User-agent: *', 'Disallow: /admin', 'Disallow: /livewire', 'Disallow: /carrito', 'Disallow: /pedido', 'Disallow: /webhooks', 'Disallow: /entradas/', 'Disallow: /artista', 'Allow: /', '', 'Sitemap: '.route('seo.sitemap')]
+            ? ['User-agent: *', 'Disallow: /admin', 'Disallow: /livewire', 'Disallow: /carrito', 'Disallow: /buscar', 'Disallow: /pedido', 'Disallow: /webhooks', 'Disallow: /entradas/', 'Disallow: /artista', 'Allow: /', '', 'Sitemap: '.route('seo.sitemap')]
             : ['# Servidor de pruebas: no indexar', 'User-agent: *', 'Disallow: /'];
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);

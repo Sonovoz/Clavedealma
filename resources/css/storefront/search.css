@@ -1,0 +1,24 @@
+/* Buscador: la tarjeta común de producto con los colores de Clave de Alma. */
+@import "./showcase.css";
+
+.co {
+  --sf-bg: #070707;
+  --sf-surface: #151413;
+  --sf-ink: #e8e4de;
+  --sf-muted: #a19b94;
+  --sf-accent: #d4141c;
+  --sf-accent-ink: #ffffff;
+  --sf-line: #24221f;
+  --sf-sale: #ff5a60;
+  --sf-font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --sf-font-text: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --sf-font-voice: "Archivo", "Helvetica Neue", Arial, sans-serif;
+}
+.busca { display: flex; gap: 10px; margin: 0 0 24px; }
+.busca input { flex: 1; min-width: 0; min-height: 52px; padding: 0 16px; background: #0f0f0f; border: 1px solid #4a4640; color: var(--sf-ink); font-size: 16px; border-radius: 0; }
+.busca input:focus-visible { outline: 2px solid var(--sf-ink); outline-offset: 2px; }
+.busca__total { margin: 0 0 24px; color: var(--sf-muted); }
+.busca__ideas { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; }
+.busca__ideas a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid #4a4640; text-decoration: none; }
+.busca__ideas a:hover { border-color: var(--sf-ink); }
+@media (max-width: 520px) { .busca .co-btn { padding-inline: 18px; } }

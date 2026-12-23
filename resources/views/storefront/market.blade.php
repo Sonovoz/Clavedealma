@@ -38,7 +38,7 @@
       <a href="#manifiesto">Manifiesto</a>
     </nav>
     <div class="cab__acc">
-      <button class="icono" type="button" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <a class="icono" href="{{ route('search') }}" aria-label="Buscar" title="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></a>
       <a class="icono" href="{{ route('account.show') }}" aria-label="Mi cuenta" title="Mi cuenta"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></a>
       <a class="icono" href="{{ route('cart.show') }}" id="abrir-carrito" aria-label="Carrito ({{ $cartCount ?? 0 }})"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span @class(['badge', 'on' => ($cartCount ?? 0) > 0]) id="badge" data-cart-count>{{ $cartCount ?? 0 }}</span></a>
       <button class="icono menu-btn" type="button" id="menu-btn" aria-label="Abrir menú" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
@@ -297,15 +297,7 @@
             <h3>Ediciones limitadas</h3>
             <p>Diseños con unidades fijadas, a veces firmados por el artista. Se venden hasta acabar el stock o hasta una fecha.</p>
             <div class="panel__extra">
-              <div style="display:flex;justify-content:space-between" class="ficha"><span>Vendidas</span><span><b id="vendidas">63</b> / 100</span></div>
-              <div class="barra" id="barra"><i></i></div>
-              <div class="cuenta" id="cuenta" aria-label="Tiempo restante">
-                <div><b data-u="d">03</b><span class="etiqueta-ej">días</span></div>
-                <div><b data-u="h">07</b><span class="etiqueta-ej">horas</span></div>
-                <div><b data-u="m">00</b><span class="etiqueta-ej">min</span></div>
-                <div><b data-u="s">00</b><span class="etiqueta-ej">seg</span></div>
-              </div>
-              <span class="etiqueta-ej">Ejemplo de edición</span>
+              <span class="etiqueta-ej">Unidades fijadas desde el primer día</span>
             </div>
           </div>
         </article>
@@ -325,12 +317,7 @@
             <h3>Tour Collection</h3>
             <p>Piezas creadas para un concierto, una gira o un evento concreto. Para llevarse la noche puesta.</p>
             <div class="panel__extra">
-              <ul class="fechas">
-                <li><span>14 NOV · Madrid</span><span>Teatro</span></li>
-                <li><span>22 NOV · Sevilla</span><span>Auditorio</span></li>
-                <li><span>06 DIC · Barcelona</span><span>Sala</span></li>
-              </ul>
-              <span class="etiqueta-ej">Fechas de ejemplo</span>
+              <span class="etiqueta-ej">Conciertos · Giras · Eventos</span>
             </div>
           </div>
         </article>
@@ -378,37 +365,8 @@
         <div class="formato rv" style="--d:2"><h3>Culture &amp; Brand Night</h3><p>Arte, diseño, moda, producto, networking y música.</p></div>
       </div>
 
-      <div class="agenda-head">
-        <h3>Próximas noches</h3>
-        <span class="etiqueta-ej">Programación de ejemplo</span>
-      </div>
-      <ul class="agenda" id="agenda">
-        <li class="noche" data-img="{{ $a('bailaora.webp') }}"><time datetime="2026-11-13"><b>13</b><span>NOV · VIE</span></time><h4>Noche flamenca</h4><span class="muted">Concierto boutique · 21:30</span><span class="aforo aforo--ultimas">Últimas 12 plazas</span></li>
-        <li class="noche" data-img="{{ $a('microfono.webp') }}"><time datetime="2026-11-20"><b>20</b><span>NOV · VIE</span></time><h4>Vocal session</h4><span class="muted">DJ + voces en directo · 23:00</span><span class="aforo">Aforo 120</span></li>
-        <li class="noche" data-img="{{ $a('tango.webp') }}"><time datetime="2026-11-27"><b>27</b><span>NOV · VIE</span></time><h4>Jam de fusión</h4><span class="muted">Artistas invitados · 22:00</span><span class="aforo">Aforo 90</span></li>
-        <li class="noche" data-img="{{ $a('concierto.webp') }}"><time datetime="2026-12-04"><b>04</b><span>DIC · VIE</span></time><h4>Artist Goods Launch</h4><span class="muted">Presentación de colección · 20:30</span><span class="aforo">Solo con invitación</span></li>
-      </ul>
-
       <div class="estilos rv" aria-label="Estilos musicales">
         <span>Flamenco</span><span>Música latina</span><span>Fusión</span><span>DJ's</span><span>Performances</span>
-      </div>
-
-      <div class="acceso rv">
-        <div>
-          <h3>Solicita tu acceso</h3>
-          <p>El Club funciona con aforo reducido. Déjanos tus datos y te avisaremos de la próxima noche que encaje contigo.</p>
-        </div>
-        <form class="form" id="form-club" novalidate>
-          <div class="form__fila">
-            <div style="display:grid;gap:8px"><label for="club-nombre">Nombre</label><input id="club-nombre" name="nombre" autocomplete="name" required></div>
-            <div style="display:grid;gap:8px"><label for="club-email">Email</label><input id="club-email" name="email" type="email" autocomplete="email" required></div>
-          </div>
-          <div style="display:grid;gap:8px"><label for="club-interes">Lo que más te interesa</label>
-            <select id="club-interes" name="interes"><option>Conciertos boutique</option><option>Jam sessions</option><option>Lanzamientos de colecciones</option><option>DJ y vocal sessions</option></select>
-          </div>
-          <button class="btn btn--rojo magnet" type="submit" style="justify-self:start">Solicitar acceso</button>
-          <p class="form__msg" id="club-msg" role="status"></p>
-        </form>
       </div>
     </div>
   </section>
@@ -440,23 +398,17 @@
   <div class="wrap">
     <div class="pie__grid">
       <div class="pie__news">
-        <h4>Comunidad</h4>
-        <p>Drops, ediciones limitadas y noches del Club, antes que nadie.</p>
-        <form class="form" id="form-news" novalidate>
-          <label for="news-email">Email</label>
-          <div class="form__fila"><input id="news-email" type="email" autocomplete="email" placeholder="tu@email.com" required><button class="btn btn--rojo" type="submit">Unirme</button></div>
-          <p class="form__msg" id="news-msg" role="status"></p>
-        </form>
+        <h4>Clave de Alma</h4>
+        <p>Tiendas oficiales de artistas. Cada pieza se fabrica bajo pedido y se envía a España y Portugal.</p>
       </div>
-      <div><h4>Comprar</h4><ul><li><a href="#tiendas">Tiendas de artistas</a></li><li><a href="#novedades">Novedades</a></li><li><a href="#lineas">Colecciones</a></li><li><a href="#lineas">Ediciones limitadas</a></li></ul></div>
-      <div><h4>Ayuda</h4><ul><li><a href="#lineas">Envíos</a></li><li><a href="#lineas">Devoluciones</a></li><li><a href="#lineas">Fabricación bajo pedido</a></li><li><a href="#lineas">Guía de tallas</a></li></ul></div>
-      <div><h4>Clave de Alma</h4><ul><li><a href="#manifiesto">Manifiesto</a></li><li><a href="#club">The Club</a></li><li><a href="#tiendas">Para artistas</a></li><li><a href="#inicio">Aviso legal y privacidad</a></li></ul></div>
+      <div><h4>Comprar</h4><ul><li><a href="#tiendas">Tiendas de artistas</a></li>@if ($latest !== [])<li><a href="#novedades">Novedades</a></li>@endif<li><a href="{{ route('search') }}">Buscar una prenda</a></li><li><a href="{{ route('cart.show') }}">Carrito</a></li></ul></div>
+      <div><h4>Ayuda</h4><ul><li><a href="{{ route('help') }}#envios">Envíos</a></li><li><a href="{{ route('help') }}#devoluciones">Devoluciones</a></li><li><a href="{{ route('help') }}#fabricacion">Fabricación bajo pedido</a></li><li><a href="{{ route('account.show') }}">Mis pedidos</a></li></ul></div>
+      <div><h4>Información legal</h4><ul>@foreach (\App\Platform\Legal\LegalPage::cases() as $page)<li><a href="{{ route('legal', $page->value) }}">{{ $page->label() }}</a></li>@endforeach</ul></div>
     </div>
     <div class="pie__marca"><img src="{{ $a('logo.png') }}" alt="Clave de Alma" width="614" height="243"></div>
     <div class="pie__legal"><span>Clave de Alma · Premium Artists Platform · Madrid</span><span>Un solo carrito y un solo pago para todas las tiendas</span></div>
   </div>
 </footer>
 
-<div class="flota" id="flota" aria-hidden="true"><img alt="" id="flota-img"></div>
 </body>
 </html>

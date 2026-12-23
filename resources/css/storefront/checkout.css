@@ -287,3 +287,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .co-method__box { display: none; margin: 8px 0 0 28px; font-size: 13px; color: var(--muted, #9a9a9a); }
 .co-method:has(input:checked) .co-method__box { display: block; }
 .co-redirect { display: grid; gap: 16px; align-content: start; }
+
+/* Ayuda (/ayuda) */
+.co-help__nav { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.co-help__nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid #4a4640; text-decoration: none; font-size: 14px; }
+.co-help__nav a:hover { border-color: var(--ink); }
+.co-help h2 { scroll-margin-top: 20px; font-size: 26px; margin-top: 40px; }
+.co-head__links { display: flex; gap: 18px; }
+.co-head__links a { color: var(--muted); font: 400 11px/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; padding-block: 16px; }

@@ -23,7 +23,7 @@
             </ol>
             <span class="co-secure">Pago seguro</span>
             @else
-            <a class="co-secure" href="{{ route('cart.show') }}">Carrito</a>
+            <nav class="co-head__links" aria-label="Accesos"><a href="{{ route('search') }}">Buscar</a><a href="{{ route('cart.show') }}">Carrito</a></nav>
             @endif
         </div>
     </header>
@@ -34,6 +34,7 @@
         <div class="co-wrap">
             <span>Clave de Alma vende y factura todas las piezas de sus tiendas oficiales. Un solo carrito y un solo pago.</span>
             <nav aria-label="Información legal">
+                <a href="{{ route('help') }}">Ayuda</a>
                 <a href="{{ route('legal', 'condiciones-de-venta') }}">Condiciones de venta</a>
                 <a href="{{ route('legal', 'envios-y-devoluciones') }}">Envíos y devoluciones</a>
                 <a href="{{ route('legal', 'privacidad') }}">Privacidad</a>

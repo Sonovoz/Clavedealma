@@ -143,6 +143,12 @@ Fuera de los módulos está la **capa exterior**, que pinta y conecta pero no de
 - **SEO** (ADR 0012): toda página pública pasa por `SeoBuilder` (título, canónica, JSON-LD). Fuera de producción no se indexa nada.
 - **Compra** (`resources/views/checkout`): imagen de Clave de Alma, común a todas las tiendas, siempre `noindex`.
 
+## Buscador y ayuda
+
+- **`/buscar?q=…`** (`App\Storefront\ProductSearch`): busca en las tiendas publicadas por nombre, prenda, color, colección, referencia y artista. Todas las palabras tienen que coincidir; no distingue tildes, plural ni género. Usa `StoreCatalog`, así que precios, rebajas y agotados son los de la tienda. No se indexa.
+- **`/ayuda`** (`HelpController`): envíos, fabricación, devoluciones y pago en lenguaje claro, con las tarifas del panel (`LegalGenerator::shipping`). Dice lo mismo que los textos legales: si cambia una regla, se cambian los dos.
+- La portada **no enseña datos de ejemplo** ni formularios que no guarden nada (lo comprueba `SearchAndHelpTest`).
+
 ## Textos legales
 
 `App\Platform\Legal\LegalGenerator` genera el aviso legal, la privacidad, las cookies, las condiciones y los envíos de Clave de Alma y de cada tienda. Usa solo datos del sistema y las plantillas Markdown de `resources/views/legal/*`. Cada cambio es una versión nueva (`LegalDocument`, inmutable) y la asesoría la marca como revisada (ADR 0020). Si cambias una regla de negocio que aparece en los textos (plazos, devoluciones, cookies…), **actualiza la plantilla**.
