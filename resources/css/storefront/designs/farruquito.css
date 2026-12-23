@@ -497,13 +497,15 @@ button { font: inherit; color: inherit; }
 .sf-portada-corta { padding-top: 40px; }
 
 /* Franja de apertura (ADR 0034): la portada en corto; los productos van justo debajo */
-.portada--franja { min-height: 0; height: clamp(300px, 42svh, 420px); align-items: center; }
-.portada--franja .portada__in { padding-block: 8px 0; gap: 12px; }
-.portada--franja .portada__logo { width: min(320px, 62vw); height: auto; }
-.portada--franja .tallado { font-size: clamp(80px, 12vw, 190px); top: 22%; }
+.portada--franja { min-height: 0; height: clamp(256px, 30svh, 310px); align-items: center; }
+.portada--franja .portada__in { padding-block: 0; gap: 10px; max-width: none; }
+.portada--franja .portada__in p { max-width: none; font-size: clamp(17px, 1.6vw, 22px); }
+.portada--franja .portada__logo { width: min(250px, 48vw); height: auto; }
+.portada--franja .tallado { display: none; }
+.portada--franja .retrato img { object-position: 60% 3%; }
 .portada__h1 { margin: 0; line-height: 0; }
 @media (max-width: 860px) {
-  .portada--franja { height: clamp(260px, 38svh, 340px); padding-top: 78px; }
+  .portada--franja { height: clamp(222px, 28svh, 262px); padding-top: 78px; }
   .portada--franja .retrato { height: 100%; opacity: .55; }
-  .portada--franja .portada__in { padding-block: 0; }
+  .portada--franja .etq { display: none; }
 }

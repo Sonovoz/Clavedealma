@@ -55,6 +55,7 @@ El documento de bases del proyecto (modelo de negocio, decisiones, arquitectura 
 | [0032](adr/0032-espacio-del-artista.md) | Espacio del artista (/artista): ventas por provincia, gira, noticias, QR y recursos para su community manager |
 | [0033](adr/0033-ficha-de-producto-y-productos-acabados.md) | Ficha de producto común (formato «Fichas de producto») y productos acabados primero |
 | [0034](adr/0034-las-tiendas-abren-con-productos.md) | Las tiendas abren con los productos: franja del artista y, de inmediato, la pasarela |
+| [0035](adr/0035-camisetas-y-polos-lo-primero.md) | Camisetas y polos, lo primero que se ve en la portada y en las tiendas |
 
 ## Orden de construcción
 

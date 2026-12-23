@@ -30,9 +30,9 @@ Páginas de cada tienda:
 
 La portada del market (`/`) es la **matriz de Clave de Alma**, con el diseño de [`docs/diseno/matriz`](../diseno/matriz/index.html). **Las tiendas oficiales son el centro de la portada**: todo está pensado para que quien entre visite una tienda y compre. Se rellena sola (`MarketController`), en este orden:
 
-1. **Entrada (hero) con escaparate:** «Entrar en las tiendas», «Ver novedades» y, en la misma primera pantalla, **fotos reales de los productos** (hasta 6, `MarketController::SHOWCASE`). Salen siempre del catálogo, nunca de imágenes sueltas: solo piezas publicadas, con foto y a la venta, primero los productos acabados y un diseño de cada. Cada foto lleva su tienda, nombre y precio (con la rebaja, si la hay) y abre su ficha. Si todavía no hay ninguna pieza con foto, en su lugar va la fila «Abiertas ahora», con un acceso directo a cada tienda.
+1. **Camisetas y polos en grande** (ADR 0035): un titular de una línea y cuatro fotos a todo el ancho (`MarketController::SHOWCASE`), sin telón ni retardos; en el móvil, de dos en dos. Primero las camisetas y los polos, y entre ellos los acabados y un diseño de cada; si no llegan a cuatro, completan las demás prendas. Salen siempre del catálogo: solo piezas publicadas, con foto y a la venta. Cada una lleva nombre, precio (con la rebaja, si la hay) y tienda, y abre su ficha. El titular dice lo que hay de verdad: «polos» aparece solo cuando alguna tienda vende uno. Si todavía no hay ninguna pieza con foto, sale la entrada con el telón y la fila «Abiertas ahora».
 2. **Tiendas oficiales:** una tarjeta por tienda, la primera en grande. Cada tarjeta lleva su dirección (`clavedealma.es/<clave>`), tres prendas con foto y precio que enlazan a su ficha, cuántas piezas tiene y desde qué precio, y «Entrar en la tienda». Al final va la tarjeta «Tu línea oficial», que es para artistas.
-3. **Novedades:** los 8 últimos artículos publicados de todas las tiendas, primero un artículo por diseño. Cada uno lleva su tienda, su prenda, su precio y, si la hay, la rebaja. Si solo hay una tienda, debajo va «Ver toda la tienda de…».
+3. **Novedades:** los 8 últimos artículos publicados de todas las tiendas, primero un artículo por diseño y sin repetir los de la primera pantalla mientras haya otros. Cada uno lleva su tienda, su prenda, su precio y, si la hay, la rebaja. Si solo hay una tienda, debajo va «Ver toda la tienda de…».
 4. **Garantías de compra:** fabricación bajo pedido, envío a España y Portugal, formas de pago y un solo carrito.
 5. Detrás, el universo de marca: manifiesto, merchan dinámico, sistema de trabajo, The Club y los pilares.
 
@@ -77,6 +77,7 @@ Los artículos en borrador no aparecen en la pasarela. El equipo puede abrir su 
 
 **Reglas del diseño:**
 
+- **Camisetas y polos por delante** (ADR 0035): dentro de los acabados y dentro de los demás, y los primeros en el filtro de prendas. El tipo es la primera palabra de la prenda base, así que un polo se da de alta con una prenda base que empiece por «Polo». `/<clave>?prenda=camiseta` abre la tienda ya filtrada.
 - **Al entrar, los productos de inmediato** (ADR 0034): primero la franja corta del artista y justo debajo la pasarela con todas las piezas. Las secciones de ambiente van después. Lo vigila `tests/Architecture/StoreDesignsTest`.
 
 - Puede enlazar a artículos concretos por su modelo (en la portada, `$p('FQ-OS-01')` lleva a la ficha).

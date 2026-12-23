@@ -62,10 +62,11 @@
   }
 
   /* Polvo y humo en el haz */
-  const cv = $('#polvo'), ctx = cv.getContext('2d');
+  const cv = $('#polvo'), ctx = cv?.getContext('2d'); // solo en la portada sin prendas
   const hero = $('#hero');
   let W = 0, H = 0, dpr = 1, parts = [], smoke = [], heroVisible = true;
   const resize = () => {
+    if (!ctx) return;
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = hero.clientWidth; H = hero.clientHeight;
     cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -75,6 +76,7 @@
   };
   const newPart = (any) => ({ x: W / 2 + (Math.random() - .5) * W * .7, y: any ? Math.random() * H : H + 10, z: Math.random(), v: .08 + Math.random() * .35, s: .4 + Math.random() * 1.6, tw: Math.random() * 6.28 });
   const draw = (t) => {
+    if (!ctx) return;
     ctx.clearRect(0, 0, W, H);
     const rot = parseFloat(getComputedStyle(haz).getPropertyValue('--rot')) || 0;
     const ax = W / 2, rad = rot * Math.PI / 180;
@@ -210,7 +212,7 @@
   const loop = (t) => {
     lx += (mx - lx) * .12; ly += (my - ly) * .12;
     lin.style.transform = `translate3d(${lx}px,${ly}px,0)`;
-    if (fine && !reduce) haz.style.setProperty('--rot', `${((lx / innerWidth) - .5) * -14}deg`);
+    if (haz && fine && !reduce) haz.style.setProperty('--rot', `${((lx / innerWidth) - .5) * -14}deg`);
     if (heroVisible && !document.hidden) draw(t);
     if (!rvHover && !reduce) rvTarget = { x: 50 + Math.sin(t / 2400) * 22, y: 38 + Math.cos(t / 3100) * 18 };
     rvCur.x += (rvTarget.x - rvCur.x) * .08; rvCur.y += (rvTarget.y - rvCur.y) * .08;
