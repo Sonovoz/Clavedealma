@@ -20,18 +20,18 @@
       <div class="ic__escena rv">
         <svg class="ic__hilo" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="188"/><circle cx="200" cy="200" r="176"/></svg>
         <button class="moneda" id="moneda" type="button" aria-label="Dar la vuelta al emblema">
-          <span class="moneda__cara"><img src="{{ $a('ic-d01-emblema.webp') }}" alt="Emblema Farruquito bordado"></span>
-          <span class="moneda__cara moneda__cara--dorso"><img src="{{ $a('ic-d02-words.webp') }}" alt="Emblema Farruquito con palabras"></span>
+          <span class="moneda__cara"><img loading="lazy" src="{{ $a('ic-d01-emblema.webp') }}" alt="Emblema Farruquito bordado"></span>
+          <span class="moneda__cara moneda__cara--dorso"><img loading="lazy" src="{{ $a('ic-d02-words.webp') }}" alt="Emblema Farruquito con palabras"></span>
         </button>
         <span class="ic__pista">Mueve el cursor · pulsa para darle la vuelta</span>
       </div>
     </div>
     <div class="wrap">
       <div class="codigos">
-        <article class="codigo rv" style="--d:0"><div class="codigo__img"><img src="{{ $a('ic-d01-emblema.webp') }}" alt="Código 01 Classic Embroidery"></div><span class="codigo__n">01</span><h3>Classic Embroidery</h3><p>El logo oficial de Farruquito, refinado a partir del original del artista. Define la identidad de la colección.</p><span class="codigo__tec">Efecto bordado</span></article>
-        <article class="codigo rv" style="--d:1"><div class="codigo__img"><img src="{{ $a('ic-d02-words.webp') }}" alt="Código 02 Classic Words"></div><span class="codigo__n">02</span><h3>Classic Words</h3><p>El emblema escrito con las palabras del universo del artista: baile, alma, herencia, pasión y duende.</p><span class="codigo__tec">Bordado o plano</span></article>
-        <article class="codigo rv" style="--d:2"><div class="codigo__img"><img src="{{ $a('ic-d03-signature.webp') }}" alt="Código 03 Classic Signature"></div><span class="codigo__n">03</span><h3>Classic Signature</h3><p>El emblema de palabras unido a la firma de Farruquito y el año de origen, 1982.</p><span class="codigo__tec">Bordado o plano</span></article>
-        <article class="codigo rv" style="--d:3"><div class="codigo__img"><img src="{{ $a('ic-d04-shadow.webp') }}" alt="Código 04 Classic Shadow"></div><span class="codigo__n">04</span><h3>Classic Shadow</h3><p>La versión más conceptual: el símbolo convertido en luz, sombra y presencia escénica.</p><span class="codigo__tec">Estampado plano</span></article>
+        <article class="codigo rv" style="--d:0"><div class="codigo__img"><img loading="lazy" src="{{ $a('ic-d01-emblema.webp') }}" alt="Código 01 Classic Embroidery"></div><span class="codigo__n">01</span><h3>Classic Embroidery</h3><p>El logo oficial de Farruquito, refinado a partir del original del artista. Define la identidad de la colección.</p><span class="codigo__tec">Efecto bordado</span></article>
+        <article class="codigo rv" style="--d:1"><div class="codigo__img"><img loading="lazy" src="{{ $a('ic-d02-words.webp') }}" alt="Código 02 Classic Words"></div><span class="codigo__n">02</span><h3>Classic Words</h3><p>El emblema escrito con las palabras del universo del artista: baile, alma, herencia, pasión y duende.</p><span class="codigo__tec">Bordado o plano</span></article>
+        <article class="codigo rv" style="--d:2"><div class="codigo__img"><img loading="lazy" src="{{ $a('ic-d03-signature.webp') }}" alt="Código 03 Classic Signature"></div><span class="codigo__n">03</span><h3>Classic Signature</h3><p>El emblema de palabras unido a la firma de Farruquito y el año de origen, 1982.</p><span class="codigo__tec">Bordado o plano</span></article>
+        <article class="codigo rv" style="--d:3"><div class="codigo__img"><img loading="lazy" src="{{ $a('ic-d04-shadow.webp') }}" alt="Código 04 Classic Shadow"></div><span class="codigo__n">04</span><h3>Classic Shadow</h3><p>La versión más conceptual: el símbolo convertido en luz, sombra y presencia escénica.</p><span class="codigo__tec">Estampado plano</span></article>
       </div>
     </div>
   </section>

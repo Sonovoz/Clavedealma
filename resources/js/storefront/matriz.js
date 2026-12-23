@@ -2,6 +2,8 @@
  * Matriz de Clave de Alma: efectos portados del prototipo docs/diseno/matriz.
  * Sin productos ni carrito de ejemplo: las tiendas reales llegan del servidor.
  */
+import './hover.js';
+
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(pointer: fine)').matches;

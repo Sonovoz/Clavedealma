@@ -10,6 +10,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#070707">
     @include('storefront.partials.seo')
+    {{-- La letra de los titulares, cuanto antes: es lo primero que se lee. --}}
+    @foreach (['bebas-neue/files/bebas-neue-latin-400-normal', 'archivo/files/archivo-latin-400-normal'] as $font)
+        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ \Illuminate\Support\Facades\Vite::asset('node_modules/@fontsource/'.$font.'.woff2') }}">
+    @endforeach
     @vite(['resources/css/storefront/matriz.css', 'resources/js/storefront/matriz.js'])
 </head>
 <body @class(['con-foco' => $foco ?? false])>

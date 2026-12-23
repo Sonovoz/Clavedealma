@@ -12,6 +12,9 @@
 @import "@fontsource/ibm-plex-mono/latin-400.css";
 @import "@fontsource/ibm-plex-mono/latin-500.css";
 
+/* Mientras llega Bebas Neue, una letra del sistema con su mismo ancho: el lema no salta de línea. */
+@font-face { font-family: "Bebas Reserva"; src: local("Arial"), local("Roboto"), local("Liberation Sans"); size-adjust: 57%; ascent-override: 158%; descent-override: 53%; line-gap-override: 0%; }
+
 :root { padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
 body { margin: 0; }
 img { max-width: 100%; }
@@ -27,7 +30,7 @@ img { max-width: 100%; }
   --ceniza: #8f8a84;      /* texto secundario */
   --rojo: #d4141c;        /* el rojo de la marca, solo para lo que importa */
   --rojo-hondo: #2a0709;  /* fondo de tarjetas destacadas */
-  --f-cartel: "Bebas Neue", "Oswald", "Arial Narrow", Impact, sans-serif;
+  --f-cartel: "Bebas Neue", "Bebas Reserva", "Oswald", "Arial Narrow", Impact, sans-serif;
   --f-voz: "Cormorant Garamond", "Garamond", "Times New Roman", serif;
   --f-texto: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --f-ficha: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -137,12 +140,6 @@ button { font: inherit; color: inherit; }
 .btn:hover svg { transform: translateX(4px); }
 
 /* ---------- Marquesina ---------- */
-.marquesina { border-block: 1px solid var(--humo); overflow: hidden; background: var(--carbon); }
-.marquesina__pista { display: flex; width: max-content; animation: marq 38s linear infinite; }
-.marquesina:hover .marquesina__pista { animation-play-state: paused; }
-.marquesina span { font: 400 clamp(36px, 5vw, 64px)/1 var(--f-cartel); text-transform: uppercase; padding: 22px 34px; display: inline-flex; align-items: center; gap: 68px; color: transparent; -webkit-text-stroke: 1px var(--ceniza); transition: color .3s; }
-.marquesina span:hover { color: var(--plata); -webkit-text-stroke-color: var(--plata); }
-.marquesina span img { height: .9em; width: auto; opacity: .9; }
 @keyframes marq { to { transform: translateX(-50%); } }
 
 /* ---------- Revelado al hacer scroll (solo se oculta lo que está fuera de pantalla al cargar) ---------- */
@@ -205,7 +202,6 @@ section { position: relative; }
 .linea .ficha { color: var(--rojo); }
 .linea h3 { margin: 0; font: 400 34px/1 var(--f-cartel); text-transform: uppercase; }
 .linea p { margin: 0; color: #cfcac3; font-size: 15px; }
-.etiqueta-ej { color: var(--ceniza); font: 400 11px/1 var(--f-ficha); letter-spacing: .12em; text-transform: uppercase; }
 
 /* ---------- Escena 5: drop de ejemplo ---------- */
 .productos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
@@ -225,7 +221,6 @@ section { position: relative; }
 .talla { min-width: 38px; height: 34px; padding: 0 8px; border: 1px solid var(--humo); background: none; cursor: pointer; font: 500 12px/1 var(--f-ficha); color: var(--ceniza); transition: all .25s; }
 .talla:hover { color: var(--plata); border-color: var(--ceniza); }
 .talla[aria-pressed="true"] { color: var(--plata); border-color: var(--plata); }
-.anadir { width: 100%; justify-content: center; padding: 14px 18px; }
 .pagos { display: flex; gap: 10px 22px; flex-wrap: wrap; align-items: center; margin-top: 42px; padding-top: 22px; border-top: 1px solid var(--humo); color: var(--ceniza); }
 .pagos span { font: 500 12px/1 var(--f-ficha); letter-spacing: .12em; text-transform: uppercase; padding: 9px 12px; border: 1px solid var(--humo); border-radius: 4px; color: #cfcac3; }
 
@@ -295,24 +290,13 @@ section { position: relative; }
 .pie__legal { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--humo); color: var(--ceniza); font-size: 13px; }
 
 /* ---------- Carrito ---------- */
-.velo { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity .4s; }
-.velo.on { opacity: 1; pointer-events: auto; }
 .carrito { position: fixed; z-index: 96; top: 0; right: 0; bottom: 0; width: min(440px, 100%); background: #0b0b0b; border-left: 1px solid var(--humo); transform: translateX(102%); transition: transform .6s var(--ease); display: flex; flex-direction: column; padding: calc(22px + env(safe-area-inset-top, 0px)) max(22px, env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) 22px; }
 .carrito.on { transform: none; }
-.carrito__head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--humo); }
-.carrito__head h2 { font: 400 40px/1 var(--f-cartel); margin: 0; text-transform: uppercase; }
-.carrito__lista { list-style: none; margin: 0; padding: 0; flex: 1; overflow-y: auto; }
 .item { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; padding: 18px 0; border-bottom: 1px solid var(--humo); }
 .item h3 { margin: 0; font: 500 15px/1.3 var(--f-texto); }
 .item .muted { font-size: 13px; }
-.cant { display: inline-flex; align-items: center; border: 1px solid var(--humo); }
-.cant button { width: 32px; height: 32px; background: none; border: 0; cursor: pointer; color: var(--plata); }
-.cant span { min-width: 26px; text-align: center; font: 500 13px/1 var(--f-ficha); }
-.vacio { padding: 40px 0; color: var(--ceniza); text-align: center; }
-.carrito__pie { border-top: 1px solid var(--humo); padding-top: 18px; display: grid; gap: 12px; }
 .total { display: flex; justify-content: space-between; align-items: baseline; }
 .total b { font: 400 40px/1 var(--f-cartel); font-variant-numeric: tabular-nums; }
-.carrito__nota { font-size: 13px; color: var(--ceniza); margin: 0; }
 
 /* ---------- Menú móvil ---------- */
 .menu-movil { position: fixed; inset: 0; z-index: 94; background: rgba(5,5,5,.97); display: grid; align-content: center; gap: 6px; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); clip-path: circle(0 at calc(100% - 40px) 36px); transition: clip-path .7s var(--ease); }

@@ -73,7 +73,7 @@
         @else
             <div class="sf-grid {{ $gridClass ?? '' }}">
                 @foreach ($cards as $k => $card)
-                    @include('storefront.partials.card', ['card' => $card, 'k' => $k])
+                    @include('storefront.partials.card', ['card' => $card, 'k' => $k, 'eager' => $k < 2])
                 @endforeach
             </div>
             <nav class="sf-pagination" data-pagination aria-label="Páginas de productos" hidden></nav>

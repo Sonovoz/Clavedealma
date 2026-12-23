@@ -27,7 +27,7 @@
     <div class="foco-punto" aria-hidden="true"></div>
     <canvas id="polvo" aria-hidden="true"></canvas>
     <div class="wrap hero__cab">
-      <img class="hero__marca" src="{{ $a('logo.png') }}" alt="Clave de Alma" width="614" height="243">
+      <img class="hero__marca" src="{{ $a('logo.png') }}" alt="Clave de Alma" width="614" height="243" fetchpriority="high">
       <h1 class="cartel hero__lema">Somos el marketplace de los artistas actuales</h1>
       <p class="cartel hero__que">{{ $lead['label'] }} oficiales de tus artistas</p>
       <div class="hero__ctas">
@@ -45,8 +45,8 @@
         <li>
           <a href="{{ $item['url'] }}">
             <span class="escaparate__foto">
-              <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" @if ($k < 2) fetchpriority="high" @endif>
-              @if ($item['hover'])<img class="escaparate__otra" src="{{ $item['hover'] }}" alt="" aria-hidden="true" loading="lazy">@endif
+              <img src="{{ $item['image'] }}" {{ \App\Storefront\Photo::attributes($item['image'], '(min-width: 701px) 25vw, 50vw') }} alt="{{ $item['name'] }}" @if ($k < 2) fetchpriority="high" @endif decoding="async">
+              @if ($item['hover'])<img class="escaparate__otra" data-src="{{ $item['hover'] }}" alt="" aria-hidden="true">@endif
               @if ($item['discount'])<span class="escaparate__tag">−{{ $item['discount']['percent'] }} %</span>@endif
             </span>
             <span class="escaparate__txt">
@@ -117,7 +117,7 @@
       <div class="tiendas">
         @forelse ($stores as $k => $shop)
           <article class="tienda {{ $k === 0 ? 'tienda--primera' : '' }} {{ $shop['image'] ? '' : 'tienda--sin-foto' }} tilt rv" data-g="{{ $shop['genres'] }}" style="--d:{{ $k % 4 }}">
-            @if ($shop['image'])<img class="tienda__foto" src="{{ $shop['image'] }}" alt="" style="object-position:50% 20%">@endif
+            @if ($shop['image'])<img class="tienda__foto" src="{{ $shop['image'] }}" alt="" loading="lazy" decoding="async" style="object-position:50% 20%">@endif
             <a class="tienda__enlace" href="{{ $shop['url'] }}" aria-label="Entrar en la tienda de {{ $shop['name'] }}"></a>
             @if ($shop['hidden'])<span class="tienda__oculta">{{ $shop['status'] }} · solo equipo</span>@endif
             <span class="ficha">{{ $shop['ficha'] }}</span>
@@ -126,7 +126,7 @@
             @if ($shop['products'] !== [])
               <ul class="tienda__prendas" aria-label="Prendas de {{ $shop['name'] }}">
                 @foreach ($shop['products'] as $item)
-                  <li><a href="{{ $item['url'] }}"><img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" loading="lazy"><span>@if ($item['discount'])<s>{{ $item['discount']['before'] }}</s> @endif{{ $item['price'] }}</span></a></li>
+                  <li><a href="{{ $item['url'] }}"><img src="{{ $item['image'] }}" {{ \App\Storefront\Photo::attributes($item['image'], '(min-width: 900px) 160px, 28vw') }} alt="{{ $item['name'] }}" loading="lazy" decoding="async"><span>@if ($item['discount'])<s>{{ $item['discount']['before'] }}</s> @endif{{ $item['price'] }}</span></a></li>
                 @endforeach
               </ul>
             @endif
@@ -170,8 +170,8 @@
           @foreach ($latest as $k => $item)
             <a class="producto rv" href="{{ $item['url'] }}" style="--d:{{ $k % 4 }}">
               <div class="producto__vis">
-                @if ($item['image'])<img src="{{ $item['image'] }}" alt="" loading="lazy">@endif
-                @if ($item['hover'])<img class="producto__otra" src="{{ $item['hover'] }}" alt="" loading="lazy">@endif
+                @if ($item['image'])<img src="{{ $item['image'] }}" {{ \App\Storefront\Photo::attributes($item['image'], '(min-width: 900px) 25vw, 50vw') }} alt="" loading="lazy" decoding="async">@endif
+                @if ($item['hover'])<img class="producto__otra" data-src="{{ $item['hover'] }}" alt="" aria-hidden="true">@endif
                 @if ($item['sold_out'])<span class="producto__tag">Agotado</span>@elseif ($item['discount'])<span class="producto__tag producto__tag--rojo">−{{ $item['discount']['percent'] }} %</span>@endif
               </div>
               <span class="ficha producto__tienda">{{ $item['store'] }}@if ($item['garment']) <span class="muted">· {{ $item['garment'] }}</span>@endif</span>

@@ -25,21 +25,21 @@
       </div>
       <div class="hub__grid">
         <a class="hub__card hub--os tilt rv" href="{{ $col('on-stage') }}">
-          <img src="{{ $a('hero.webp') }}" alt="">
+          <img loading="lazy" src="{{ $a('hero.webp') }}" alt="">
           <span class="hub__n">01</span>
           <span class="hub__t hub__t--os">On Stage</span>
           <span class="hub__s">Serás Farruquito · El Musical</span>
           <span class="hub__go">Entrar</span>
         </a>
         <a class="hub__card hub--av tilt rv" href="{{ $col('artist-voice') }}" style="--d:1">
-          <img src="{{ $a('av-calle.webp') }}" alt="">
+          <img loading="lazy" src="{{ $a('av-calle.webp') }}" alt="">
           <span class="hub__n">02</span>
           <span class="hub__t hub__t--av">Artist Voice</span>
           <span class="hub__s">Expresa. Crea. Trasciende.</span>
           <span class="hub__go">Entrar</span>
         </a>
         <a class="hub__card hub--ic tilt rv" href="{{ $col('iconic') }}" style="--d:2">
-          <img src="{{ $a('ic-m08.webp') }}" alt="">
+          <img loading="lazy" src="{{ $a('ic-m08.webp') }}" alt="">
           <span class="hub__n">03</span>
           <span class="hub__t hub__t--ic">Iconic</span>
           <span class="hub__s">Built on heritage. Made to be iconic.</span>

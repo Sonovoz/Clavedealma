@@ -12,9 +12,9 @@
                 @foreach ($look as $k => $piece)
                     <li class="sf-look__item">
                         @if ($k === 0)
-                            <div class="sf-look__img"><img src="{{ $piece['image'] }}" alt="{{ $piece['name'] }}" loading="lazy"></div>
+                            <div class="sf-look__img"><img src="{{ $piece['image'] }}" {{ \App\Storefront\Photo::attributes($piece['image'], '(min-width: 700px) 280px, 50vw') }} alt="{{ $piece['name'] }}" loading="lazy"></div>
                         @else
-                            <a class="sf-look__img" href="{{ $piece['url'] }}"><img src="{{ $piece['image'] }}" alt="{{ $piece['name'] }}" loading="lazy"></a>
+                            <a class="sf-look__img" href="{{ $piece['url'] }}"><img src="{{ $piece['image'] }}" {{ \App\Storefront\Photo::attributes($piece['image'], '(min-width: 700px) 280px, 50vw') }} alt="{{ $piece['name'] }}" loading="lazy"></a>
                         @endif
                         <div class="sf-look__txt">
                             <h3>{{ $piece['name'] }}</h3>

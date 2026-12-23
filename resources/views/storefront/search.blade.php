@@ -2,7 +2,7 @@
 @extends('checkout.layout', ['step' => 0])
 
 @push('head')
-    @vite(['resources/css/storefront/search.css'])
+    @vite(['resources/css/storefront/search.css', 'resources/js/storefront/hover.js'])
 @endpush
 
 @section('content')

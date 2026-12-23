@@ -3,7 +3,7 @@
 @php($a = fn (string $file): string => \App\Storefront\Urls::designAsset('farruquito', $file))
 <div class="portada portada--franja" id="portada">
   <p class="tallado" id="tallado" aria-hidden="true"><span>On</span><span>Stage</span><small>Collection</small></p>
-  <div class="retrato" id="retrato"><img src="{{ $a('retrato.webp') }}" alt="Farruquito con la camiseta Serás Farruquito, mirando al suelo, manos sobre el pecho"></div>
+  <div class="retrato" id="retrato"><img src="{{ $a('retrato.webp') }}" fetchpriority="high" alt="Farruquito con la camiseta Serás Farruquito, mirando al suelo, manos sobre el pecho"></div>
   <div class="portada__luz" aria-hidden="true"></div>
   <div class="portada__luz2" aria-hidden="true"></div>
   <canvas id="oro" aria-hidden="true"></canvas>

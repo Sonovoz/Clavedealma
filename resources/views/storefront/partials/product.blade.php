@@ -35,7 +35,7 @@
             <div @class(['sf-gallery', 'sf-gallery--single' => count($item['images']) === 1]) aria-label="Fotos de {{ $item['name'] }}">
                 @foreach ($item['images'] as $k => $image)
                     <figure class="sf-shot" data-shot data-color="{{ $image['color'] }}">
-                        <img src="{{ $image['url'] }}" alt="{{ $image['alt'] }}" @if ($k > 1) loading="lazy" @endif>
+                        <img src="{{ $image['url'] }}" {{ \App\Storefront\Photo::attributes($image['url'], $k === 0 ? '(min-width: 900px) 60vw, 100vw' : '(min-width: 900px) 30vw, 100vw') }} alt="{{ $image['alt'] }}" @if ($k === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async">
                     </figure>
                 @endforeach
             </div>

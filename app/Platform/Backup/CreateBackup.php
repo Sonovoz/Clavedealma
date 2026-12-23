@@ -20,6 +20,9 @@ use ZipArchive;
  */
 class CreateBackup
 {
+    /** Las copias pequeñas de las fotos se vuelven a crear solas (ADR 0038). */
+    private const SKIP_PUBLIC = ['miniaturas'];
+
     /** Carpetas de storage/app/private que no hace falta copiar (temporales). */
     private const SKIP_PRIVATE = ['livewire-tmp', 'importaciones'];
 
@@ -111,7 +114,7 @@ class CreateBackup
         }
 
         $zip->addFile($sqlPath, 'base-de-datos.sql');
-        $files = $this->addFolder($zip, storage_path('app/public'), 'archivos/public', []);
+        $files = $this->addFolder($zip, storage_path('app/public'), 'archivos/public', self::SKIP_PUBLIC);
         $files += $this->addFolder($zip, storage_path('app/private'), 'archivos/private', self::SKIP_PRIVATE);
 
         $zip->addFromString('LEEME.txt', implode("\n", [
