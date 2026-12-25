@@ -279,9 +279,12 @@ class ProductResource extends Resource
                         ->label('Es la muestra de tejido del color')
                         ->helperText('Se ve como botón para elegir el color.')
                         ->rule(fn (Get $get) => fn (string $attribute, mixed $value, \Closure $fail) => $value && blank($get('color')) ? $fail('Elige el color de la muestra.') : null),
+                    Toggle::make('with_person')
+                        ->label('Sale una persona')
+                        ->helperText('Estas fotos van siempre delante en la web.'),
                     TextInput::make('alt')->label('Texto alternativo')->helperText('Describe la foto para quien no la ve.'),
                 ])
-                ->helperText('Arrastra para ordenar. La primera es la portada. Asigna cada foto a su color para que cambie al elegirlo. Máximo 8 MB por foto.'),
+                ->helperText('Arrastra para ordenar. La primera es la portada: tiene que salir una persona con el artículo. Asigna cada foto a su color para que cambie al elegirlo. Máximo 8 MB por foto.'),
         ];
     }
 
@@ -537,6 +540,11 @@ class ProductResource extends Resource
             ->filters([
                 SelectFilter::make('status')->label('Estado')->options(Fields::options(ProductStatus::class)),
                 TernaryFilter::make('finished')->label('Producto acabado')->trueLabel('Acabados (venta directa)')->falseLabel('Sin acabar'),
+                TernaryFilter::make('person')->label('Foto con persona')->trueLabel('Con foto de persona')->falseLabel('Falta la foto con persona')
+                    ->queries(
+                        true: fn (Builder $query) => $query->whereHas('images', fn ($q) => $q->where('with_person', true)),
+                        false: fn (Builder $query) => $query->whereDoesntHave('images', fn ($q) => $q->where('with_person', true)),
+                    ),
                 // «Filtrar por categoría» y «Filtrar por estado de inventario», como en WooCommerce.
                 SelectFilter::make('collections')->label('Categoría')->relationship('collections', 'name')->preload(),
                 SelectFilter::make('stock')->label('Estado del inventario')

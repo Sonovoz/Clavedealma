@@ -14,7 +14,7 @@ Para cargas grandes (una colección entera) existe además **la hoja**, que impo
    - **Tallas**: la guía de tallas (opcional).
 2. **Un ZIP con las fotos**, nombradas según la regla de abajo.
 
-**Ejemplo completo:** la tienda Farruquito está en [`database/seeders/data/farruquito/`](../../database/seeders/data/farruquito). Tiene 35 artículos, 185 filas, 8 prendas y 71 fotos. Todos abren con una foto con persona, salvo las dos gorras FQ-AV-08 y FQ-IC-06 y FQ-OS-02B, que aún no la tienen. Los 5 del PDF «Farruquito · Fichas de producto» (FQ-OS-01, FQ-OS-09, FQ-OS-TOTE4, FQ-IC-01 y FQ-IC-10) están marcados como acabados, con sus fotos definitivas. La composición y los cuidados son **de ejemplo**, y la guía de tallas está vacía hasta tener las medidas reales. Es material confidencial del artista, igual que `docs/diseno/farruquito`.
+**Ejemplo completo:** la tienda Farruquito está en [`database/seeders/data/farruquito/`](../../database/seeders/data/farruquito). Tiene 35 artículos, 185 filas, 8 prendas y 71 fotos. Todos abren con una foto con persona, salvo las dos gorras FQ-AV-08 y FQ-IC-06 y la camiseta FQ-OS-02B, que aún no la tienen (`foto_persona` = `no`). Los 5 del PDF «Farruquito · Fichas de producto» (FQ-OS-01, FQ-OS-09, FQ-OS-TOTE4, FQ-IC-01 y FQ-IC-10) están marcados como acabados, con sus fotos definitivas. La composición y los cuidados son **de ejemplo**, y la guía de tallas está vacía hasta tener las medidas reales. Es material confidencial del artista, igual que `docs/diseno/farruquito`.
 
 ## 1. La hoja: una fila por variante
 
@@ -43,6 +43,7 @@ Las filas del mismo artículo comparten el **modelo**. Los datos de producto se 
 | `aviso_stock` | no | producto (en sus filas) | Con `limitada`: umbral de pocas existencias. | `5` |
 | `personalizado` | no | producto | `si` cuando se fabrica con datos del cliente; no tiene derecho de desistimiento. | `no` |
 | `acabado` | no | producto | `si` cuando el artículo tiene sus fotos definitivas y la ficha completa: es de **venta directa** y sale el primero en la tienda (ADR 0033). Vacía: un artículo nuevo queda sin acabar y uno que ya existe no cambia. | `si` |
+| `foto_persona` | no | producto | `no` mientras la foto `01` no enseñe a una persona con el artículo (ADR 0039). Vacía = `si`. | |
 | `estado` | no | producto | `borrador`, `publicado` o `archivado`. Vacío: un artículo nuevo queda en borrador y uno que ya existe no cambia. | `publicado` |
 | `sku` | no | variante | Código propio de la variante. Vacío, se genera como `TIENDA-MODELO-TALLA-COLOR`. | |
 
@@ -89,7 +90,7 @@ Una fila por prenda y talla, con las medidas **en cm tomadas en plano**. Si una 
 | Muestra de tejido de un color (el botón para elegirlo) | `MODELO_COLOR_00.ext` | `FQ-IC-02_NEGRO_00.jpg` |
 
 - `NN` es el orden: `01`, `02`, `03`… Primero salen las fotos generales y luego las de cada color, en el orden de los colores en la hoja.
-- **La foto `01` es siempre una foto con persona** (el modelo con la prenda puesta o el artículo en uso). Es la que sale en la tarjeta de la tienda, en la portada y al compartir el enlace. Las ilustraciones, los detalles y las fotos del artículo solo van después. Si un artículo aún no tiene foto con persona, se avisa al equipo para pedirla.
+- **La foto `01` es siempre una foto con persona** (el modelo con la prenda puesta o el artículo en uso). Es la que sale en la tarjeta de la tienda, en la portada y al compartir el enlace. Las ilustraciones, los detalles y las fotos del artículo solo van después. El sistema las marca como «Sale una persona» y las pone siempre delante, aunque se cambie el orden (ADR 0039). Si un artículo aún no tiene foto con persona, se pone `no` en la columna `foto_persona`: sale detrás de los demás, no abre la portada y el equipo lo encuentra en el listado con el filtro «Falta la foto con persona».
 - `00` está reservado a la muestra de tejido y siempre lleva color.
 - El color se escribe como en la hoja, sin espacios. Para «Negro lavado» vale `NEGRO-LAVADO`, y no distingue mayúsculas ni tildes.
 - Formatos JPG, PNG o WEBP, con un máximo de 8 MB por foto.

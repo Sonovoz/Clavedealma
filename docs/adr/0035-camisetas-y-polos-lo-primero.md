@@ -2,6 +2,7 @@
 
 - Estado: aceptado
 - Fecha: 2026-12-23
+- La forma de la portada (puntos 1 y 3) la cambia el [ADR 0039](0039-portada-concierto-y-fotos-con-persona.md); la prioridad de camisetas y polos sigue igual.
 
 ## Contexto
 

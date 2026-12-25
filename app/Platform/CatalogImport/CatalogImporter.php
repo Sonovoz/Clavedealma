@@ -471,13 +471,15 @@ class CatalogImporter
                 'path' => $path,
                 'color' => $photo['color'],
                 'is_swatch' => $swatch,
+                'with_person' => $photo['n'] === 1 && $draft['foto_persona'], // protocolo: la 01 es con persona
                 'alt' => trim(($swatch ? 'Muestra de tejido · ' : '').$draft['nombre'].' '.($photo['color'] ?? '')),
             ];
             $this->filesToStore[] = [$photo['ruta'], $path];
         }
         $report->count('fotos', count($new));
 
-        $current = $product->images()->get(['path', 'color', 'is_swatch', 'alt'])->map->only(['path', 'color', 'is_swatch', 'alt'])->all();
+        $fields = ['path', 'color', 'is_swatch', 'with_person', 'alt'];
+        $current = $product->images()->reorder('position')->get($fields)->map->only($fields)->all();
         if ($current === $new) {
             return false;
         }

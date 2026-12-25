@@ -1,6 +1,6 @@
 {{--
     Páginas de Clave de Alma con el diseño de la matriz: la portada, «Cómo trabajamos» y The Club.
-    Cabecera, menú y pie comunes. Variables: $seo. Secciones: antes (avisos), content. $foco: portada con prendas.
+    Cabecera, menú y pie comunes. Variables: $seo. Secciones: antes (avisos), content. $foco: la portada, que ya lleva el logo en grande.
 --}}
 @php($a = fn (string $file): string => \App\Storefront\Urls::designAsset('matriz', $file))
 <!DOCTYPE html>
@@ -10,15 +10,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#070707">
     @include('storefront.partials.seo')
-    {{-- La letra de los titulares, cuanto antes: es lo primero que se lee. --}}
-    @foreach (['bebas-neue/files/bebas-neue-latin-400-normal', 'archivo/files/archivo-latin-400-normal'] as $font)
-        <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ \Illuminate\Support\Facades\Vite::asset('node_modules/@fontsource/'.$font.'.woff2') }}">
-    @endforeach
+    {{-- La letra, cuanto antes: es lo primero que se lee. --}}
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ \Illuminate\Support\Facades\Vite::asset('node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') }}">
     @vite(['resources/css/storefront/matriz.css', 'resources/js/storefront/matriz.js'])
 </head>
 <body @class(['con-foco' => $foco ?? false])>
 @yield('antes')
-<div class="grano" aria-hidden="true"></div>
+@unless ($foco ?? false)<div class="grano" aria-hidden="true"></div>@endunless
 <div class="linterna" aria-hidden="true"></div>
 <div class="progreso" aria-hidden="true"></div>
 

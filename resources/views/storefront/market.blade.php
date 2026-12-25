@@ -1,100 +1,70 @@
 {{--
-    Matriz de Clave de Alma: portada del market. Diseño portado de docs/diseno/matriz.
-    Nada más entrar, camisetas y polos en grande (ADR 0035): fotos reales del catálogo,
-    nunca imágenes sueltas. Las tiendas oficiales son el centro: van justo después del hero, cada tarjeta enseña
+    Matriz de Clave de Alma: portada del market. Abre como un concierto (ADR 0039): el logo a
+    contraluz y camisetas y polos (ADR 0035) en las pantallas del escenario, con fotos reales del
+    catálogo y siempre con persona si la hay. Las tiendas oficiales son el centro: van justo después del hero, cada tarjeta enseña
     sus prendas con precio y debajo están las novedades de todas las tiendas (MarketController).
     La plantilla no calcula precios ni rebajas: llegan hechos de StoreCatalog.
 --}}
-@extends('storefront.layouts.matriz', ['foco' => $showcase !== []])
+@extends('storefront.layouts.matriz', ['foco' => true])
 @section('antes')
 @php($a = fn (string $file): string => \App\Storefront\Urls::designAsset('matriz', $file))
 @if ($staff && collect($stores)->contains('hidden', true))
     <div class="sf-preview" role="status">Vista previa para el equipo: las tiendas marcadas «solo equipo» no las ve el público. <a href="{{ url('/admin') }}">Volver al panel</a></div>
 @endif
-@if ($showcase === [])
-<!-- Telón de apertura (con prendas a la venta no sale: nada las tapa) -->
-<div class="telon" aria-hidden="true"><div class="telon__haz"></div><img class="telon__logo" src="{{ $a('logo.png') }}" alt=""></div>
-@endif
 @endsection
 
 @section('content')
 @php($a = fn (string $file): string => \App\Storefront\Urls::designAsset('matriz', $file))
-  @if ($showcase !== [])
-  <!-- ESCENA 1 · Las prendas: camisetas y polos en grande nada más entrar (ADR 0035) -->
-  <section class="hero hero--escaparate" id="hero" aria-label="Portada">
-    {{-- El foco se enciende sobre el nombre y las prendas a la vez: es solo luz, no tapa ni retrasa nada. --}}
-    <div class="haz" id="haz" aria-hidden="true"></div>
-    <div class="foco-punto" aria-hidden="true"></div>
-    <canvas id="polvo" aria-hidden="true"></canvas>
-    <div class="wrap hero__cab">
-      <img class="hero__marca" src="{{ $a('logo.png') }}" alt="Clave de Alma" width="614" height="243" fetchpriority="high">
-      <h1 class="cartel hero__lema">Somos el marketplace de los artistas actuales</h1>
-      <p class="cartel hero__que">{{ $lead['label'] }} oficiales de tus artistas</p>
-      <div class="hero__ctas">
-        @if (count($stores) === 1)
-          <a class="btn btn--rojo" href="{{ $stores[0]['url'] }}{{ $lead['type'] ? '?prenda='.$lead['type'] : '' }}">{{ $lead['type'] ? 'Ver todas las '.\Illuminate\Support\Str::lower($lead['label']) : 'Ver todas las prendas' }}</a>
-        @else
-          <a class="btn btn--rojo" href="#novedades">Ver más prendas</a>
-        @endif
-        <a class="btn" href="#tiendas">Tiendas de artistas</a>
-      </div>
-    </div>
-    {{-- Fotos reales del catálogo, cada una lleva a su ficha (MarketController::SHOWCASE). Sin telón ni retardos. --}}
-    <ul class="escaparate" aria-label="Prendas a la venta">
-      @foreach ($showcase as $k => $item)
-        <li>
-          <a href="{{ $item['url'] }}">
-            <span class="escaparate__foto">
-              <img src="{{ $item['image'] }}" {{ \App\Storefront\Photo::attributes($item['image'], '(min-width: 701px) 25vw, 50vw') }} alt="{{ $item['name'] }}" @if ($k < 2) fetchpriority="high" @endif decoding="async">
-              @if ($item['hover'])<img class="escaparate__otra" data-src="{{ $item['hover'] }}" alt="" aria-hidden="true">@endif
-              @if ($item['discount'])<span class="escaparate__tag">−{{ $item['discount']['percent'] }} %</span>@endif
-            </span>
-            <span class="escaparate__txt">
-              <span class="escaparate__nombre">{{ $item['name'] }}</span>
-              <span class="escaparate__precio">@if ($item['discount'])<s>{{ $item['discount']['before'] }}</s> @endif{{ $item['price'] }}</span>
-              <span class="escaparate__tienda">{{ $item['store'] }}</span>
-            </span>
-          </a>
-        </li>
-      @endforeach
-    </ul>
-  </section>
-  @else
-  <!-- ESCENA 1 · El foco: solo mientras no haya prendas con foto a la venta -->
-  <section class="hero" id="hero" aria-label="Portada">
-    <div class="haz" id="haz" aria-hidden="true"></div>
-    <div class="foco-punto" aria-hidden="true"></div>
-    <div class="suelo" aria-hidden="true"></div>
-    <img class="proyeccion" src="{{ $a('logo.png') }}" alt="" aria-hidden="true">
-    <canvas id="polvo" aria-hidden="true"></canvas>
-    <div class="wrap hero__in">
-      <span class="eyebrow" style="color:var(--plata)">Tiendas oficiales de artistas</span>
-      <h1 class="cartel hero__titulo" aria-label="El arte no se fabrica">
-        <span class="ln" aria-hidden="true" data-split>El arte</span>
-        <span class="ln" aria-hidden="true" data-split>no se fabrica</span>
-      </h1>
-      <p class="voz hero__sub">Ropa y piezas oficiales de tus artistas, hechas bajo pedido. Entra en su tienda y llévate su universo puesto.</p>
-      <div class="hero__ctas">
-        <a class="btn btn--rojo magnet" href="#tiendas">Entrar en las tiendas <svg viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></a>
-        @if ($latest !== [])<a class="btn magnet" href="#novedades">Ver novedades</a>@else<a class="btn magnet" href="#club">Entrar al Club</a>@endif
-      </div>
-      @if ($stores !== [])
-        <nav class="hero__tiendas" aria-label="Tiendas abiertas">
-          <span class="ficha muted">Abiertas ahora</span>
-          @foreach (array_slice($stores, 0, 6) as $shop)
-            <a href="{{ $shop['url'] }}">@if ($shop['image'])<img src="{{ $shop['image'] }}" alt="">@endif{{ $shop['name'] }}</a>
-          @endforeach
-        </nav>
+  <!-- ESCENA 1 · El concierto: el nombre a contraluz y las prendas en las pantallas del escenario (ADR 0039) -->
+  <section @class(['concierto', 'concierto--sin-prendas' => $showcase === []]) id="concierto" aria-label="Portada">
+    {{-- Solo luz y público: no tapan ni retrasan las prendas. Sin JavaScript queda el haz. --}}
+    <div class="concierto__haz" aria-hidden="true"></div>
+    <canvas class="concierto__humo" aria-hidden="true"></canvas>
+    <div class="concierto__marca">
+      {{-- El logo es siempre el archivo original: sin filtros, sin deformar y sin cambiar de color. --}}
+      <img class="concierto__logo" src="{{ $a('logo.png') }}" alt="Clave de Alma" width="614" height="243" fetchpriority="high">
+      <h1>Somos el marketplace de los artistas actuales</h1>
+      @if ($showcase === [])
+        <p>Ropa y piezas oficiales de tus artistas, hechas bajo pedido.</p>
+        @if ($stores !== [])<a class="btn btn--luz" href="#tiendas">Entrar en las tiendas</a>@endif
       @endif
     </div>
-    <div class="hero__pie">
-      <div class="wrap">
-        <span class="scroll-ind ficha muted"><i></i>Baja al escenario</span>
-        <span class="ficha muted">Merchandising oficial · Un solo carrito para todas las tiendas</span>
+    @if ($showcase !== [])
+      {{-- Fotos reales del catálogo, siempre con persona si la hay (MarketController::showcase). --}}
+      <ul class="pantallas" aria-label="Prendas a la venta">
+        @foreach ($showcase as $k => $item)
+          @php($o = $k > intdiv(count($showcase), 2) ? $k - count($showcase) : $k)
+          <li class="pantalla" style="--o:{{ $o }};--a:{{ abs($o) }}" @if ($o === 0) data-centro @endif @if (abs($o) > 1) data-lejos @endif data-url="{{ $item['url'] }}" data-precio="{{ $item['price'] }}" data-nombre="{{ $item['name'] }}">
+            <a href="{{ $item['url'] }}" draggable="false">
+              {{-- Las de más lejos se descargan cuando se acercan. --}}
+              <img @if (abs($o) > 1) loading="lazy" @endif src="{{ $item['image'] }}" {{ \App\Storefront\Photo::attributes($item['image'], '(min-width: 821px) 360px, 88vw') }} alt="{{ $item['name'] }}" fetchpriority="{{ $o === 0 ? 'high' : 'low' }}" decoding="async">
+              @if ($item['discount'])<span class="pantalla__rebaja">−{{ $item['discount']['percent'] }} %</span>@endif
+              <span class="pantalla__txt">
+                <span class="pantalla__artista">{{ $item['store'] }}</span>
+                <span class="cartel pantalla__nombre">{{ $item['name'] }}</span>
+                <span class="pantalla__precio">@if ($item['discount'])<s>{{ $item['discount']['before'] }}</s> @endif{{ $item['price'] }}</span>
+              </span>
+            </a>
+          </li>
+        @endforeach
+      </ul>
+    @endif
+    <canvas class="concierto__publico concierto__publico--lejos" aria-hidden="true"></canvas>
+    <canvas class="concierto__publico concierto__publico--cerca" aria-hidden="true"></canvas>
+    @if ($showcase !== [])
+      <div class="concierto__compra">
+        <button type="button" class="concierto__paso" data-paso="-1" aria-label="Prenda anterior" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+        <a class="btn btn--luz concierto__quiero" href="{{ $showcase[0]['url'] }}">La quiero · {{ $showcase[0]['price'] }}</a>
+        <button type="button" class="concierto__paso" data-paso="1" aria-label="Prenda siguiente" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
-    </div>
+      @if (count($stores) === 1)
+        <a class="concierto__todas" href="{{ $stores[0]['url'] }}{{ $lead['type'] ? '?prenda='.$lead['type'] : '' }}">{{ $lead['all'] }}</a>
+      @else
+        <a class="concierto__todas" href="#novedades">{{ $lead['more'] }}</a>
+      @endif
+    @endif
+    <button type="button" class="concierto__sonido" hidden>Con sonido</button>
   </section>
-  @endif
 
   <!-- ESCENA 2 · Tiendas oficiales: el centro de la portada -->
   <section class="escena escena--tiendas" id="tiendas">
@@ -209,7 +179,7 @@
       <div class="manif__txt">
         <h2 class="cartel palabras">El arte y las emociones <em>no se fabrican</em></h2>
         <p class="rv">Clave de Alma nace para escuchar el universo creativo de cada artista y convertirlo en productos oficiales, experiencias y comunidad.</p>
-        <div class="hero__ctas rv"><a class="btn" href="{{ route('about') }}">Cómo trabajamos</a><a class="btn" href="{{ route('club') }}">The Club</a></div>
+        <div class="botones rv"><a class="btn" href="{{ route('about') }}">Cómo trabajamos</a><a class="btn" href="{{ route('club') }}">The Club</a></div>
       </div>
     </div>
   </section>

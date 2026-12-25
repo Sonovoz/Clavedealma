@@ -38,6 +38,7 @@ final class Columns
         'aviso_stock' => [false, self::VARIANT, 'Con venta "limitada": umbral de pocas existencias del producto.', ''],
         'personalizado' => [false, self::PRODUCT, '"si" si se hace con datos del cliente (sin derecho de desistimiento).', 'no'],
         'acabado' => [false, self::PRODUCT, '"si" si tiene fotos definitivas y ficha completa: venta directa, sale primero en la tienda. Vacío: nuevo = no; existente = no se cambia.', 'si'],
+        'foto_persona' => [false, self::PRODUCT, '"no" si la foto 01 todavía no enseña a una persona con el artículo. Vacío = sí. Las fotos con persona salen siempre delante.', ''],
         'estado' => [false, self::PRODUCT, '"borrador", "publicado" o "archivado". Vacío: nuevo = borrador; existente = no se cambia.', 'borrador'],
         'sku' => [false, self::VARIANT, 'Código de la variante. Vacío = TIENDA-MODELO-TALLA-COLOR.', ''],
     ];

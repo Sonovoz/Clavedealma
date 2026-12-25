@@ -10,16 +10,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $path
  * @property ?string $color
  * @property bool $is_swatch
+ * @property bool $with_person sale una persona: va delante (ADR 0039)
  */
 class ProductImage extends Model
 {
     protected $guarded = ['id'];
 
-    protected $attributes = ['is_swatch' => false, 'position' => 0];
+    protected $attributes = ['is_swatch' => false, 'with_person' => false, 'position' => 0];
 
     protected function casts(): array
     {
-        return ['is_swatch' => 'boolean', 'position' => 'integer'];
+        return ['is_swatch' => 'boolean', 'with_person' => 'boolean', 'position' => 'integer'];
     }
 
     /**

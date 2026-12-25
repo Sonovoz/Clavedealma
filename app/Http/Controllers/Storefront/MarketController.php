@@ -15,8 +15,8 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 /**
- * Matriz de Clave de Alma (portada del market). Nada más entrar, camisetas y polos en
- * grande (ADR 0035): fotos reales del catálogo, acabados primero. Las tiendas
+ * Matriz de Clave de Alma (portada del market). Abre como un concierto (ADR 0039), con camisetas
+ * y polos (ADR 0035) en las pantallas: fotos reales del catálogo, con persona primero. Las tiendas
  * oficiales son el centro: cada tarjeta enseña sus prendas con precio y debajo van
  * las novedades de todas las tiendas. Se rellena con las tiendas publicadas; el equipo ve también las
  * ocultas, marcadas. Precios y rebajas salen de StoreCatalog (la plantilla no calcula).
@@ -29,8 +29,8 @@ class MarketController
     /** Artículos de la sección «Novedades». */
     public const LATEST = 8;
 
-    /** Prendas en grande de la primera pantalla de la portada. */
-    public const SHOWCASE = 4;
+    /** Prendas en las pantallas del escenario de la portada (ADR 0039). Impar: una en el centro. */
+    public const SHOWCASE = 7;
 
     public function __invoke(Request $request, StoreCatalog $catalog): View
     {
@@ -75,8 +75,10 @@ class MarketController
             })
             ->all();
 
-        // Acabados primero (venta directa, ADR 0033); dentro, lo más reciente.
-        usort($latest, fn (array $a, array $b): int => [$b['finished'], $b['published'], $a['name']] <=> [$a['finished'], $a['published'], $b['name']]);
+        // Acabados primero (venta directa, ADR 0033) y con foto de persona (ADR 0039); dentro,
+        // lo más reciente y, si salieron el mismo día, el orden que tienen en su tienda.
+        $order = fn (array $c): array => [$c['finished'], $c['person'], intdiv($c['published'], 86400)];
+        usort($latest, fn (array $a, array $b): int => $order($b) <=> $order($a));
         // Variedad: primero un artículo por diseño (mismo nombre en otra prenda va después).
         $seen = [];
         $first = $rest = [];
@@ -87,15 +89,8 @@ class MarketController
         }
         $latest = array_merge($first, $rest);
 
-        // Escaparate de la portada: fotos reales del catálogo, nunca imágenes sueltas.
-        // Solo piezas con foto y a la venta: camisetas y polos primero (ADR 0035); si no
-        // llegan, completan las demás prendas. Dentro, acabados primero y un diseño de cada.
         $onSale = array_values(array_filter($latest, fn (array $c): bool => $c['image'] !== null && ! $c['sold_out']));
-        $isLead = fn (array $c): bool => in_array($c['type'], StoreCatalog::LEAD_TYPES, true);
-        $showcase = array_slice([
-            ...array_filter($onSale, $isLead),
-            ...array_filter($onSale, fn (array $c): bool => ! $isLead($c)),
-        ], 0, self::SHOWCASE);
+        $showcase = $this->showcase($onSale);
 
         // «Novedades» no repite lo que ya se ha visto arriba mientras haya otras piezas.
         $shown = array_column($showcase, 'url');
@@ -121,11 +116,34 @@ class MarketController
     }
 
     /**
-     * Titular de la portada según lo que hay de verdad a la venta: «polos» solo se
-     * anuncia cuando alguna tienda tiene uno.
+     * Pantallas del escenario: fotos reales del catálogo, nunca imágenes sueltas. Primero las que
+     * enseñan a una persona con el artículo (ADR 0039); después, camisetas y polos (ADR 0035) y los
+     * acabados (ADR 0033). Con varias tiendas se van turnando, para que salgan todos los artistas.
+     *
+     * @param  list<array<string, mixed>>  $onSale  piezas con foto y a la venta, ya ordenadas
+     * @return list<array<string, mixed>>
+     */
+    private function showcase(array $onSale): array
+    {
+        $turns = [];
+        $sorted = [];
+        foreach ($onSale as $card) {
+            $group = [$card['person'] ? 0 : 1, in_array($card['type'], StoreCatalog::LEAD_TYPES, true) ? 0 : 1, $card['finished'] ? 0 : 1];
+            $key = implode('-', $group).'|'.$card['store'];
+            $turns[$key] = ($turns[$key] ?? 0) + 1;
+            $sorted[] = ['order' => [...$group, $turns[$key]], 'card' => $card];
+        }
+        usort($sorted, fn (array $a, array $b): int => $a['order'] <=> $b['order']);
+
+        return array_slice(array_column($sorted, 'card'), 0, self::SHOWCASE);
+    }
+
+    /**
+     * Qué anuncia el enlace de la portada, según lo que hay de verdad a la venta: «polos» solo
+     * sale cuando alguna tienda tiene uno.
      *
      * @param  list<string>  $types
-     * @return array{label: string, type: ?string}
+     * @return array{all: string, more: string, type: ?string}
      */
     private function lead(array $types): array
     {
@@ -133,10 +151,10 @@ class MarketController
         $polos = in_array('polo', $types, true);
 
         return match (true) {
-            $shirts && $polos => ['label' => 'Camisetas y polos', 'type' => null],
-            $shirts => ['label' => 'Camisetas', 'type' => 'camiseta'],
-            $polos => ['label' => 'Polos', 'type' => 'polo'],
-            default => ['label' => 'Ropa', 'type' => null],
+            $shirts && $polos => ['all' => 'Ver camisetas y polos', 'more' => 'Ver más camisetas y polos', 'type' => null],
+            $shirts => ['all' => 'Ver todas las camisetas', 'more' => 'Ver más camisetas', 'type' => 'camiseta'],
+            $polos => ['all' => 'Ver todos los polos', 'more' => 'Ver más polos', 'type' => 'polo'],
+            default => ['all' => 'Ver todas las prendas', 'more' => 'Ver más prendas', 'type' => null],
         };
     }
 }
