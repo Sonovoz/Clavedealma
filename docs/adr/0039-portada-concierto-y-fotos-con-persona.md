@@ -30,6 +30,8 @@ Hasta ahora, que la primera foto fuera con persona era una norma del protocolo d
 - Encima se mueve la luz: focos, humo y rayos detrás del logo, más el público a los pies. Es un solo plano pintado por la tarjeta gráfica (`luces.js`) y dos dibujos (`publico.js`); ninguna librería ni modelo 3D.
 - Los focos laten a compás de bulería y cambian de color con cada prenda. «Con sonido» pone palmas y público hechos en el navegador: no hay grabación de nadie ni derechos que pagar. Nunca suena solo.
 
+- Los rayos de detrás del logo se difuminan en dos pasadas sobre una imagen pequeña, **sin muestreo al azar**: la primera versión lo usaba y dejaba un punteado que parpadeaba alrededor del logo.
+
 ### 3. El logo, tal cual
 
 Se usa el archivo original (`resources/designs/matriz/logo.png`) sin filtros, sin deformar, sin transparencias y nunca más grande que el original. La luz pasa por detrás. En el pie también deja de salir difuminado. Lo comprueba una prueba.

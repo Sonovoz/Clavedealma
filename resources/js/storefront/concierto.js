@@ -103,7 +103,7 @@ export function concierto(escena) {
     return v;
   };
 
-  let raton = [.5, .5], antes = 0, empieza = 0, pide = 0, lentos = 0, cuadros = 0;
+  let raton = [.5, .5], pulso = 0, antes = 0, empieza = 0, pide = 0, lentos = 0, cuadros = 0;
   const pinta = (ahora) => {
     const t = ahora / 1000, dt = Math.min(.05, t - antes);
     antes = t; empieza ||= t;
@@ -111,7 +111,7 @@ export function concierto(escena) {
       const T = t - empieza, sigue = Math.min(1, dt * 3);
       const meta = [centro[0] + Math.sin(t * .5) * .09 + (raton[0] - .5) * .16, centro[1] + Math.sin(t * .37) * .035 + (raton[1] - .5) * .05];
       foco.centro = foco.centro.map((v, i) => v + (meta[i] - v) * sigue);
-      foco.pinta(t, dt, { on: Math.min(1, .3 + T), abre: Math.min(1, .15 + T * .8), pulso: compas(t) });
+      foco.pinta(t, dt, { on: Math.min(1, .3 + T), abre: Math.min(1, .15 + T * .8), pulso: pulso += (compas(t) - pulso) * Math.min(1, dt * 12) }); // sube suave, sin fogonazo
       // Si el aparato no llega a unos 30 cuadros por segundo, se pinta con menos detalle.
       if (++cuadros > 40 && dt > .034 && calidad > .5) { if (++lentos > 45) { lentos = 0; calidad *= .7; mide(); } } else if (lentos > 0) lentos -= .5;
     }

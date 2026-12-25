@@ -2,13 +2,14 @@
  * Luces de concierto (ADR 0039): humo, focos que se mueven y rayos que nacen detrás de una
  * figura (el logo). Es un solo plano pintado por la tarjeta gráfica, sin modelos 3D.
  * La figura solo tapa la luz: el logo de verdad va encima, tal cual es, como imagen.
+ * Los rayos se difuminan en dos pasadas, sin azar: con azar se veía un punteado alrededor del logo.
  * Devuelve null si el navegador no puede; entonces se queda el haz de CSS.
  */
 const PLANO = `precision highp float;
 uniform vec2 R, L;            // tamaño y centro de la luz de detrás de la figura
 uniform float t, on, abre, pulso;
 uniform vec3 A, B;            // los dos colores de los focos
-uniform sampler2D M;          // la figura, en blanco sobre negro
+uniform sampler2D rayos, sombra; // la luz de detrás de la figura y lo que tapa la figura
 
 float azar(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ruido(vec2 p) {
@@ -20,7 +21,6 @@ float nube(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a 
 void main() {
   vec2 u = gl_FragCoord.xy / R; float asp = R.x / R.y;
   vec2 p = vec2((u.x - .5) * asp, u.y);
-  float grano = azar(gl_FragCoord.xy + fract(t) * 61.);
   vec2 w = vec2(nube(p * 1.7 + vec2(t * .05, -t * .03)), nube(p * 1.7 + vec2(4. - t * .04, t * .02)));
   float humo = smoothstep(.22, .85, nube(p * 2.3 + w * 1.5 + vec2(-t * .07, -t * .035)));
   vec3 c = vec3(0.); float ancho = min(asp, 2.1);
@@ -45,20 +45,35 @@ void main() {
     c += mix(A, B, mod(f, 2.)) * exp(-s * s / (an * an) * 1.5) * smoothstep(0., .05, l) / (1. + l * 2.4) * (.1 + .8 * humo) * abre * .6;
   }
   // Rayos que salen por los huecos de la figura.
-  vec2 q = u, paso = (u - L) * .92 / 34.; float peso = 1., rayo = 0.;
-  q -= paso * (.35 + grano * .3);
-  for (int i = 0; i < 34; i++) { rayo += texture2D(M, q, 3.8).r * peso; q -= paso; peso *= .952; }
-  rayo /= 11.;
+  float rayo = texture2D(rayos, u).r * 1.54;
   vec2 dl = (u - L) * vec2(asp, 1.); float dist = length(dl); vec3 calida = vec3(1., .93, .82);
   c += mix(calida, mix(A, B, smoothstep(-.35, .35, dl.x)), smoothstep(.05, .62, dist)) * rayo * (.42 + .8 * humo) * on * (1.35 + .5 * pulso);
   c += calida * exp(-dist * 4.6) * (.10 + .42 * humo) * on * .42;
   // Niebla baja, donde está el público.
   float niebla = smoothstep(.46, .0, u.y);
   c += mix(A, B, smoothstep(-.5, .5, p.x / asp)) * niebla * (.05 + humo * .62) * (.45 + .55 * abre) * (.85 + .3 * pulso);
-  c *= 1. - .8 * texture2D(M, u, 4.6).r * on;
+  c *= 1. - .8 * texture2D(sombra, u).r * on;
 
-  c = 1. - exp(-c * 1.5); c = mix(c, c * c * (3. - 2. * c), .35); c += (grano - .5) / 150.;
+  c = 1. - exp(-c * 1.5); c = mix(c, c * c * (3. - 2. * c), .35); c += (azar(gl_FragCoord.xy) - .5) / 255.; // fijo y de un solo nivel: evita franjas, no se ve
   gl_FragColor = vec4(c, 1.);
+}`;
+
+// Difuminado normal, en una dirección.
+const BORRON = `precision highp float;
+uniform vec2 R, d; uniform sampler2D S;
+void main() {
+  vec2 u = gl_FragCoord.xy / R; float s = 0., n = 0.;
+  for (int i = -4; i <= 4; i++) { float f = float(i), w = exp(-f * f / 8.); s += texture2D(S, u + d * f).r * w; n += w; }
+  gl_FragColor = vec4(vec3(s / n), 1.);
+}`;
+
+// Difuminado hacia el punto de luz: dos pasadas de 8 pasos valen por 64 y no dejan ni puntos ni bandas.
+const RAYOS = `precision highp float;
+uniform vec2 R, L; uniform float paso; uniform sampler2D S;
+void main() {
+  vec2 u = gl_FragCoord.xy / R; float s = 0., n = 0.;
+  for (int i = 0; i < 8; i++) { float f = float(i) * paso, w = exp(-1.7 * f); s += texture2D(S, u - (u - L) * f).r * w; n += w; }
+  gl_FragColor = vec4(vec3(s / n), 1.);
 }`;
 
 const rgb = (hex) => [1, 3, 5].map((i) => Math.pow(parseInt(hex.slice(i, i + 2), 16) / 255, 1.6));
@@ -67,30 +82,57 @@ export function luces(lienzo) {
   const g = lienzo.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   if (!g) return null;
 
-  const programa = g.createProgram();
-  for (const [tipo, fuente] of [[g.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0, 1); }'], [g.FRAGMENT_SHADER, PLANO]]) {
-    const s = g.createShader(tipo);
-    g.shaderSource(s, fuente); g.compileShader(s); g.attachShader(programa, s);
-  }
-  g.bindAttribLocation(programa, 0, 'a');
-  g.linkProgram(programa);
-  if (!g.getProgramParameter(programa, g.LINK_STATUS)) return null;
-  g.useProgram(programa);
+  /** Compila un programa y devuelve quien lo pone en marcha, con su buscador de variables. */
+  const programa = (fuente) => {
+    const p = g.createProgram(), sitios = {};
+    for (const [tipo, codigo] of [[g.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0, 1); }'], [g.FRAGMENT_SHADER, fuente]]) {
+      const s = g.createShader(tipo);
+      g.shaderSource(s, codigo); g.compileShader(s); g.attachShader(p, s);
+    }
+    g.bindAttribLocation(p, 0, 'a');
+    g.linkProgram(p);
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) throw new Error('El navegador no puede pintar las luces.');
+    return { usa: () => g.useProgram(p), u: (k) => (sitios[k] ??= g.getUniformLocation(p, k)) };
+  };
+  const plano = programa(PLANO), borron = programa(BORRON), rayos = programa(RAYOS);
 
   g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer());
   g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
   g.enableVertexAttribArray(0);
   g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0);
-
-  const U = Object.fromEntries(['R', 'L', 't', 'on', 'abre', 'pulso', 'A', 'B'].map((k) => [k, g.getUniformLocation(programa, k)]));
-  const figura = document.createElement('canvas');
-  figura.width = 1024; figura.height = 512; // potencias de dos: hace falta para suavizar la figura
-  g.bindTexture(g.TEXTURE_2D, g.createTexture());
   g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL, true);
-  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE);
-  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
-  g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR);
 
+  /** Imagen de trabajo, pequeña; al ampliarla queda suave. */
+  const capa = () => {
+    const c = { textura: g.createTexture(), marco: g.createFramebuffer(), ancho: 0, alto: 0 };
+    g.bindTexture(g.TEXTURE_2D, c.textura);
+    for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v);
+    return c;
+  };
+  const talla = (c, ancho, alto) => {
+    if (c.ancho === ancho && c.alto === alto) return;
+    c.ancho = ancho; c.alto = alto;
+    g.bindTexture(g.TEXTURE_2D, c.textura);
+    g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, ancho, alto, 0, g.RGBA, g.UNSIGNED_BYTE, null);
+    g.bindFramebuffer(g.FRAMEBUFFER, c.marco);
+    g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, c.textura, 0);
+  };
+  const enCapa = (p, de, a) => {
+    g.bindFramebuffer(g.FRAMEBUFFER, a.marco);
+    g.viewport(0, 0, a.ancho, a.alto);
+    g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, de.textura);
+    g.uniform1i(p.u('S'), 0);
+    g.uniform2f(p.u('R'), a.ancho, a.alto);
+    g.drawArrays(g.TRIANGLES, 0, 3);
+  };
+  const difumina = (de, media, a, radio) => {
+    borron.usa();
+    g.uniform2f(borron.u('d'), radio / a.ancho, 0); enCapa(borron, de, media);
+    g.uniform2f(borron.u('d'), 0, radio / a.alto); enCapa(borron, media, a);
+  };
+
+  const figura = document.createElement('canvas');
+  const original = capa(), luz = capa(), rayo1 = capa(), rayo2 = capa(), sombraMedia = capa(), sombra = capa();
   let A = [0, 0, 0], B = [0, 0, 0], destinoA = A, destinoB = B;
 
   return {
@@ -103,26 +145,42 @@ export function luces(lienzo) {
     medida(ancho, alto, escala) {
       lienzo.width = Math.max(2, Math.round(ancho * escala));
       lienzo.height = Math.max(2, Math.round(alto * escala));
-      g.viewport(0, 0, lienzo.width, lienzo.height);
     },
     /** Lo que tapa la luz: dibuja(contexto), en las medidas de la escena. */
     figura(ancho, alto, dibuja) {
+      const f = Math.sqrt(ancho / alto), W = Math.round(362 * f), H = Math.round(362 / f);
+      figura.width = W; figura.height = H;
       const x = figura.getContext('2d');
-      x.setTransform(1, 0, 0, 1, 0, 0);
-      x.fillStyle = '#000'; x.fillRect(0, 0, figura.width, figura.height);
-      x.setTransform(figura.width / ancho, 0, 0, figura.height / alto, 0, 0);
+      x.imageSmoothingQuality = 'high';
+      x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+      x.setTransform(W / ancho, 0, 0, H / alto, 0, 0);
       dibuja(x);
+      g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, original.textura);
       g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, figura);
-      g.generateMipmap(g.TEXTURE_2D);
+      [luz, rayo1, rayo2].forEach((c) => talla(c, W, H));
+      [sombraMedia, sombra].forEach((c) => talla(c, W >> 2, H >> 2));
+      difumina(original, rayo1, luz, 1.4);
+      difumina(luz, sombraMedia, sombra, 1.1);
     },
     pinta(t, dt, { on, abre, pulso }) {
       const k = 1 - Math.pow(.03, dt);
       A = A.map((v, i) => v + (destinoA[i] - v) * k);
       B = B.map((v, i) => v + (destinoB[i] - v) * k);
-      g.uniform2f(U.R, lienzo.width, lienzo.height);
-      g.uniform2f(U.L, this.centro[0], this.centro[1]);
-      g.uniform1f(U.t, t % 4000); g.uniform1f(U.on, on); g.uniform1f(U.abre, abre); g.uniform1f(U.pulso, pulso);
-      g.uniform3fv(U.A, A); g.uniform3fv(U.B, B);
+
+      rayos.usa();
+      g.uniform2f(rayos.u('L'), this.centro[0], this.centro[1]);
+      g.uniform1f(rayos.u('paso'), .92 / 64); enCapa(rayos, luz, rayo1);
+      g.uniform1f(rayos.u('paso'), .92 / 8); enCapa(rayos, rayo1, rayo2);
+
+      plano.usa();
+      g.bindFramebuffer(g.FRAMEBUFFER, null);
+      g.viewport(0, 0, lienzo.width, lienzo.height);
+      g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, rayo2.textura); g.uniform1i(plano.u('rayos'), 0);
+      g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, sombra.textura); g.uniform1i(plano.u('sombra'), 1);
+      g.uniform2f(plano.u('R'), lienzo.width, lienzo.height);
+      g.uniform2f(plano.u('L'), this.centro[0], this.centro[1]);
+      Object.entries({ t: t % 4000, on, abre, pulso }).forEach(([k, v]) => g.uniform1f(plano.u(k), v));
+      g.uniform3fv(plano.u('A'), A); g.uniform3fv(plano.u('B'), B);
       g.drawArrays(g.TRIANGLES, 0, 3);
     },
   };
