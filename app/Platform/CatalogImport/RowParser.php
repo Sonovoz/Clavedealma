@@ -14,7 +14,7 @@ use InvalidArgumentException;
  * validando cada valor. No toca la base de datos.
  *
  * @phpstan-type VariantDraft array{fila: int, talla: ?string, color: ?string, color_hex: ?string, precio: int, sku: ?string, venta: string, unidades: ?int, aviso: ?int}
- * @phpstan-type ProductDraft array{fila: int, tienda: string, modelo: string, nombre: string, colecciones: ?list<string>, prenda: ?string, iva: int, comision: ?int, descripcion: ?string, info_modelo: ?string, plazo: array{0: int, 1: int}, personalizado: bool, acabado: ?bool, estado: ?ProductStatus, variantes: list<VariantDraft>}
+ * @phpstan-type ProductDraft array{fila: int, tienda: string, modelo: string, nombre: string, colecciones: ?list<string>, prenda: ?string, iva: int, comision: ?int, descripcion: ?string, info_modelo: ?string, plazo: array{0: int, 1: int}, personalizado: bool, acabado: ?bool, foto_persona: bool, estado: ?ProductStatus, variantes: list<VariantDraft>}
  */
 class RowParser
 {
@@ -237,6 +237,11 @@ class RowParser
             $report->error($origen('acabado'), 'acabado', 'Usa "si" o "no".');
         }
 
+        $fotoPersona = $valor('foto_persona') === '' ? true : $this->boolean($valor('foto_persona'));
+        if ($fotoPersona === null) {
+            $report->error($origen('foto_persona'), 'foto_persona', 'Usa "si" o "no".');
+        }
+
         $estado = match (Str::slug($valor('estado'))) {
             '' => null,
             'borrador', 'draft' => ProductStatus::Draft,
@@ -248,7 +253,7 @@ class RowParser
             $report->error($origen('estado'), 'estado', 'Estado no válido. Usa "borrador", "publicado" o "archivado".');
         }
 
-        if (count($report->errors) > $errores || $estado === false || $personalizado === null || ($valor('acabado') !== '' && $acabado === null)) {
+        if (count($report->errors) > $errores || $estado === false || $personalizado === null || $fotoPersona === null || ($valor('acabado') !== '' && $acabado === null)) {
             return null;
         }
 
@@ -266,6 +271,7 @@ class RowParser
             'plazo' => $plazo,
             'personalizado' => $personalizado,
             'acabado' => $acabado,
+            'foto_persona' => $fotoPersona,
             'estado' => $estado,
             'variantes' => [],
         ];

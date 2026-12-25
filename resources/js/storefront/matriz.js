@@ -1,5 +1,5 @@
 /*
- * Matriz de Clave de Alma: efectos portados del prototipo docs/diseno/matriz.
+ * Matriz de Clave de Alma: efectos comunes de la portada, «Cómo trabajamos» y The Club.
  * Sin productos ni carrito de ejemplo: las tiendas reales llegan del servidor.
  */
 import './hover.js';
@@ -10,11 +10,9 @@ import './hover.js';
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
-  /* Título: dividir en letras */
-  let i = 0;
-  $$('[data-split]').forEach(el => {
-    el.innerHTML = [...el.textContent].map(c => c === ' ' ? ' ' : `<span class="ch" style="--i:${i++}">${c}</span>`).join('');
-  });
+  /* Portada: las luces, el público y las pantallas (ADR 0039) */
+  const escena = $('#concierto');
+  if (escena) import('./concierto.js').then(m => m.concierto(escena));
 
   /* Palabras de los titulares */
   $$('.palabras').forEach(el => {
@@ -55,55 +53,13 @@ import './hover.js';
     prog.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
   };
 
-  /* Linterna y haz que siguen al cursor */
-  const lin = $('.linterna'), haz = $('#haz');
+  /* Linterna que sigue al cursor */
+  const lin = $('.linterna');
   let mx = innerWidth / 2, my = innerHeight / 3, lx = mx, ly = my;
   if (fine && !reduce) {
     addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; lin.style.opacity = 1; }, { passive: true });
     document.addEventListener('pointerleave', () => lin.style.opacity = 0);
   }
-
-  /* Polvo y humo en el haz */
-  const cv = $('#polvo'), ctx = cv?.getContext('2d'); // solo en la portada sin prendas
-  const hero = $('#hero');
-  let W = 0, H = 0, dpr = 1, parts = [], smoke = [], heroVisible = true;
-  const resize = () => {
-    if (!ctx) return;
-    dpr = Math.min(devicePixelRatio || 1, 2);
-    W = hero.clientWidth; H = hero.clientHeight;
-    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const n = Math.round(Math.min(220, W / 6));
-    parts = Array.from({ length: n }, () => newPart(true));
-    smoke = Array.from({ length: 9 }, (_, k) => ({ x: W * (.25 + Math.random() * .5), y: H * (.35 + Math.random() * .6), r: 160 + Math.random() * 260, vx: (Math.random() - .5) * .15, a: .025 + Math.random() * .03, t: k * 40 }));
-  };
-  const newPart = (any) => ({ x: W / 2 + (Math.random() - .5) * W * .7, y: any ? Math.random() * H : H + 10, z: Math.random(), v: .08 + Math.random() * .35, s: .4 + Math.random() * 1.6, tw: Math.random() * 6.28 });
-  const draw = (t) => {
-    if (!ctx) return;
-    ctx.clearRect(0, 0, W, H);
-    const rot = parseFloat(getComputedStyle(haz).getPropertyValue('--rot')) || 0;
-    const ax = W / 2, rad = rot * Math.PI / 180;
-    ctx.globalCompositeOperation = 'screen';
-    smoke.forEach(s => {
-      s.x += s.vx; s.t += .004;
-      const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r);
-      const a = s.a * (0.7 + 0.3 * Math.sin(s.t));
-      g.addColorStop(0, `rgba(230,226,220,${a})`); g.addColorStop(1, 'rgba(230,226,220,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
-      if (s.x < -s.r) s.x = W + s.r; if (s.x > W + s.r) s.x = -s.r;
-    });
-    parts.forEach(p => {
-      p.y -= p.v * (0.6 + p.z); p.x += Math.sin((t / 1600) + p.tw) * .15; p.tw += .02;
-      if (p.y < -10) Object.assign(p, newPart(false));
-      // dentro del cono (que gira con --rot)
-      const dy = p.y, cx = ax + Math.tan(rad) * -dy, half = (dy / H) * W * .34 + 8;
-      const d = Math.abs(p.x - cx) / half;
-      if (d > 1) return;
-      const a = (1 - d) * (0.35 + 0.65 * Math.abs(Math.sin(p.tw))) * (1 - dy / H * .55);
-      ctx.fillStyle = `rgba(255,250,240,${a})`;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.s * (0.5 + p.z), 0, 6.283); ctx.fill();
-    });
-    ctx.globalCompositeOperation = 'source-over';
-  };
 
   /* Revelado con foco en la bailaora */
   const rev = $('#revelado');
@@ -178,12 +134,9 @@ import './hover.js';
   if (reduce) citaW.forEach(w => w.classList.add('on'));
 
   /* Bucle de animación */
-  if (hero) new IntersectionObserver(([e]) => heroVisible = e.isIntersecting).observe(hero);
   const loop = (t) => {
     lx += (mx - lx) * .12; ly += (my - ly) * .12;
     lin.style.transform = `translate3d(${lx}px,${ly}px,0)`;
-    if (haz && fine && !reduce) haz.style.setProperty('--rot', `${((lx / innerWidth) - .5) * -14}deg`);
-    if (heroVisible && !document.hidden) draw(t);
     if (!rvHover && !reduce) rvTarget = { x: 50 + Math.sin(t / 2400) * 22, y: 38 + Math.cos(t / 3100) * 18 };
     rvCur.x += (rvTarget.x - rvCur.x) * .08; rvCur.y += (rvTarget.y - rvCur.y) * .08;
     rev?.style.setProperty('--mx', `${rvCur.x}%`); rev?.style.setProperty('--my', `${rvCur.y}%`);
@@ -191,9 +144,9 @@ import './hover.js';
   };
   const onScroll = () => { onScrollHeader(); onProceso(); onClub(); onCita(); };
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', () => { resize(); onScroll(); });
-  resize(); onScroll();
-  if (reduce) { draw(0); rev?.style.setProperty('--mx', '50%'); } else requestAnimationFrame(loop);
+  addEventListener('resize', onScroll);
+  onScroll();
+  if (reduce) rev?.style.setProperty('--mx', '50%'); else requestAnimationFrame(loop);
 
   /* Menú móvil */
   const mm = $('#menu-movil'), mb = $('#menu-btn');

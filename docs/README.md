@@ -59,6 +59,7 @@ El documento de bases del proyecto (modelo de negocio, decisiones, arquitectura 
 | [0036](adr/0036-comprar-el-look.md) | Ficha que vende: foto grande, compra fija en el móvil y «Comprar el look» |
 | [0037](adr/0037-portadas-cortas-y-paginas-propias.md) | Portadas cortas: vender primero y contar la historia en su página |
 | [0038](adr/0038-fotos-a-la-medida-de-la-pantalla.md) | Fotos a la medida de cada pantalla |
+| [0039](adr/0039-portada-concierto-y-fotos-con-persona.md) | La portada es un concierto, y las fotos con persona van primero |
 
 ## Orden de construcción
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Storefront\MarketController;
 use App\Modules\Catalog\Contracts\ProductStatus;
 use App\Modules\Catalog\Infrastructure\Models\BaseGarment;
 use App\Modules\Catalog\Infrastructure\Models\Product;
@@ -172,7 +173,6 @@ it('la portada gira en torno a las tiendas: prendas con precio, novedades y nada
     $this->get('/')
         ->assertOk()
         ->assertSeeInOrder(['id="tiendas"', 'Tienda Prueba', 'id="novedades"', 'Camiseta gira', 'id="manifiesto"'], false)
-        ->assertSee('Abiertas ahora')
         ->assertSee('1 pieza · desde 29,90 €')
         ->assertSee('Entrar en la tienda')
         ->assertSee($url, false)
@@ -191,7 +191,7 @@ it('la portada gira en torno a las tiendas: prendas con precio, novedades y nada
         ->assertSee('Muy pronto, sus primeras piezas');
 });
 
-it('la portada abre con un escaparate de fotos reales del catálogo: acabados primero, sin agotados ni piezas sin foto', function () {
+it('la portada abre con fotos reales del catálogo en las pantallas: acabados primero, sin agotados ni piezas sin foto (ADR 0039)', function () {
     $store = tiendaPublicada();
     $camiseta = Product::where('reference', 'PR-01')->sole();
     $camiseta->images()->create(['path' => 'products/prueba/camiseta.webp', 'alt' => 'Camiseta']);
@@ -203,11 +203,9 @@ it('la portada abre con un escaparate de fotos reales del catálogo: acabados pr
     Product::factory()->create(['store_id' => $store->id, 'name' => 'Tote sin foto', 'status' => ProductStatus::Published]);
 
     $html = $this->get('/')->assertOk()->getContent();
-    $escaparate = Str::betweenFirst($html, '<ul class="escaparate"', '</ul>');
+    $escaparate = Str::betweenFirst($html, '<ul class="pantallas"', '</ul>');
 
-    expect($html)->toContain('hero--escaparate')
-        ->and($html)->not->toContain('Abiertas ahora') // las fotos sustituyen a la fila de tiendas
-        ->and($escaparate)->toContain(Urls::product($store, $acabado->slug))
+    expect($escaparate)->toContain(Urls::product($store, $acabado->slug))
         ->and($escaparate)->toContain('69,90')
         ->and(strpos($escaparate, 'Sudadera acabada'))->toBeLessThan(strpos($escaparate, 'Camiseta gira'))
         ->and($escaparate)->not->toContain('Gorra agotada')
@@ -233,16 +231,13 @@ it('camisetas y polos, lo primero que se ve: en la portada y en la tienda (ADR 0
     }
 
     $html = $this->get('/')->assertOk()->getContent();
-    $escaparate = Str::betweenFirst($html, '<ul class="escaparate"', '</ul>');
-    // Las tres camisetas delante, aunque la sudadera esté acabada; el hueco lo completa otra prenda.
-    expect(substr_count($escaparate, '<li>'))->toBe(4)
+    $escaparate = Str::betweenFirst($html, '<ul class="pantallas"', '</ul>');
+    // Las tres camisetas delante, aunque la sudadera esté acabada; los huecos los completan otras prendas.
+    expect(substr_count($escaparate, '<li class="pantalla"'))->toBe(6)
         ->and(strpos($escaparate, 'Camiseta Tres'))->toBeLessThan(strpos($escaparate, 'Sudadera Uno'))
         ->and($html)->toContain('Somos el marketplace de los artistas actuales</h1>')
-        ->and($html)->toContain('Camisetas oficiales de tus artistas</p>')
-        ->and($html)->toContain('/prueba?prenda=camiseta"')
-        ->and($html)->not->toContain('class="telon"')
-        ->and($html)->toContain('class="hero__marca"') // el nombre, bajo el foco, en la misma pantalla que las prendas
-        ->and(Str::before($html, '<ul class="escaparate"'))->toContain('id="haz"')
+        ->and($html)->toContain('/prueba?prenda=camiseta">Ver todas las camisetas</a>')
+        ->and(Str::before($html, '<ul class="pantallas"'))->toContain('class="concierto__logo"') // el nombre, en la misma pantalla que las prendas
         ->and(substr_count($html, '<h1'))->toBe(1);
 
     // En la tienda: los acabados siguen primero (ADR 0033) y, detrás, las camisetas antes que lo demás.
@@ -252,16 +247,72 @@ it('camisetas y polos, lo primero que se ve: en la portada y en la tienda (ADR 0
 
     // «Polos» solo se anuncia cuando hay uno a la venta.
     prenda($store, 'Polo clásico', 'Polo piqué');
-    $this->get('/')->assertSee('Camisetas y polos oficiales de tus artistas</p>', false);
+    $this->get('/')->assertSee('>Ver camisetas y polos</a>', false);
 });
 
-it('sin prendas con foto a la venta, la portada conserva su entrada con el telón', function () {
+it('las fotos con persona, siempre primero: en la tarjeta, en la tienda y en la portada (ADR 0039)', function () {
+    $store = Store::factory()->create(['subdomain' => 'prueba', 'name' => 'Tienda Prueba', 'status' => StoreStatus::Published]);
+    $sin = prenda($store, 'Camiseta sola', 'Camiseta boxy');
+    $con = prenda($store, 'Camiseta puesta', 'Camiseta boxy'); // su primera foto es la de la prenda sola…
+    $con->images()->create(['path' => 'products/prueba/modelo.webp', 'alt' => 'Con modelo', 'position' => 5, 'with_person' => true]);
+
+    $cards = app(StoreCatalog::class)->cards($store);
+    expect(array_column($cards, 'name'))->toBe(['Camiseta puesta', 'Camiseta sola'])
+        ->and(array_column($cards, 'person'))->toBe([true, false])
+        ->and($cards[0]['image'])->toContain('modelo.webp') // …pero la que se enseña es la de la persona
+        ->and($cards[0]['hover'])->toContain('camiseta-puesta.webp');
+
+    $html = $this->get('/')->assertOk()->getContent();
+    $pantallas = Str::betweenFirst($html, '<ul class="pantallas"', '</ul>');
+    expect(strpos($pantallas, 'Camiseta puesta'))->toBeLessThan(strpos($pantallas, 'Camiseta sola'))
+        ->and(Str::before($pantallas, 'Camiseta sola'))->toContain('modelo.webp');
+
+    // Si hay bastantes prendas con persona, las que no la tienen no salen en las pantallas,
+    // ni aunque sean camisetas o estén acabadas.
+    $sin->update(['finished' => true]);
+    foreach (range(1, MarketController::SHOWCASE) as $n) {
+        prenda($store, "Sudadera {$n}", 'Sudadera hoodie')->images()->update(['with_person' => true]);
+    }
+    $pantallas = Str::betweenFirst($this->get('/')->getContent(), '<ul class="pantallas"', '</ul>');
+    expect(substr_count($pantallas, '<li class="pantalla"'))->toBe(MarketController::SHOWCASE)
+        ->and($pantallas)->not->toContain('Camiseta sola')
+        ->and(strpos($pantallas, 'Camiseta puesta'))->toBeLessThan(strpos($pantallas, 'Sudadera 1'));
+});
+
+it('con varias tiendas, los artistas se turnan en las pantallas de la portada', function () {
+    foreach (['uno', 'dos'] as $clave) {
+        $store = Store::factory()->create(['subdomain' => $clave, 'name' => "Artista {$clave}", 'status' => StoreStatus::Published]);
+        foreach (range(1, 4) as $n) {
+            prenda($store, "Camiseta {$clave} {$n}", 'Camiseta boxy')->images()->update(['with_person' => true]);
+        }
+    }
+
+    $html = $this->get('/')->assertOk()->getContent();
+    preg_match_all('/pantalla__artista">Artista (\w+)</', $html, $artistas);
+    expect($artistas[1])->toHaveCount(MarketController::SHOWCASE)
+        ->and($artistas[1][0])->not->toBe($artistas[1][1])
+        ->and($artistas[1][2])->not->toBe($artistas[1][3])
+        ->and($html)->toContain('href="#novedades">Ver más camisetas</a>');
+});
+
+it('el logo de la portada es el archivo original: sin deformar, sin filtros y sin transparencias', function () {
+    tiendaPublicada();
+    [$ancho, $alto] = getimagesize(resource_path('designs/matriz/logo.png'));
+
+    expect($this->get('/')->getContent())->toContain('alt="Clave de Alma" width="'.$ancho.'" height="'.$alto.'"');
+    preg_match_all('/^[^{}]*(?:concierto__logo|pie__marca img)[^{}]*\{([^}]*)\}/m', file_get_contents(resource_path('css/storefront/matriz.css')), $reglas);
+    expect($reglas[1])->not->toBeEmpty()
+        ->and(implode($reglas[1]))->not->toMatch('/filter|opacity|animation|transform|object-fit: fill/');
+});
+
+it('sin prendas con foto a la venta, la portada lleva a las tiendas', function () {
     tiendaPublicada();
 
     $this->get('/')->assertOk()
-        ->assertSee('class="telon"', false)
-        ->assertSee('Abiertas ahora')
-        ->assertDontSee('class="escaparate"', false);
+        ->assertSee('Somos el marketplace de los artistas actuales</h1>', false)
+        ->assertSee('Entrar en las tiendas')
+        ->assertDontSee('class="pantallas"', false)
+        ->assertDontSee('La quiero');
 });
 
 it('la matriz enseña las tiendas: el público solo las publicadas; el equipo también las ocultas', function () {

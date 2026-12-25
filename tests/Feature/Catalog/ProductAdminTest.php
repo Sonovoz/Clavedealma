@@ -12,6 +12,7 @@ use App\Modules\Inventory\Contracts\StockStatus;
 use App\Modules\Inventory\Infrastructure\Models\ProductStock;
 use App\Modules\Stores\Infrastructure\Models\Store;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -174,4 +175,29 @@ it('el equipo marca un producto como acabado y lo filtra en el listado (ADR 0033
         ->filterTable('finished', true)
         ->assertCanSeeTableRecords([$product])
         ->assertCanNotSeeTableRecords([$other]);
+});
+
+it('el equipo marca la foto donde sale una persona y encuentra los artículos que no la tienen (ADR 0039)', function () {
+    $store = Store::factory()->create();
+    $con = Product::factory()->create(['store_id' => $store->id, 'name' => 'Camiseta puesta']);
+    $sin = Product::factory()->create(['store_id' => $store->id, 'name' => 'Gorra sola']);
+    $dibujo = $con->images()->create(['path' => 'products/prueba/dibujo.webp', 'alt' => 'Dibujo', 'position' => 1]);
+    $modelo = $con->images()->create(['path' => 'products/prueba/modelo.webp', 'alt' => 'Modelo', 'position' => 2]);
+    Storage::fake('public');
+    foreach ([$dibujo, $modelo] as $foto) {
+        Storage::disk('public')->put($foto->path, 'img');
+    }
+
+    Livewire::test(EditProduct::class, ['record' => $con->getRouteKey()])
+        ->fillForm(fn (array $state): array => ['images' => collect($state['images'])
+            ->map(fn (array $foto): array => [...$foto, 'with_person' => $foto['alt'] === 'Modelo'])->all()])
+        ->call('save')
+        ->assertHasNoFormErrors();
+    expect($con->fresh()->images->pluck('alt')->all())->toBe(['Modelo', 'Dibujo']);
+
+    ActiveStore::set($store->id);
+    Livewire::test(ListProducts::class)
+        ->filterTable('person', false)
+        ->assertCanSeeTableRecords([$sin])
+        ->assertCanNotSeeTableRecords([$con]);
 });

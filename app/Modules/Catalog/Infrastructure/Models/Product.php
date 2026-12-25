@@ -111,11 +111,13 @@ class Product extends Model
     }
 
     /**
+     * Las fotos con persona, siempre delante (ADR 0039); dentro, el orden que ha puesto el equipo.
+     *
      * @return HasMany<ProductImage, $this>
      */
     public function images(): HasMany
     {
-        return $this->hasMany(ProductImage::class)->orderBy('position');
+        return $this->hasMany(ProductImage::class)->orderByDesc('with_person')->orderBy('position');
     }
 
     /**

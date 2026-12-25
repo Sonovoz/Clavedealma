@@ -131,7 +131,9 @@ it('asigna las fotos por modelo y color, y rechaza las que no encajan', function
         ->and($report->warnings)->toHaveCount(1); // notas.txt se ignora
 
     $images = Product::sole()->images()->get();
-    expect($images->pluck('color')->all())->toBe([null, 'Negro', 'Blanco'])
+    // Las 01 son las fotos con persona (protocolo) y van siempre delante (ADR 0039).
+    expect($images->pluck('color')->all())->toBe([null, 'Blanco', 'Negro'])
+        ->and($images->pluck('with_person')->all())->toBe([true, true, false])
         ->and($images->first()->path)->toStartWith('products/prueba/pr-01/pr-01_01-');
     Storage::disk('public')->assertExists($images->pluck('path')->all());
 
@@ -293,4 +295,20 @@ it('la descripción admite párrafos y viñetas («- » al principio de cada lí
         .'<ul><li>Corte oversize unisex</li><li>Cuello redondo &lt;acanalado&gt;</li></ul>'
         .'<p>Lavar del revés.</p>'
     );
+});
+
+it('la columna «foto_persona» señala los artículos que aún no la tienen (ADR 0039)', function () {
+    file_put_contents($foto = $this->dir.'/PR-01_01.jpg', 'img');
+    $fotos = PhotoSet::fromFiles(['PR-01_01.jpg' => $foto]);
+
+    $report = importar(hoja($this->dir, camiseta(['foto_persona' => 'no'])), $fotos);
+    expect($report->errors)->toBe([])
+        ->and(Product::sole()->images()->sole()->with_person)->toBeFalse();
+
+    // Al llegar la foto con persona se quita el «no», y no hace falta nada más.
+    expect(importar(hoja($this->dir, camiseta()), $fotos)->summary['productos_actualizados'])->toBe(1)
+        ->and(Product::sole()->images()->sole()->with_person)->toBeTrue()
+        ->and(importar(hoja($this->dir, camiseta()), $fotos)->summary['productos_actualizados'] ?? 0)->toBe(0);
+
+    expect(importar(hoja($this->dir, camiseta(['foto_persona' => 'quizá'])))->errors)->not->toBe([]);
 });

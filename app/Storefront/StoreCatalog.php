@@ -23,7 +23,7 @@ use Illuminate\Support\Str;
  * (el equipo puede previsualizar la ficha de un borrador). Devuelve datos listos
  * para pintar; ninguna plantilla calcula precios ni rebajas por su cuenta.
  *
- * @phpstan-type Card array{name: string, reference: ?string, url: string, image: ?string, hover: ?string, price: string, price_cents: int, finished: bool, published: int, sold: int, sold_out: bool, discount: ?array{before: string, percent: int}, colors: list<array{name: string, hex: ?string, swatch: ?string}>, collections: list<string>, garment: ?string, type: string}
+ * @phpstan-type Card array{name: string, reference: ?string, url: string, image: ?string, hover: ?string, price: string, price_cents: int, finished: bool, published: int, sold: int, sold_out: bool, person: bool, discount: ?array{before: string, percent: int}, colors: list<array{name: string, hex: ?string, swatch: ?string}>, collections: list<string>, garment: ?string, type: string}
  */
 class StoreCatalog
 {
@@ -65,10 +65,12 @@ class StoreCatalog
             ->get();
 
         // Productos acabados primero (venta directa, ADR 0033); dentro, camisetas y polos
-        // por delante (ADR 0035); después, el orden de colecciones.
+        // por delante (ADR 0035), y dentro de cada grupo lo que tiene foto con persona (ADR 0039);
+        // después, el orden de colecciones.
         $order = fn (Product $p): array => [
             $p->finished ? 0 : 1,
             in_array($this->type($p), self::LEAD_TYPES, true) ? 0 : 1,
+            $p->images->contains('with_person', true) ? 0 : 1,
             (int) ($p->collections->min('position') ?? 999),
             (int) ($p->collections->first()?->getAttribute('pivot')?->getAttribute('position') ?? 999),
             $p->id,
@@ -86,7 +88,7 @@ class StoreCatalog
 
     /**
      * «También te puede gustar»: de la misma tienda, primero los productos acabados
-     * (ADR 0033), luego los que comparten colección, y los más vendidos antes.
+     * (ADR 0033) y los que tienen foto con persona, luego los que comparten colección, y los más vendidos antes.
      *
      * @param  list<Card>  $cards  tarjetas de la tienda
      * @param  list<string>  $except  direcciones que ya salen en la ficha («Comprar el look»)
@@ -99,7 +101,7 @@ class StoreCatalog
 
         return collect($cards)
             ->reject(fn (array $c): bool => in_array($c['url'], $except, true))
-            ->sortBy(fn (array $c): array => [$c['finished'] ? 0 : 1, array_intersect($c['collections'], $collections) === [] ? 1 : 0, -$c['sold'], -$c['published']])
+            ->sortBy(fn (array $c): array => [$c['finished'] ? 0 : 1, $c['person'] ? 0 : 1, array_intersect($c['collections'], $collections) === [] ? 1 : 0, -$c['sold'], -$c['published']])
             ->take($limit)
             ->values()
             ->all();
@@ -238,6 +240,7 @@ class StoreCatalog
             'published' => (int) ($product->published_at?->getTimestamp() ?? $product->created_at?->getTimestamp() ?? 0),
             'sold' => $sold,
             'sold_out' => $soldOut,
+            'person' => (bool) $photos->get(0)?->with_person,
             'discount' => $discount === null ? null : ['before' => Money::fromCents($discount['cents'])->format(), 'percent' => $discount['percent']],
             'colors' => $this->colors($product),
             'collections' => $product->collections->pluck('slug')->all(),
