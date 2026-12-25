@@ -84,6 +84,16 @@ class SeoBuilder
         );
     }
 
+    public function app(): SeoMeta
+    {
+        return new SeoMeta(
+            title: 'Instala la app en tu móvil | Clave de Alma',
+            description: 'Cómo tener Clave de Alma en la pantalla de inicio de tu iPhone, Android, tableta u ordenador, sin pasar por una tienda de aplicaciones.',
+            canonical: route('app'),
+            index: self::indexing(),
+        );
+    }
+
     /**
      * @param  list<array{name: string, url: string}>  $stores
      */

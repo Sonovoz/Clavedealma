@@ -3,6 +3,7 @@
  * Sin productos ni carrito de ejemplo: las tiendas reales llegan del servidor.
  */
 import './hover.js';
+import './instalar.js';
 
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

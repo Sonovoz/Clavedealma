@@ -168,6 +168,15 @@
     </ul>
   </section>
 
+  <!-- App instalable (ADR 0040) -->
+  <section class="instala" data-solo-web aria-label="Instalar la app">
+    <div class="wrap">
+      <img src="/icon-192.png" alt="" width="192" height="192" loading="lazy">
+      <p><b>Clave de Alma, en tu móvil</b>Instálala en un momento, sin pasar por ninguna tienda de aplicaciones.</p>
+      <a class="btn" href="{{ route('app') }}" data-instalar>Instalar la app</a>
+    </div>
+  </section>
+
   <!-- Quiénes somos, en corto: el resto está en «Cómo trabajamos» y The Club -->
   <section class="escena escena--breve" id="manifiesto">
     <div class="wrap manif">

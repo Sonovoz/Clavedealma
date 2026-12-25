@@ -141,6 +141,7 @@ Route::get('/ayuda', HelpController::class)->name('help');
 // Páginas de Clave de Alma (ADR 0037).
 Route::get('/como-trabajamos', [BrandController::class, 'about'])->name('about');
 Route::get('/club', [BrandController::class, 'club'])->name('club');
+Route::get('/app', [BrandController::class, 'app'])->name('app'); // instalar la app (ADR 0040)
 
 // Matriz: portada del market.
 Route::get('/', MarketController::class)->name('market');

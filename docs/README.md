@@ -60,6 +60,7 @@ El documento de bases del proyecto (modelo de negocio, decisiones, arquitectura 
 | [0037](adr/0037-portadas-cortas-y-paginas-propias.md) | Portadas cortas: vender primero y contar la historia en su página |
 | [0038](adr/0038-fotos-a-la-medida-de-la-pantalla.md) | Fotos a la medida de cada pantalla |
 | [0039](adr/0039-portada-concierto-y-fotos-con-persona.md) | La portada es un concierto, y las fotos con persona van primero |
+| [0040](adr/0040-app-instalable.md) | Clave de Alma, app instalable desde el navegador (y el espacio del artista, la suya) |
 
 ## Orden de construcción
 

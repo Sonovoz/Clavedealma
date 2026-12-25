@@ -3,6 +3,7 @@
  * filtros de la pasarela y ficha de artículo (color, talla, precio, galería y guía de tallas).
  */
 import './hover.js';
+import './instalar.js';
 
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];

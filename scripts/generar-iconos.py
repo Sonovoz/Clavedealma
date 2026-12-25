@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LOGO = ROOT / 'resources/designs/matriz/logo.png'
 OUT = ROOT / 'public'
 RED = (212, 20, 28, 255)
+BLACK = (12, 10, 9, 255)  # espacio del artista: otro fondo, para no confundir las dos apps
 WHITE = (255, 255, 255, 255)
 
 
@@ -49,11 +50,11 @@ def symbol() -> Image.Image:
     return keep.crop(keep.getbbox())
 
 
-def icon(sym: Image.Image, size: int, pad: float, grow: int = 0, radius: float = 0.2) -> Image.Image:
-    """Icono cuadrado: fondo rojo (esquinas redondeadas si radius > 0) y el símbolo en blanco."""
+def icon(sym: Image.Image, size: int, pad: float, grow: int = 0, radius: float = 0.2, fill: tuple = RED) -> Image.Image:
+    """Icono cuadrado: fondo liso (esquinas redondeadas si radius > 0) y el símbolo en blanco."""
     big = 1024
     img = Image.new('RGBA', (big, big), (0, 0, 0, 0))
-    ImageDraw.Draw(img).rounded_rectangle([0, 0, big - 1, big - 1], radius=int(big * radius), fill=RED)
+    ImageDraw.Draw(img).rounded_rectangle([0, 0, big - 1, big - 1], radius=int(big * radius), fill=fill)
     inner = int(big * (1 - 2 * pad))
     scale = inner / max(sym.size)
     mask = sym.resize((int(sym.width * scale), int(sym.height * scale)), Image.LANCZOS)
@@ -77,6 +78,8 @@ def main() -> None:
     # Android: margen amplio para que quepa en cualquier forma («maskable»).
     icon(sym, 192, 0.18, radius=0).save(OUT / 'icon-192.png')
     icon(sym, 512, 0.18, radius=0).save(OUT / 'icon-512.png')
+    for size, pad, name in ((180, 0.14, 'apple-touch-artista'), (192, 0.18, 'icon-artista-192'), (512, 0.18, 'icon-artista-512')):
+        icon(sym, size, pad, radius=0, fill=BLACK).convert('RGB').save(OUT / f'{name}.png')
     print('Iconos generados en public/')
 
 

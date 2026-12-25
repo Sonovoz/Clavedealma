@@ -25,6 +25,7 @@ class SitemapController
             ['loc' => route('help'), 'lastmod' => null, 'images' => []],
             ['loc' => route('about'), 'lastmod' => null, 'images' => []],
             ['loc' => route('club'), 'lastmod' => null, 'images' => []],
+            ['loc' => route('app'), 'lastmod' => null, 'images' => []],
         ];
 
         $stores = Store::query()->where('status', StoreStatus::Published)->get();

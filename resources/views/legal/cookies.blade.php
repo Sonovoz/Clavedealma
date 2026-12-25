@@ -17,6 +17,8 @@ Una cookie es un pequeño archivo que la web guarda en tu navegador. Esta web **
 El pago se hace en la página de Redsys, que es otra web con su propia política de cookies.
 
 @endif
+Además, tu navegador guarda una página de aviso para enseñarla cuando no hay conexión. Es igual para todo el mundo y no contiene ningún dato tuyo.
+
 Puedes borrar o bloquear las cookies desde la configuración de tu navegador. Si lo haces, no podrás usar el carrito ni pagar.
 
 Si en el futuro usamos cookies que no sean técnicas (por ejemplo, de estadísticas), te pediremos permiso antes y actualizaremos esta política.
