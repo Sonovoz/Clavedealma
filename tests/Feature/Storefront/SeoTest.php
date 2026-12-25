@@ -7,6 +7,7 @@ use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Stores\Contracts\StoreStatus;
 use App\Modules\Stores\Infrastructure\Models\Store;
 use App\Storefront\Urls;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 beforeEach(function () {
@@ -88,6 +89,38 @@ it('el mapa del sitio lista solo lo publicado, con sus fotos, y robots lo anunci
     expect(simplexml_load_string($xml))->not->toBeFalse();
 
     $this->get('/robots.txt')->assertSee('Disallow: /admin')->assertSee('Sitemap: '.route('seo.sitemap'));
+});
+
+it('robots.txt queda escrito en public/, para los servidores que lo buscan ahí, y sigue a SEO_INDEXING', function () {
+    $public = storage_path('framework/testing/public-'.uniqid());
+    File::ensureDirectoryExists($public);
+    $original = public_path();
+    app()->usePublicPath($public);
+
+    try {
+        config()->set('clavedealma.seo.indexing', false);
+        $this->artisan('seo:robots')->expectsOutputToContain('cerrada')->assertSuccessful();
+        expect(file_get_contents("{$public}/robots.txt"))->toContain("Disallow: /\n")->not->toContain('Sitemap:');
+
+        config()->set('clavedealma.seo.indexing', true);
+        $this->artisan('seo:robots')->expectsOutputToContain('actualizado: web abierta')->assertSuccessful();
+        expect(file_get_contents("{$public}/robots.txt"))->toBe($this->get('/robots.txt')->getContent())
+            ->toContain('Sitemap: '.route('seo.sitemap'))
+            ->not->toContain("Disallow: /\n");
+        $this->artisan('seo:robots')->expectsOutputToContain('ya estaba al día')->assertSuccessful();
+
+        // Al aplicar una actualización, la caché ya trae el .env nuevo y este proceso, aún el de antes.
+        $_SERVER['APP_CONFIG_CACHE'] = "{$public}/config.php";
+        File::put("{$public}/config.php", '<?php return '.var_export(['app' => ['env' => 'production', 'url' => 'https://ejemplo.test'], 'clavedealma' => ['seo' => ['indexing' => false]]], true).';');
+        $this->artisan('seo:robots')->expectsOutputToContain('actualizado: web cerrada')->assertSuccessful();
+        File::put("{$public}/config.php", '<?php return '.var_export(['app' => ['env' => 'production', 'url' => 'https://ejemplo.test'], 'clavedealma' => ['seo' => ['indexing' => null]]], true).';');
+        $this->artisan('seo:robots')->expectsOutputToContain('actualizado: web abierta')->assertSuccessful();
+        expect(file_get_contents("{$public}/robots.txt"))->toContain('Sitemap: https://ejemplo.test/sitemap.xml');
+    } finally {
+        unset($_SERVER['APP_CONFIG_CACHE']);
+        app()->usePublicPath($original);
+        File::deleteDirectory($public);
+    }
 });
 
 it('la matriz se presenta como organización y sitio web', function () {
