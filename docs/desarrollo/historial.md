@@ -8,6 +8,7 @@ Qué se ha ido construyendo, entrega a entrega, de la más reciente a la más an
 
 | Fecha | Entrega | PR | ADR |
 | --- | --- | --- | --- |
+| 25/12 | **Clave de Alma, app instalable.** Se instala desde el navegador en iPhone, Android, tableta y ordenador, con su icono y a pantalla completa. `/app` explica los pasos y lleva un QR. El espacio del artista tiene su propia app, con otro icono. Sin conexión sale una página de aviso; nunca se guardan precios ni datos. | #64 | 0040 |
 | 25/12 | **Portada sin sonido.** Se retira por el momento el botón «Con sonido»; las luces y todo lo demás siguen igual. | #63 | 0039 |
 | 25/12 | **Luz limpia alrededor del logo.** El destello de detrás del logo salía con un punteado de ruido; ahora es una luz suave, sin puntos, y sube poco a poco en vez de dar un fogonazo. | #62 | 0039 |
 | 25/12 | **La portada es un concierto.** Focos, humo y público con «Clave de Alma» en el centro, y las prendas en las pantallas del escenario con su precio y «La quiero». El logo es el original, sin tocar. Las fotos con persona van siempre primero en toda la web: cada foto lo dice («Sale una persona») y el listado enseña a qué artículos les falta. | #61 | 0039 |

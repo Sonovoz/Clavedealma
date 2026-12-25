@@ -61,6 +61,7 @@ class ArtistPanelProvider extends PanelProvider
             ->databaseNotificationsPolling('60s')
             ->navigationGroups(['Mi tienda', 'Mi escenario', 'Mi comunidad', 'Mi cuenta'])
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('filament.artist-space.styles'))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): View => view('filament.artist-space.app'))
             ->renderHook(PanelsRenderHook::SIDEBAR_FOOTER, fn (): View => view('filament.artist-space.sidebar-footer'))
             ->discoverResources(in: app_path('Filament/Artist/Resources'), for: 'App\Filament\Artist\Resources')
             ->discoverPages(in: app_path('Filament/Artist/Pages'), for: 'App\Filament\Artist\Pages')

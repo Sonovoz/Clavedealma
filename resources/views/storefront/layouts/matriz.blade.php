@@ -40,7 +40,7 @@
 </header>
 
 <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil" hidden>
-  <a href="{{ route('market') }}#tiendas">Tiendas</a><a href="{{ route('market') }}#novedades">Novedades</a><a href="{{ route('about') }}">Cómo trabajamos</a><a href="{{ route('club') }}">The Club</a><a href="{{ route('help') }}">Ayuda</a>
+  <a href="{{ route('market') }}#tiendas">Tiendas</a><a href="{{ route('market') }}#novedades">Novedades</a><a href="{{ route('about') }}">Cómo trabajamos</a><a href="{{ route('club') }}">The Club</a><a href="{{ route('help') }}">Ayuda</a><a href="{{ route('app') }}" data-instalar data-solo-web>Instalar la app</a>
 </nav>
 
 <main id="inicio">
@@ -56,7 +56,7 @@
         <ul class="pie__marcas"><li><a href="{{ route('about') }}">Cómo trabajamos</a></li><li><a href="{{ route('club') }}">The Club</a></li></ul>
       </div>
       <div><h4>Comprar</h4><ul><li><a href="{{ route('market') }}#tiendas">Tiendas de artistas</a></li><li><a href="{{ route('market') }}#novedades">Novedades</a></li><li><a href="{{ route('search') }}">Buscar una prenda</a></li><li><a href="{{ route('cart.show') }}">Carrito</a></li></ul></div>
-      <div><h4>Ayuda</h4><ul><li><a href="{{ route('help') }}#envios">Envíos</a></li><li><a href="{{ route('help') }}#devoluciones">Devoluciones</a></li><li><a href="{{ route('help') }}#fabricacion">Fabricación bajo pedido</a></li><li><a href="{{ route('account.show') }}">Mis pedidos</a></li></ul></div>
+      <div><h4>Ayuda</h4><ul><li><a href="{{ route('help') }}#envios">Envíos</a></li><li><a href="{{ route('help') }}#devoluciones">Devoluciones</a></li><li><a href="{{ route('help') }}#fabricacion">Fabricación bajo pedido</a></li><li><a href="{{ route('account.show') }}">Mis pedidos</a></li><li data-solo-web><a href="{{ route('app') }}" data-instalar>Instalar la app</a></li></ul></div>
       <div><h4>Información legal</h4><ul>@foreach (\App\Platform\Legal\LegalPage::cases() as $page)<li><a href="{{ route('legal', $page->value) }}">{{ $page->label() }}</a></li>@endforeach</ul></div>
     </div>
     <div class="pie__marca"><img src="{{ $a('logo.png') }}" alt="Clave de Alma" width="614" height="243"></div>

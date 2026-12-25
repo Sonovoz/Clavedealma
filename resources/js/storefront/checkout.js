@@ -2,6 +2,8 @@
  * Compra: carrito, «Finalizar compra» (envío según la dirección y pago de Stripe en la misma
  * página) y «Pagar el pedido». Ningún importe se calcula aquí: todos vienen del servidor.
  */
+import './instalar.js';
+
 const $ = (s, c = document) => c.querySelector(s);
 
 // Cesta: al cambiar las unidades se guarda sola.

@@ -6,3 +6,6 @@
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#070707">
 <meta name="apple-mobile-web-app-title" content="Clave de Alma">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+{{-- App instalable (ADR 0040): lo que invita a instalarla no sale cuando ya se está usando instalada. --}}
+<style>@media (display-mode: standalone) { [data-solo-web] { display: none !important; } } .app-puesta [data-solo-web] { display: none !important; }</style>

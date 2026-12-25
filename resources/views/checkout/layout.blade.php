@@ -35,6 +35,7 @@
             <span>Clave de Alma vende y factura todas las piezas de sus tiendas oficiales. Un solo carrito y un solo pago.</span>
             <nav aria-label="Información legal">
                 <a href="{{ route('help') }}">Ayuda</a>
+                <a href="{{ route('app') }}" data-instalar data-solo-web>Instalar la app</a>
                 <a href="{{ route('legal', 'condiciones-de-venta') }}">Condiciones de venta</a>
                 <a href="{{ route('legal', 'envios-y-devoluciones') }}">Envíos y devoluciones</a>
                 <a href="{{ route('legal', 'privacidad') }}">Privacidad</a>

@@ -23,6 +23,7 @@ Clave de Alma (vendedor único)
 │   │   └── Mi cuenta (opcional): pedidos, facturas, direcciones . Identity (RegisterCustomer) · CustomerOrders
 │   ├── Escenario del artista: Próximas fechas · Noticias ... ArtistStage · /entradas/{id} (no vendemos entradas)
 │   ├── Cómo trabajamos (/como-trabajamos) · The Club (/club)  BrandController · storefront/layouts/matriz
+│   ├── App instalable (/app) · aviso sin conexión ....... site.webmanifest · artista.webmanifest · sw.js
 │   ├── Fotos a la medida de la pantalla ................... Photo · PhotoController · fotos:miniaturas
 │   ├── Buscador (/buscar) y ayuda (/ayuda) ............... ProductSearch · HelpController
 │   └── SEO: metaetiquetas, JSON-LD, sitemap.xml, robots.txt  SeoBuilder · SitemapController

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- La enseña sw.js cuando no hay conexión (ADR 0040). Sin archivos externos, salvo el logo, que sw.js guarda. -->
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#070707">
+    <title>Sin conexión | Clave de Alma</title>
+    <style>
+        body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 24px; box-sizing: border-box; background: radial-gradient(90% 50% at 50% 100%, #5a0d10, transparent), #070707; color: #e8e4de; font: 17px/1.5 Arial, "Helvetica Neue", sans-serif; text-align: center; }
+        img { width: min(320px, 78vw); height: auto; }
+        h1 { margin: 18px 0 0; font-size: 28px; line-height: 1.15; color: #fff; }
+        p { margin: 0 0 10px; max-width: 34ch; }
+        a { display: inline-flex; align-items: center; min-height: 52px; padding: 0 28px; background: #fff; color: #0a0a0a; font-weight: 700; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <img src="/_diseno/matriz/logo.png" alt="Clave de Alma" width="614" height="243">
+    <h1>Se ha ido la conexión</h1>
+    <p>Cuando vuelva, la página se abre sola.</p>
+    <a href="">Reintentar</a>
+    <script>
+        // Cada 4 segundos mira si ya hay conexión; entonces vuelve a la página que se quería ver.
+        const mira = () => fetch('/site.webmanifest', { cache: 'no-store' }).then(() => location.reload(), () => {});
+        addEventListener('online', mira);
+        setInterval(mira, 4000);
+        document.querySelector('a').addEventListener('click', (e) => { e.preventDefault(); location.reload(); });
+    </script>
+</body>
+</html>

@@ -36,3 +36,11 @@
     ExpiresByType font/woff2 "access plus 30 days"
     ExpiresByType image/webp "access plus 30 days"
 </IfModule>
+
+# App instalable (ADR 0040): el programa que atiende sin conexión se comprueba siempre, nunca se queda viejo.
+AddType application/manifest+json .webmanifest
+<IfModule mod_headers.c>
+    <Files "sw.js">
+        Header set Cache-Control "no-cache"
+    </Files>
+</IfModule>
