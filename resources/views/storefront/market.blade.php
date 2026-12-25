@@ -158,6 +158,17 @@
     </section>
   @endif
 
+  <!-- «Clava tu nombre» (ADR 0041): después de las prendas -->
+  <section class="invita" aria-label="Clava tu nombre">
+    <a class="invita__foto" href="{{ route('your-name') }}" tabindex="-1" aria-hidden="true"><img src="{{ $a('zapatos.webp') }}" srcset="{{ $a('zapatos-m.webp') }} 960w, {{ $a('zapatos.webp') }} 1536w" sizes="(min-width: 900px) 62vw, 100vw" alt="" width="1536" height="1024" loading="lazy" decoding="async"></a>
+    <a class="invita__suela" href="{{ route('your-name') }}" tabindex="-1" aria-hidden="true"><img src="{{ $a('clava.webp') }}" alt="" width="720" height="1280" loading="lazy" decoding="async"></a>
+    <div class="invita__txt">
+      <h2 class="cartel palabras">Clava tu nombre</h2>
+      <p class="rv">Escríbelo y se clava en la suela, clavo a clavo. Te llevas un vídeo para tus historias.</p>
+      <a class="btn btn--luz" href="{{ route('your-name') }}">Clavar el mío</a>
+    </div>
+  </section>
+
   <!-- Garantías de compra -->
   <section class="garantias" aria-label="Comprar en Clave de Alma">
     <ul class="wrap">

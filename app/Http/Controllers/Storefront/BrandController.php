@@ -9,7 +9,7 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Illuminate\Contracts\View\View;
 
-/** Páginas de Clave de Alma fuera de la portada (ADR 0037): «Cómo trabajamos», The Club y cómo instalar la app (ADR 0040). */
+/** Páginas de Clave de Alma fuera de la portada (ADR 0037): «Cómo trabajamos», The Club, «Clava tu nombre» (ADR 0041) y cómo instalar la app (ADR 0040). */
 class BrandController
 {
     public function __construct(private readonly SeoBuilder $seo) {}
@@ -22,6 +22,11 @@ class BrandController
     public function club(): View
     {
         return view('storefront.club', ['seo' => $this->seo->club()]);
+    }
+
+    public function yourName(): View
+    {
+        return view('storefront.your-name', ['seo' => $this->seo->yourName()]);
     }
 
     public function app(): View

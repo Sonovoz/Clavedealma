@@ -10,6 +10,8 @@
             <div class="cas-actions">
                 <a class="cas-btn" href="{{ $kitUrl }}">Descargar todas las fotos (ZIP)</a>
                 <a class="cas-btn cas-btn--ghost" href="{{ \App\Filament\Artist\Pages\LinksAndQr::getUrl() }}">Códigos QR</a>
+                {{-- «Clava tu nombre» (ADR 0041): un vídeo vertical con el nombre del artista, hecho en su aparato. --}}
+                <a class="cas-btn cas-btn--ghost" href="{{ route('your-name') }}#{{ http_build_query(['n' => \Illuminate\Support\Str::limit($store->name, 14, '')]) }}" target="_blank" rel="noopener">Vídeo con tu nombre en clavos</a>
             </div>
         </section>
 

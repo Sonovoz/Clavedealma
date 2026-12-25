@@ -40,7 +40,7 @@
 </header>
 
 <nav class="menu-movil" id="menu-movil" aria-label="Menú móvil" hidden>
-  <a href="{{ route('market') }}#tiendas">Tiendas</a><a href="{{ route('market') }}#novedades">Novedades</a><a href="{{ route('about') }}">Cómo trabajamos</a><a href="{{ route('club') }}">The Club</a><a href="{{ route('help') }}">Ayuda</a><a href="{{ route('app') }}" data-instalar data-solo-web>Instalar la app</a>
+  <a href="{{ route('market') }}#tiendas">Tiendas</a><a href="{{ route('market') }}#novedades">Novedades</a><a href="{{ route('about') }}">Cómo trabajamos</a><a href="{{ route('club') }}">The Club</a><a href="{{ route('your-name') }}">Clava tu nombre</a><a href="{{ route('help') }}">Ayuda</a><a href="{{ route('app') }}" data-instalar data-solo-web>Instalar la app</a>
 </nav>
 
 <main id="inicio">

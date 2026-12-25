@@ -88,6 +88,17 @@ class SeoBuilder
         );
     }
 
+    public function yourName(): SeoMeta
+    {
+        return new SeoMeta(
+            title: 'Clava tu nombre, vídeo para tus historias | Clave de Alma',
+            description: 'Escribe tu nombre y míralo clavarse en la suela de un zapato flamenco, o sonar en las cuerdas de una guitarra. Llévate el vídeo para tus historias.',
+            canonical: route('your-name'),
+            index: self::indexing(),
+            image: Urls::designAsset('matriz', 'clava-redes.jpg'),
+        );
+    }
+
     public function app(): SeoMeta
     {
         return new SeoMeta(
