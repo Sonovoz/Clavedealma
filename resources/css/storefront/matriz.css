@@ -128,10 +128,9 @@ button { font: inherit; color: inherit; }
 .concierto__paso { width: 52px; height: 52px; display: grid; place-items: center; background: rgba(5,5,5,.72); border: 1px solid rgba(255,255,255,.5); cursor: pointer; }
 .concierto__paso:hover { background: #fff; color: #000; }
 .concierto__paso svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; }
-.concierto__todas, .concierto__sonido { position: absolute; z-index: 4; bottom: clamp(18px, 3.2vh, 32px); min-height: 52px; display: inline-flex; align-items: center; padding: 0 16px; background: rgba(5,5,5,.72); border: 0; color: #fff; font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+.concierto__todas { position: absolute; z-index: 4; bottom: clamp(18px, 3.2vh, 32px); min-height: 52px; display: inline-flex; align-items: center; padding: 0 16px; background: rgba(5,5,5,.72); border: 0; color: #fff; font-size: 16px; font-weight: 600; line-height: 1.2; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
 .concierto__todas { left: max(var(--gutter-l), calc((100vw - var(--max)) / 2)); }
-.concierto__sonido { right: max(var(--gutter-r), calc((100vw - var(--max)) / 2)); }
-.concierto__todas:hover, .concierto__sonido:hover { background: #fff; color: #000; }
+.concierto__todas:hover { background: #fff; color: #000; }
 .btn.btn--luz { background: #fff; border-color: #fff; color: #0a0a0a; border-radius: 0; font-size: 17px; font-weight: 700; letter-spacing: 0; text-transform: none; min-height: 52px; padding: 0 26px; }
 .btn.btn--luz::before { background: var(--rojo); }
 .btn.btn--luz:hover { color: #fff; border-color: var(--rojo); }
@@ -153,7 +152,7 @@ button { font: inherit; color: inherit; }
   .concierto__compra { bottom: 66px; }
   .concierto__quiero { min-width: 210px; }
   .concierto__paso { display: none; } /* con el dedo, o tocando la pantalla de al lado */
-  .concierto__todas, .concierto__sonido { bottom: 12px; min-height: 44px; padding: 0 10px; font-size: 15px; }
+  .concierto__todas { left: 50%; transform: translateX(-50%); bottom: 12px; min-height: 44px; padding: 0 10px; font-size: 15px; white-space: nowrap; }
 }
 .concierto--sin-prendas { height: auto; min-height: min(100svh, 640px); }
 .concierto--sin-prendas .concierto__marca { padding-bottom: 210px; }

@@ -63,7 +63,6 @@
         <a class="concierto__todas" href="#novedades">{{ $lead['more'] }}</a>
       @endif
     @endif
-    <button type="button" class="concierto__sonido" hidden>Con sonido</button>
   </section>
 
   <!-- ESCENA 2 · Tiendas oficiales: el centro de la portada -->

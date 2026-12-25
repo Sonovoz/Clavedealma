@@ -4,10 +4,11 @@
  */
 import { luces } from './luces.js';
 import { publico } from './publico.js';
-import { ACENTOS, PULSO, directo } from './directo.js';
 
 // Colores de los focos: cambian con cada pantalla.
 const FOCOS = [['#ff2412', '#ff9a1f'], ['#c43bff', '#2f8bff'], ['#ff5a14', '#ff2ea6'], ['#5a6bff', '#19c8ff'], ['#ffb11f', '#1f58ff'], ['#ff1f2e', '#4f7dff'], ['#ffb35a', '#ff6a2a']];
+const PULSO = .36; // segundos entre golpes del compás
+const ACENTOS = [1, 0, 0, .8, 0, 0, 1, 0, .7, 0, .8, 0]; // bulería: 12, 3, 6, 8 y 10
 const CADA = 6500; // milisegundos que está cada prenda en el centro
 
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -127,27 +128,14 @@ export function concierto(escena) {
     pide = requestAnimationFrame(pinta);
   };
 
-  /* ── Sonido ── */
-  const boton = $('.concierto__sonido');
-  let apaga = null;
-  const sonido = (si) => {
-    if (si === Boolean(apaga)) return;
-    if (si) apaga = directo(); else { apaga(); apaga = null; }
-    boton.textContent = si ? 'Quitar sonido' : 'Con sonido';
-  };
-  if (window.AudioContext || window.webkitAudioContext) {
-    boton.hidden = false;
-    boton.addEventListener('click', () => sonido(!apaga));
-  }
-
   /* ── Arranque ── */
   const listo = () => {
     mide();
     if (total) elige(0);
     if (foco) { foco.color(...FOCOS[0], true); escena.classList.add('con-luces'); }
     if (quieto) pintaQuieto();
-    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (!visible) sonido(false); ritmo(); }).observe(escena);
-    document.addEventListener('visibilitychange', () => { if (document.hidden) sonido(false); ritmo(); });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; ritmo(); }).observe(escena);
+    document.addEventListener('visibilitychange', ritmo);
     addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') raton = [e.clientX / innerWidth, 1 - e.clientY / innerHeight]; }, { passive: true });
     let espera = 0, ancho = innerWidth;
     addEventListener('resize', () => {
