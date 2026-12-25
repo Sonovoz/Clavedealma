@@ -26,7 +26,7 @@ Clave de Alma (vendedor único)
 │   ├── App instalable (/app) · aviso sin conexión ....... site.webmanifest · artista.webmanifest · sw.js
 │   ├── Fotos a la medida de la pantalla ................... Photo · PhotoController · fotos:miniaturas
 │   ├── Buscador (/buscar) y ayuda (/ayuda) ............... ProductSearch · HelpController
-│   └── SEO: metaetiquetas, JSON-LD, sitemap.xml, robots.txt  SeoBuilder · SitemapController
+│   └── SEO: metaetiquetas, JSON-LD, sitemap.xml, robots.txt  SeoBuilder · SitemapController · RobotsFile
 │
 ├── Panel /admin (Filament, por roles)
 │   ├── Escritorio .... Estado de la tienda (ventas del mes, procesando…) ......... superadmin

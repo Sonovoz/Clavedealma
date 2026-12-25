@@ -8,7 +8,7 @@ use Throwable;
 
 /**
  * Aplica una actualización recién subida (ZIP en Hostinger) sin necesidad de SSH:
- * migraciones pendientes, cachés y enlace de storage.
+ * migraciones pendientes, cachés, enlace de storage y robots.txt.
  */
 class ApplyUpdate
 {
@@ -29,6 +29,9 @@ class ApplyUpdate
         if (! app()->runningUnitTests()) {
             $steps['Regenerar cachés'] = ['optimize', []];
         }
+
+        // Después de las cachés: sale con los ajustes recién leídos del .env (SEO_INDEXING).
+        $steps['Archivo robots.txt'] = ['seo:robots', []];
 
         $results = [];
 

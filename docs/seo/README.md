@@ -22,7 +22,7 @@ Esto ya está programado (`App\Storefront\Seo`) y no hay que tocarlo:
 | Datos estructurados (schema.org) | Matriz: `Organization` + `WebSite`. Tienda y colección: `BreadcrumbList` + `ItemList`. Ficha: `Product` con `Brand`, ofertas por variante con precio real, disponibilidad (`MadeToOrder`, `InStock`, `OutOfStock`) y política de devolución de 14 días, más `BreadcrumbList` | Permite a Google enseñar precio, stock y migas en los resultados. |
 | Redes sociales | Todas | Open Graph y Twitter Card con imagen, título y descripción, para que WhatsApp, Instagram y Facebook muestren una tarjeta bonita. |
 | Mapa del sitio | `/sitemap.xml` | Matriz, ayuda, «Cómo trabajamos», The Club, tiendas publicadas, colecciones y artículos publicados, con fecha de cambio y fotos. |
-| Robots | `/robots.txt` | En producción: todo abierto salvo las zonas privadas y de compra (`/admin`, `/carrito`…) y `/buscar`, más la dirección del mapa. En pruebas: todo cerrado. |
+| Robots | `/robots.txt` | En producción: todo abierto salvo las zonas privadas y de compra (`/admin`, `/carrito`…) y `/buscar`, más la dirección del mapa. En pruebas: todo cerrado. Se deja escrito en `public/robots.txt` al pulsar *Aplicar actualización* y cada hora (`seo:robots`), porque el Nginx del servidor lo busca ahí. |
 | Idioma | Todas | `lang="es"`, `hreflang="es-ES"` y `og:locale=es_ES`. |
 | Velocidad | Todas | Fuentes en nuestro servidor, imágenes con carga diferida, CSS y JS minificados por Vite. |
 
@@ -138,7 +138,7 @@ Reglas de uso:
 
 Antes del lanzamiento:
 
-1. Poner `SEO_INDEXING` sin valor o en `true` **solo en producción**.
+1. Poner `SEO_INDEXING` sin valor o en `true` **solo en producción** y pulsar *Herramientas → Estado del sistema → Aplicar actualización*. Comprobar que `https://clavedealma.es/robots.txt` ya no dice «Servidor de pruebas».
 2. Dar de alta el dominio en **Google Search Console** y en **Bing Webmaster Tools**, y enviar `https://clavedealma.es/sitemap.xml`.
 3. Pasar 3 fichas por la **Prueba de resultados enriquecidos** de Google (datos de producto sin errores).
 4. Medir la velocidad con **PageSpeed Insights** (objetivo: LCP < 2,5 s, CLS < 0,1, INP < 200 ms en móvil).

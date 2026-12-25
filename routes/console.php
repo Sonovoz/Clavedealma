@@ -29,6 +29,9 @@ Schedule::command('pedidos:cancelar-caducados')->everyFifteenMinutes()->withoutO
 // Copias pequeñas de las fotos nuevas del catálogo (ADR 0038), antes de que las pida un cliente.
 Schedule::command('fotos:miniaturas')->everyFifteenMinutes()->withoutOverlapping();
 
+// robots.txt: por si cambia SEO_INDEXING o alguien borra el archivo (docs/seo).
+Schedule::command('seo:robots')->hourly()->withoutOverlapping();
+
 // Veri*Factu: reenvía a la AEAT los registros pendientes (no hace nada si el envío no está configurado).
 Schedule::command('verifactu:enviar')->hourly()->withoutOverlapping();
 

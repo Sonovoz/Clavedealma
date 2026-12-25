@@ -19,9 +19,13 @@ class SeoBuilder
 {
     public static function indexing(): bool
     {
-        $forced = config('clavedealma.seo.indexing');
+        return self::allowsIndexing(config('clavedealma.seo.indexing'), (string) app()->environment());
+    }
 
-        return $forced === null || $forced === '' ? app()->isProduction() : filter_var($forced, FILTER_VALIDATE_BOOL);
+    /** SEO_INDEXING manda; sin valor, solo se indexa en producción. */
+    public static function allowsIndexing(mixed $forced, string $environment): bool
+    {
+        return $forced === null || $forced === '' ? $environment === 'production' : filter_var($forced, FILTER_VALIDATE_BOOL);
     }
 
     /** Título que verá Google: el propio o «Nombre · Prenda Artista | Clave de Alma». */

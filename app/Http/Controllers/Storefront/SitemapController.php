@@ -7,7 +7,7 @@ use App\Modules\Catalog\Infrastructure\Models\Collection;
 use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Stores\Contracts\StoreStatus;
 use App\Modules\Stores\Infrastructure\Models\Store;
-use App\Storefront\Seo\SeoBuilder;
+use App\Storefront\Seo\RobotsFile;
 use App\Storefront\Urls;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
@@ -73,10 +73,6 @@ class SitemapController
 
     public function robots(): Response
     {
-        $lines = SeoBuilder::indexing()
-            ? ['User-agent: *', 'Disallow: /admin', 'Disallow: /livewire', 'Disallow: /carrito', 'Disallow: /buscar', 'Disallow: /pedido', 'Disallow: /webhooks', 'Disallow: /entradas/', 'Disallow: /artista', 'Allow: /', '', 'Sitemap: '.route('seo.sitemap')]
-            : ['# Servidor de pruebas: no indexar', 'User-agent: *', 'Disallow: /'];
-
-        return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        return response(RobotsFile::current()->text(), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 }
