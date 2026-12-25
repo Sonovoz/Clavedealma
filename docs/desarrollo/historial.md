@@ -8,6 +8,7 @@ Qué se ha ido construyendo, entrega a entrega, de la más reciente a la más an
 
 | Fecha | Entrega | PR | ADR |
 | --- | --- | --- | --- |
+| 25/12 | **Portada sin sonido.** Se retira por el momento el botón «Con sonido»; las luces y todo lo demás siguen igual. | #63 | 0039 |
 | 25/12 | **Luz limpia alrededor del logo.** El destello de detrás del logo salía con un punteado de ruido; ahora es una luz suave, sin puntos, y sube poco a poco en vez de dar un fogonazo. | #62 | 0039 |
 | 25/12 | **La portada es un concierto.** Focos, humo y público con «Clave de Alma» en el centro, y las prendas en las pantallas del escenario con su precio y «La quiero». El logo es el original, sin tocar. Las fotos con persona van siempre primero en toda la web: cada foto lo dice («Sale una persona») y el listado enseña a qué artículos les falta. | #61 | 0039 |
 | 23/12 | **Velocidad** (entrega E de la revisión del frontend). Cada pantalla baja las fotos a su medida y el móvil ya no descarga la segunda foto de cada prenda, que nunca se veía: en las mediciones, las fotos de la portada pasan de 663 a 307 KB y las de la tienda de Farruquito de 1.614 a 491 KB. El lema de la portada ya no salta al cargar la letra. Las copias se crean solas. | #60 | 0038 |

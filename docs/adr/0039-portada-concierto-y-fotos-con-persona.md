@@ -28,7 +28,7 @@ Hasta ahora, que la primera foto fuera con persona era una norma del protocolo d
 - **Siete pantallas** (`MarketController::SHOWCASE`) con prendas reales: primero las que tienen foto con persona; después, camisetas y polos (ADR 0035), y los acabados (ADR 0033). Con varias tiendas, los artistas se turnan.
 - Todo lo que vende **viene hecho del servidor y se ve desde el primer momento**: foto, artista, nombre, precio, rebaja y enlace. Sin telón, sin esperas y sin nada que tape las fotos.
 - Encima se mueve la luz: focos, humo y rayos detrás del logo, más el público a los pies. Es un solo plano pintado por la tarjeta gráfica (`luces.js`) y dos dibujos (`publico.js`); ninguna librería ni modelo 3D.
-- Los focos laten a compás de bulería y cambian de color con cada prenda. «Con sonido» pone palmas y público hechos en el navegador: no hay grabación de nadie ni derechos que pagar. Nunca suena solo.
+- Los focos laten a compás de bulería y cambian de color con cada prenda. La portada **no tiene sonido**: hubo un botón «Con sonido» (palmas y público) y dirección lo retiró por el momento; está en el historial de Git (`directo.js`, #61).
 
 - Los rayos de detrás del logo se difuminan en dos pasadas sobre una imagen pequeña, **sin muestreo al azar**: la primera versión lo usaba y dejaba un punteado que parpadeaba alrededor del logo.
 
@@ -47,7 +47,7 @@ Archivo variable (un archivo de 90 KB) sustituye a Bebas Neue y a los cuatro gro
 | Sin JavaScript, o la tarjeta gráfica no puede | Las mismas prendas, con un haz de luz fijo |
 | Quien pide menos movimiento en su aparato | Las luces quietas; las prendas no pasan solas |
 | Aparato lento | Las luces se pintan con menos detalle |
-| Portada fuera de la vista o pestaña oculta | Todo parado, también el sonido |
+| Portada fuera de la vista o pestaña oculta | Todo parado |
 | Ninguna prenda con foto a la venta | El logo, el lema y «Entrar en las tiendas» |
 
 ## Consecuencias
