@@ -15,6 +15,13 @@ import './instalar.js';
   const escena = $('#concierto');
   if (escena) import('./concierto.js').then(m => m.concierto(escena));
 
+  /* «Clava tu nombre» y las fotos de cerca (ADR 0041) */
+  const mesa = $('[data-taller]');
+  if (mesa) {
+    $('form', mesa).addEventListener('submit', e => e.preventDefault()); // Intro antes de que cargue: no recarga
+    import('./nombre/taller.js').then(m => { m.taller(mesa); $$('[data-decerca]').forEach(m.decerca); });
+  }
+
   /* Palabras de los titulares */
   $$('.palabras').forEach(el => {
     let k = 0;

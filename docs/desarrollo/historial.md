@@ -8,6 +8,7 @@ Qué se ha ido construyendo, entrega a entrega, de la más reciente a la más an
 
 | Fecha | Entrega | PR | ADR |
 | --- | --- | --- | --- |
+| 25/12 | **«Clava tu nombre», para redes.** Escribes un nombre y se clava en la suela de un zapato flamenco, o lo dibujan las cuerdas al rasguearlas. Te llevas un vídeo vertical, una foto o un enlace para mandárselo a alguien. Todo se hace en el aparato: el nombre no llega al servidor. En la portada, después de las prendas, y en los recursos para redes del artista. | #66 | 0041 |
 | 25/12 | **`robots.txt` en el servidor.** El Nginx del servidor respondía 404 al archivo que leen los buscadores. Ahora queda escrito en `public/` al aplicar una actualización y se repasa cada hora. | #65 | 0012 |
 | 25/12 | **Clave de Alma, app instalable.** Se instala desde el navegador en iPhone, Android, tableta y ordenador, con su icono y a pantalla completa. `/app` explica los pasos y lleva un QR. El espacio del artista tiene su propia app, con otro icono. Sin conexión sale una página de aviso; nunca se guardan precios ni datos. | #64 | 0040 |
 | 25/12 | **Portada sin sonido.** Se retira por el momento el botón «Con sonido»; las luces y todo lo demás siguen igual. | #63 | 0039 |
